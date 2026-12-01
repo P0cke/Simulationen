@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Food-Truck-Rush – Zum Bruchteil</title>
+<style>
+:root{
+  --ink:#2b2118; --muted:#7a6a5a; --cream:#fff8ec; --line:#ecdcc8;
+  --red:#d9472b; --red2:#a8321a; --yellow:#ffc23d; --gold:#f2b134; --green:#2e9e5b; --green2:#1f7343;
+  --blue:#2f6fb5; --chalk:#24342c; --chalk2:#1b2721;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0;width:100%;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{background:#ffd9a8 linear-gradient(180deg,#ffcf94 0,#ffe6c4 45%,#f3dcc0 100%) fixed}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+/* static skyline */
+.sky{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-1;opacity:.16;pointer-events:none}
+.screen{display:none;position:fixed;inset:0;overflow:hidden}
+.screen.on{display:block}
+.fit{transform-origin:top center;padding-bottom:14px}
+.screen.on{display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+/* awning */
+.awning{height:64px;position:relative;background:repeating-linear-gradient(90deg,var(--red) 0 70px,#fff 70px 140px);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.awning::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:24px;
+  background:radial-gradient(circle at 35px 0,var(--red) 34px,transparent 35px) 0 0/140px 24px repeat-x,radial-gradient(circle at 105px 0,#fff 34px,transparent 35px) 0 0/140px 24px repeat-x}
+.awning.slim{height:30px}
+/* header */
+.hdr{display:flex;align-items:center;gap:14px;padding-top:34px}
+.neon{font-size:44px;font-weight:900;letter-spacing:-1px;margin:0;color:var(--ink);line-height:1.05}
+.neon span{color:var(--red)}
+.tagline{margin:4px 0 0;color:var(--muted);font-size:18px;font-weight:600}
+.ico{width:76px;height:76px;flex:0 0 auto;margin-left:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+/* truck stage */
+.truckwrap{position:relative;margin:8px auto 0;max-width:560px}
+.truckwrap svg{width:100%;height:auto;display:block}
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.rung{position:relative;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px 10px 12px;text-align:center;box-shadow:0 5px 0 rgba(43,33,24,.12)}
+.rung .em{font-size:40px;line-height:1}
+.rung .nm{font-weight:900;font-size:18px;margin-top:6px}
+.rung .st{font-size:20px;letter-spacing:2px;color:var(--gold);min-height:24px}
+.rung.locked{opacity:.55;filter:grayscale(.8)}
+.rung .lk{position:absolute;top:8px;right:10px;font-size:22px}
+.rung.cur{border-color:var(--red);background:#fff1ea;transform:translateY(-4px);box-shadow:0 9px 0 rgba(217,71,43,.25)}
+.rung.done{border-color:var(--green)}
+.rung .step{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.card{background:var(--cream);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 5px 0 rgba(43,33,24,.1)}
+.goal{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:17px;font-weight:600}
+.goal b{font-size:18px}
+.pillx{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800}
+.big{background:linear-gradient(180deg,#e8573a,#cf3e22);color:#fff;font-weight:900;font-size:24px;padding:16px 30px;border-radius:18px;box-shadow:0 6px 0 var(--red2)}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 var(--red2)}
+.big.gold{background:linear-gradient(180deg,#ffd463,#f2b134);color:var(--ink);box-shadow:0 6px 0 #c98a12}
+.big.green{background:linear-gradient(180deg,#38b46a,#2a9658);box-shadow:0 6px 0 var(--green2)}
+.btn2{background:#fff;border:2px solid var(--line);padding:11px 18px;border-radius:14px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.howto{font-size:16px;line-height:1.5;margin:8px 0 0;padding-left:20px}
+.footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+/* ===== GAME ===== */
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:30px 0 10px}
+.chip{background:var(--chalk);color:#fff;border-radius:14px;padding:6px 12px;min-width:74px;text-align:center;font-weight:900;font-size:22px;box-shadow:0 4px 0 var(--chalk2)}
+.chip small{display:block;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#ffd98a}
+.chip.lvl{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);display:flex;align-items:center;gap:8px;font-size:17px}
+.chip.lvl .em{font-size:28px}
+.timebox{flex:1;min-width:200px;background:var(--chalk);border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 var(--chalk2);color:#fff;display:flex;align-items:center;gap:10px}
+.timebox .t{font-weight:900;font-size:26px;min-width:64px;font-variant-numeric:tabular-nums}
+.fuel{flex:1;height:16px;border-radius:9px;background:#3d5146;overflow:hidden}
+.fuel i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffc23d,#ffde7a);border-radius:9px}
+.timebox.warn .fuel i{background:linear-gradient(90deg,#ff6a4a,#ffa08a)}
+.timebox.warn .t{color:#ffb4a3}
+.rush{display:none;align-self:center;background:var(--red);color:#fff;font-weight:900;border-radius:12px;padding:8px 12px;box-shadow:0 4px 0 var(--red2)}
+.rush.on{display:block}
+.goalbar{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--muted);margin-bottom:8px}
+.goalbar .gb{flex:1;height:10px;border-radius:6px;background:#fff;border:2px solid var(--line);overflow:hidden}
+.goalbar .gb i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.gamegrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:820px) and (orientation:landscape){.gamegrid{grid-template-columns:1.3fr 1fr}}
+.window{background:var(--red);border-radius:26px;padding:12px;box-shadow:0 6px 0 var(--red2)}
+.window .inner{background:linear-gradient(180deg,#fff6e6,#ffeccf);border-radius:18px;padding:14px;min-height:100%}
+.cust{display:flex;gap:12px;align-items:flex-end}
+.person{font-size:58px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.board{flex:1;background:var(--chalk);border:6px solid #8a5a35;border-radius:14px;padding:12px 16px;color:#f8f4e8;font-size:21px;line-height:1.6;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),0 4px 0 rgba(0,0,0,.15);position:relative}
+.board b{color:#ffe08a}
+.tag{display:inline-block;font-size:12px;font-weight:900;color:var(--chalk);background:#ffd98a;border-radius:7px;padding:2px 8px;margin-bottom:6px;letter-spacing:.4px;text-transform:uppercase}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.05}
+.fr>span{padding:0 3px}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+.counter{margin-top:12px;background:#fff;border:3px dashed #e2c9a6;border-radius:16px;padding:10px}
+.ans{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:112px;font-size:26px}
+.field{min-width:72px;height:56px;border:3px solid var(--line);border-radius:12px;background:#fffdf8;display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:29px;font-weight:900}
+.field.act{border-color:var(--blue);background:#eef5ff;box-shadow:0 0 0 4px rgba(47,111,181,.15)}
+.field.wide{min-width:160px}
+.fstack{display:flex;flex-direction:column;gap:6px;align-items:center}
+.fstack .bar{width:100%;height:3px;background:var(--ink);border-radius:2px}
+.flabel{font-size:12px;color:var(--muted);text-align:center;margin-top:2px;font-weight:700}
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.choice{background:#fff;border:3px solid var(--line);border-radius:14px;padding:16px 24px;font-size:26px;font-weight:900;min-width:96px;box-shadow:0 5px 0 var(--line)}
+.choice:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.choice.sel{border-color:var(--blue);background:#eef5ff;box-shadow:0 4px 0 #b9cfe9}
+.msg{min-height:22px;text-align:center;color:var(--red2);font-weight:800;margin-top:6px;font-size:16px}
+.hintbox{display:none;margin-top:8px;background:#fff4d6;border:2px solid var(--yellow);border-radius:12px;padding:10px 12px;font-size:17px}
+.hintbox.on{display:block}
+.register{background:#3a4a52;border-radius:26px;padding:14px;box-shadow:0 6px 0 #222d33}
+.register .disp{background:#0f1b14;border-radius:10px;color:#8cff9e;font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:6px 10px;margin-bottom:10px;display:flex;justify-content:space-between}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.key{background:linear-gradient(180deg,#fffaf0,#f1e4cf);border-radius:14px;height:60px;font-size:27px;font-weight:900;box-shadow:0 4px 0 #b9a688}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #b9a688}
+.key.fn{font-size:17px;background:linear-gradient(180deg,#e9edf0,#cfd6db);box-shadow:0 4px 0 #8f9aa2}
+.key.per{background:linear-gradient(180deg,#e6f1ff,#c9defa);font-size:17px;box-shadow:0 4px 0 #8ea9cc}
+.padnote{grid-column:1/4;text-align:center;color:#dfe6ea;padding:26px 0;font-size:17px;font-weight:700}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:9px;margin-top:10px}
+.go{background:linear-gradient(180deg,#38b46a,#2a9658);color:#fff;font-weight:900;font-size:23px;border-radius:14px;height:62px;box-shadow:0 4px 0 var(--green2)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green2)}
+.tip{background:linear-gradient(180deg,#ffe28a,#ffc23d);border-radius:14px;font-weight:900;font-size:16px;box-shadow:0 4px 0 #c98a12}
+.tip small{font-weight:700}
+.toprow{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#sheet.on{display:block}
+#sheet .in{max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch;max-width:900px;margin:0 auto;background:#fff;border-radius:22px;border:4px solid var(--green);padding:14px 18px;box-shadow:0 -6px 30px rgba(0,0,0,.2);font-size:18px;line-height:1.55}
+#sheet.bad .in{border-color:var(--red)}
+#sheet.half .in{border-color:var(--yellow)}
+#sheet .head{font-size:23px;font-weight:900;margin-bottom:4px}
+#sheet .go{width:100%;margin-top:10px}
+#shade{position:fixed;inset:0;background:rgba(43,33,24,.28);z-index:40;display:none}
+#shade.on{display:block}
+#pause{position:fixed;inset:0;z-index:60;background:rgba(255,240,220,.97);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+#pause.on{display:flex}
+/* result */
+.res-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stars{font-size:46px;letter-spacing:6px;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stats div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center;font-size:28px;font-weight:900}
+.stats small{display:block;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.banner{border-radius:20px;padding:16px 18px;font-size:22px;font-weight:900;display:flex;align-items:center;gap:14px}
+.banner.up{background:linear-gradient(90deg,#fff1c2,#ffe08a);border:3px solid var(--gold)}
+.banner.again{background:#fff;border:3px solid var(--line)}
+.banner .em{font-size:52px}
+.lvlup{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.cat{width:100%;border-collapse:collapse;font-size:15px}
+.cat td,.cat th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.cat th{font-size:11px;color:var(--muted);text-transform:uppercase}
+.ok{color:var(--green2);font-weight:800}.no{color:var(--red2);font-weight:800}
+.badge{display:inline-block;background:#fff4d6;border:2px solid var(--yellow);border-radius:12px;padding:6px 10px;margin:4px;font-weight:800}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:28px;font-weight:900;background:#fff;border:3px dashed var(--red);border-radius:14px;padding:10px 18px;display:inline-block;letter-spacing:1px}
+.cert{background:#fffdf6;border:6px double var(--gold);border-radius:24px;padding:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.food{position:fixed;top:-70px;z-index:70;pointer-events:none;line-height:1;animation:foodfall linear forwards;will-change:transform;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
+@keyframes foodfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx),55vh) rotate(calc(var(--r) / 2))}100%{transform:translate(0,115vh) rotate(var(--r))}}
+</style>
+</head>
+<body>
+<svg class="sky" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 180V110h60V70h50v40h40V50h70v60h30V90h60v20h50V40h80v70h40V80h60v30h50V60h70v50h40V95h60v15h50V55h75v55h45V85h60v25h55V65h65v115z" fill="#a8743f"/></svg>
+
+<!-- ===================== START ===================== -->
+<section id="s-start" class="screen on">
+  <div class="awning"></div>
+  <div class="wrap fit">
+    <div class="hdr">
+      <div><h1 class="neon">Food-Truck-<span>Rush</span></h1><p class="tagline">Dein Truck „Zum Bruchteil“ öffnet – die Kundschaft bestellt in Brüchen, Dezimalzahlen und Prozent!</p></div>
+      <svg class="ico rot" viewBox="-50 -50 100 100" aria-label="Logo"></svg>
+    </div>
+    <div class="truckwrap" id="truckStart"></div>
+    <div class="ladder" id="ladderStart"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="goal"><span class="pillx">⏱ Jede Schicht: 3 Minuten</span><span class="pillx">🎯 Aufstieg: mind. <b id="gN">6</b> richtig & <b>70 %</b> Treffer</span><span class="pillx">🔥 Rush Hour: letzte 30 s ×2</span></div>
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="big" id="startBtn">Schicht starten ▶</button>
+        <button class="btn2" id="howBtn">So geht’s</button>
+      </div>
+      <ul class="howto" id="how" style="display:none">
+        <li>Jede Bestellung ist eine Aufgabe. Antwort mit der Kasse eintippen, dann <b>Prüfen</b>.</li>
+        <li>Bei Brüchen erst das Kästchen antippen (Ganze, Zähler, Nenner), dann die Ziffern.</li>
+        <li>Periode: Ziffern davor, dann <b>‾ Periode</b>, dann die Periodenziffern. Beispiel 0,8<span class="ov">3</span>: <b>0 , 8 ‾ 3</b>.</li>
+        <li>Tempo-Bonus für schnelle Antworten · Combo ×2 ab 3, ×3 ab 6 richtigen in Folge.</li>
+        <li>Ein Tipp kostet 3 Punkte. Ungekürzt, aber wertgleich = halbe Punkte.</li>
+        <li>Am Ende bekommst du einen <b>Code</b> für deinen Laufzettel.</li>
+      </ul>
+    </div>
+    <div class="footer">© 2026 Stephan Holtkötter · Alle Rechte vorbehalten</div>
+  </div>
+</section>
+
+<!-- ===================== GAME ===================== -->
+<section id="s-game" class="screen">
+  <div class="awning slim"></div>
+  <div class="wrap fit">
+    <div class="hud">
+      <div class="chip lvl"><span class="em" id="hEm">🧽</span><span id="hLvl">Starter</span></div>
+      <div class="timebox" id="hTimeBox"><span class="t" id="hTime">3:00</span><div class="fuel"><i id="hFuel"></i></div></div>
+      <div class="chip"><small>Punkte</small><span id="hPts">0</span></div>
+      <div class="chip"><small>Combo</small><span id="hCombo">–</span></div>
+      <span class="rush" id="hRush">🔥 RUSH HOUR ×2</span>
+      <button class="btn2" id="pauseBtn" style="font-size:15px">❚❚ Pause</button>
+    </div>
+    <div class="goalbar"><span>🎯 Ziel</span><div class="gb"><i id="hGoal"></i></div><span id="hGoalTxt">0 / 6 richtig</span></div>
+    <div class="gamegrid">
+      <div class="window"><div class="inner">
+        <div class="cust"><div class="person" id="face">🧑</div>
+          <div class="board"><span class="tag" id="tag">Bestellung</span><div id="qText"></div></div></div>
+        <div class="counter"><div class="ans" id="ans"></div><div class="msg" id="msg"></div><div class="hintbox" id="hint"></div></div>
+      </div></div>
+      <div class="register">
+        <div class="disp"><span>KASSE · ZUM BRUCHTEIL</span><span id="hServed">0 bedient</span></div>
+        <div class="pad" id="pad"></div>
+        <div class="actions"><button class="tip" id="tipBtn">💡 Tipp<br><small>−3</small></button><button class="go" id="checkBtn">Prüfen ✓</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESULT (per shift) ===================== -->
+<section id="s-res" class="screen">
+  <div class="awning"></div>
+  <div class="wrap fit">
+    <div class="hdr"><div><h1 class="neon">🔔 Schicht vorbei!</h1><p class="tagline" id="rSub"></p></div><svg class="ico rot" viewBox="-50 -50 100 100"></svg></div>
+    <div class="card" style="margin-top:14px">
+      <div class="res-top"><div class="stars" id="rStars"></div><div style="font-weight:800;color:var(--muted)" id="rStarTxt"></div></div>
+      <div class="stats">
+        <div><small>Punkte</small><span id="rPts"></span></div>
+        <div><small>Richtig</small><span id="rOk"></span></div>
+        <div><small>Treffer</small><span id="rQ"></span></div>
+        <div><small>Beste Combo</small><span id="rCombo"></span></div>
+      </div>
+      <div id="rBanner"></div>
+      <div id="rBadges" style="margin-top:8px"></div>
+    </div>
+    <div class="ladder" id="ladderRes" style="margin-top:20px"></div>
+    <div class="card" style="margin-top:16px">
+      <h2 style="margin:0 0 6px;font-size:20px">📋 Diese Schicht im Detail</h2>
+      <table class="cat" id="rCats"></table>
+      <p id="rTipp" style="font-size:17px;margin-bottom:0"></p>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap" id="rBtns"></div>
+    <div class="footer">© 2026 Stephan Holtkötter · Alle Rechte vorbehalten</div>
+  </div>
+</section>
+
+<!-- ===================== FINAL ===================== -->
+<section id="s-final" class="screen">
+  <div class="awning"></div>
+  <div class="wrap fit">
+    <div class="hdr"><div><h1 class="neon">🏁 Feierabend!</h1><p class="tagline">Trag deinen Code auf dem Laufzettel ein.</p></div><svg class="ico rot" viewBox="-50 -50 100 100"></svg></div>
+    <div class="cert" style="margin-top:14px">
+      <div style="font-size:15px;font-weight:900;letter-spacing:2px;color:var(--muted)">FOODTRUCK-KARRIERE · URKUNDE</div>
+      <div style="font-size:64px;margin:6px 0" id="fEm"></div>
+      <div style="font-size:30px;font-weight:900" id="fTitle"></div>
+      <div class="truckwrap" id="truckFinal" style="max-width:380px"></div>
+      <div class="stats" style="max-width:640px;margin:12px auto">
+        <div><small>Gesamtpunkte</small><span id="fPts"></span></div>
+        <div><small>Schichten</small><span id="fShifts"></span></div>
+        <div><small>Richtig</small><span id="fOk"></span></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);font-weight:900">CODE FÜR DEN LAUFZETTEL</div>
+      <div class="code" id="fCode"></div>
+      <p id="fTipp" style="font-size:18px;margin:14px 0 0"></p>
+    </div>
+    <div style="margin-top:16px"><button class="btn2" id="newGame">↺ Neues Spiel (für das nächste Kind)</button></div>
+    <div class="footer">© 2026 Stephan Holtkötter · Alle Rechte vorbehalten</div>
+  </div>
+</section>
+
+<div id="shade"></div>
+<div id="sheet"><div class="in"><div class="head" id="shHead"></div><div id="shBody"></div><button class="go" id="shNext">Nächste Bestellung ▶</button></div></div>
+<div id="pause"><div style="font-size:64px">⏸</div><div style="font-size:26px;font-weight:900">Pause – der Truck wartet.</div>
+  <button class="big" id="resumeBtn">Weiter ▶</button><button class="btn2" id="quitBtn">Schicht jetzt beenden</button></div>
+
+<script>
+"use strict";
+/* ================= Helpers ================= */
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+function fr(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;return {n:n/g,d:d/g};}
+const eqF=(a,b)=>a.n*b.d===b.n*a.d;
+const cmpF=(a,b)=>Math.sign(a.n*b.d-b.n*a.d);
+const addF=(a,b)=>fr(a.n*b.d+b.n*a.d,a.d*b.d);
+const FH=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const MH=(w,n,d)=>(w?`${w}&#8202;`:'')+FH(n,d);
+function mixedOf(f){const w=Math.floor(f.n/f.d);return {w,n:f.n-w*f.d,d:f.d};}
+function mixedHTML(f){const m=mixedOf(f);return m.n===0?String(m.w):MH(m.w,m.n,m.d);}
+function isTerm(d){while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1;}
+function primeFac(n){const p=[];let k=2;while(n>1){while(n%k===0){p.push(k);n/=k;}k++;}return p;}
+// decimal expansion of fraction -> {int, pre, per}
+function decParts(f){
+  let int=Math.floor(f.n/f.d), r=f.n-int*f.d; const digits=[]; const seen={};
+  while(r!==0 && seen[r]===undefined && digits.length<30){seen[r]=digits.length;r*=10;digits.push(Math.floor(r/f.d));r=r%f.d;}
+  if(r===0) return {int,pre:digits.join(''),per:''};
+  const s=seen[r]; return {int,pre:digits.slice(0,s).join(''),per:digits.slice(s).join('')};
+}
+function decHTML(f){const p=decParts(f);if(!p.pre&&!p.per)return String(p.int);return `${p.int},${p.pre}${p.per?`<span class="ov">${p.per}</span>`:''}`;}
+function decInput(f){const p=decParts(f);if(!p.pre&&!p.per)return String(p.int);return `${p.int},${p.pre}${p.per?'|'+p.per:''}`;}
+// scaled integer -> string with comma
+function fs(v,scale,keep){ // v integer, scale digits
+  const neg=v<0; v=Math.abs(v); const p=Math.pow(10,scale); let i=Math.floor(v/p), f=String(v%p).padStart(scale,'0');
+  if(!keep) f=f.replace(/0+$/,''); return (neg?'-':'')+i+(scale&&f?','+f:'');
+}
+function parseDec(s){
+  if(!s) return null;
+  let [main,per]=s.split('|'); if(per!==undefined && per==='') return {err:'Nach der Periodentaste fehlen noch Ziffern.'};
+  if(main===''||main===',') return null;
+  let [ip,fp]=main.split(','); ip=ip||'0'; fp=fp||'';
+  if(per!==undefined && main.indexOf(',')<0) return {err:'Eine Periode gibt es nur hinter dem Komma.'};
+  const La=fp.length, n=parseInt(ip,10), A=fp?parseInt(fp,10):0, P10=Math.pow(10,La);
+  if(per){const Lp=per.length, Q=Math.pow(10,Lp)-1; return fr(n*P10*Q+A*Q+parseInt(per,10),P10*Q);}
+  return fr(n*P10+A,P10);
+}
+function decStrToHTML(s){if(!s)return '';const [m,p]=s.split('|');return m+(p!==undefined?`<span class="ov">${p||'&nbsp;'}</span>`:'');}
+
+/* ================= Categories ================= */
+const CATS={
+  ug:{name:'Unechter Bruch → gemischte Zahl',card:'A1'},
+  gu:{name:'Gemischte Zahl → unechter Bruch',card:'A1'},
+  gd:{name:'Bruch → Dezimalzahl',card:'A2'},
+  dg:{name:'Dezimalzahl → Bruch / gem. Zahl',card:'A2'},
+  proz:{name:'Prozent',card:'B1'},
+  per:{name:'Abbrechend oder periodisch',card:'B2'},
+  sach:{name:'Sachaufgaben',card:'C1 / C2'},
+  vgl:{name:'Vergleichen',card:'D1'},
+  rund:{name:'Runden',card:'D1'},
+  groe:{name:'Größen umrechnen',card:'D2'},
+  check:{name:'Fehler-Check',card:'D2 / D3'}
+};
+const FACES=['👧','👦','🧑','👩','👨','🧓','👵','👴','🧑‍🎓','👩‍🔧','👨‍🍳','🧑‍🚒','👩‍💼','🐼','🦊','🐸'];
+const ITEMS=[['🍕','Pizzen'],['🥧','Bleche Kuchen'],['🍉','Melonen'],['🧀','Käselaibe'],['🍫','Tafeln Schokolade'],['🥖','Baguettes']];
+
+/* ================= Generators =================
+   Each returns {cat, tag, q (html), type: 'mixed'|'frac'|'dec'|'choice', ans (fraction or index),
+   opts (choices), unit, reduce(bool), allowPer(bool), hint, expl, sol (canonical input)} */
+const G={};
+G.ug=L=>{
+  const d=pick(L===1?[2,3,4,5]:L===2?[3,4,5,6,8,10]:[4,6,8,9,10,12]);
+  const w=ri(1,L===1?3:L===2?5:6); let r;
+  do{r=ri(1,d-1);}while(L<3 && gcd(r,d)!==1);
+  const n=w*d+r, a=fr(n,d), it=pick(ITEMS), g=gcd(r,d);
+  let ex=`${n} : ${d} = ${w} Rest ${r} &nbsp;→&nbsp; ${MH(w,r,d)}`;
+  if(g>1) ex+=` = ${MH(w,r/g,d/g)} (gekürzt durch ${g})`;
+  return {cat:'ug',tag:'Bestellung',q:`Ich hätte gern <b>${FH(n,d)}</b> ${it[1]} ${it[0]}.<br>Schreib das als <b>gemischte Zahl</b>${L===3?' (vollständig gekürzt)':''}.`,
+    type:'mixed',ans:a,reduce:true,hint:`Wie oft passt ${d} in ${n}? Das sind die Ganzen. Der Rest kommt in den Zähler.`,expl:ex};
+};
+G.gu=L=>{
+  const d=pick(L===1?[2,3,4,5]:L===2?[3,4,5,6,8,10]:[6,7,8,9,12]);
+  const w=ri(1,L===1?3:L===2?5:7); let r; do{r=ri(1,d-1);}while(gcd(r,d)!==1);
+  const n=w*d+r;
+  return {cat:'gu',tag:'Kasse',q:`Die Kasse versteht nur Brüche. Schreib <b>${MH(w,r,d)}</b> als <b>unechten Bruch</b>.`,
+    type:'frac',ans:fr(n,d),reduce:true,hint:`Ganze · Nenner + Zähler = neuer Zähler. Der Nenner bleibt ${d}.`,
+    expl:`${w} Ganze = ${FH(w*d,d)}. &nbsp;${w} · ${d} + ${r} = ${n} &nbsp;→&nbsp; ${FH(n,d)}`};
+};
+const TERM1=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,10],[7,10],[9,10]];
+const TERM2=[[1,4],[3,4],[2,5],[1,8],[3,8],[5,8],[7,8],[3,20],[11,20],[13,20],[4,25],[6,25],[11,25],[9,50],[21,50]];
+const PERI=[[1,3],[2,3],[1,6],[1,9],[4,9],[7,9],[1,11],[2,11],[1,12],[5,12],[7,12]];
+function termExpl(r,d){let k=1;while(Math.pow(10,k)%d!==0)k++;const P=Math.pow(10,k),f=P/d;return {txt:f===1?`${FH(r,d)} = ${fs(r,k)}`:`${FH(r,d)} = ${FH(r*f,P)} = ${fs(r*f,k)} &nbsp;(erweitert mit ${f})`,P,f};}
+G.gd=L=>{
+  let pool=L===1?TERM1:TERM2, per=false;
+  if(L===3 && Math.random()<0.5){pool=PERI;per=true;}
+  const [r,d]=pick(pool); const w=L===1?ri(1,3):ri(0,4); const n=w*d+r, a=fr(n,d);
+  const improper=w>0 && Math.random()<0.5;
+  const pres=improper?FH(n,d):(w?MH(w,r,d):FH(r,d));
+  let ex='';
+  if(improper) ex+=`${FH(n,d)} = ${MH(w,r,d)} (${n} : ${d} = ${w} Rest ${r})<br>`;
+  if(per) ex+=`${r} : ${d} = ${decHTML(fr(r,d))} – der Rest wiederholt sich, also periodisch.`;
+  else ex+=termExpl(r,d).txt;
+  if(w) ex+=`<br>Mit den Ganzen: <b>${decHTML(a)}</b>`;
+  const ctx=pick([['Waage','Die Waage zeigt nur Dezimalzahlen. Wie viel sind <b>'+pres+' kg</b>?','kg'],
+                  ['Saftbar','Wie viel Liter sind <b>'+pres+' l</b> als Dezimalzahl?','l'],
+                  ['Kasse','Schreib <b>'+pres+'</b> als <b>Dezimalzahl</b>.','']]);
+  let hint=per?`Dividiere ${r} : ${d} schriftlich. Für die Periode: Ziffern davor tippen, dann „‾ Periode“, dann die Periodenziffern.`:(termExpl(r,d).f===1?`Zehntel kannst du direkt als Dezimalzahl schreiben.`:`Erweitere ${FH(r,d)} auf den Nenner ${termExpl(r,d).P}.`);
+  if(improper) hint=`Mach zuerst eine gemischte Zahl daraus: ${n} : ${d} = ? Rest ?. `+hint;
+  return {cat:'gd',tag:ctx[0],q:ctx[1],type:'dec',unit:ctx[2],ans:a,allowPer:L===3,hint,expl:ex};
+};
+G.dg=L=>{
+  let pool=L===1?[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[7,10]]:L===2?TERM2.concat([[1,20],[1,25]]):TERM2.concat([[1,40],[3,40],[1,8],[3,50]]);
+  let per=false; if(L===3 && Math.random()<0.25){pool=[[1,3],[2,3]];per=true;}
+  const [r,d]=pick(pool); const w=L===1?ri(1,4):ri(0,6); const a=fr(w*d+r,d), dec=decHTML(a);
+  let ex;
+  if(per) ex=`0,<span class="ov">${r===1?3:6}</span> = ${FH(r,3)} (das musst du kennen: ${FH(1,3)} = 0,<span class="ov">3</span>)`;
+  else{const p=decParts(fr(r,d)); const k=p.pre.length, P=Math.pow(10,k), z=parseInt(p.pre,10), g=gcd(z,P);
+    ex=`0,${p.pre} = ${FH(z,P)}`+(g>1?` = ${FH(z/g,P/g)} (gekürzt durch ${g})`:'');}
+  if(w) ex+=`<br>Also: ${dec} = <b>${MH(w,r,d)}</b>`;
+  return {cat:'dg',tag:'Etikett',q:`Auf dem Etikett steht <b>${dec} kg</b>. Schreib das als ${w?'<b>gemischte Zahl</b>':'<b>Bruch</b> (lass „Ganze“ leer)'}, vollständig gekürzt.`,
+    type:'mixed',ans:a,reduce:true,hint:per?`Denk an die Drittel: ${FH(1,3)} = 0,333…`:`Die Nachkommastellen sind Zehntel, Hundertstel oder Tausendstel. Schreib sie als Bruch und kürze.`,expl:ex};
+};
+G.proz=L=>{
+  const v=L===1?pick([1,2,3]):pick([1,2,3,4]);
+  if(v===1){ // Bruch -> %
+    let pool=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[1,20],[3,20],[7,20],[1,25],[2,25],[1,50],[7,50]];
+    if(L>1) pool=pool.concat([[5,4],[7,4],[3,2],[6,5],[9,4]]);
+    const [n,d]=pick(pool), p=n*100/d;
+    return {cat:'proz',tag:'Umfrage',q:`${FH(n,d)} der Gäste wollen extra Käse. Wie viel <b>Prozent</b> sind das?`,type:'dec',unit:'%',ans:fr(p,1),
+      hint:`Erweitere auf den Nenner 100. Hundertstel = Prozent.`,expl:`${FH(n,d)} = ${FH(p,100)} = ${p} %`};
+  }
+  if(v===2){ // % -> Dezimal
+    let pool=[5,8,12,25,35,40,60,75,90,3,45];
+    if(L>1) pool=pool.concat([120,150,175,250,7]);
+    if(L===3) pool=pool.concat(['12,5','2,5','37,5']);
+    const p=pick(pool); const pv=typeof p==='string'?fr(parseInt(p.replace(',',''),10),10):fr(p,1);
+    const a=fr(pv.n,pv.d*100);
+    return {cat:'proz',tag:'Rabatt',q:`Auf dem Schild steht <b>${p} %</b>. Schreib das als <b>Dezimalzahl</b>.`,type:'dec',ans:a,
+      hint:`${p} % bedeutet ${p} Hundertstel. Verschiebe das Komma um 2 Stellen nach links.`,expl:`${p} % = ${FH(p,100)} = ${decHTML(a)}`};
+  }
+  if(v===3){ // Dezimal -> %
+    let pool=[[35,100],[8,100],[6,10],[75,100],[4,100],[9,10],[15,100]];
+    if(L>1) pool=pool.concat([[125,100],[2,1],[15,10],[105,100]]);
+    if(L===3) pool=pool.concat([[125,1000],[375,1000],[5,1000]]);
+    const [n,d]=pick(pool); const a=fr(n*100,d);
+    return {cat:'proz',tag:'Anzeige',q:`Im Kassenbuch steht der Anteil <b>${decHTML(fr(n,d))}</b>. Schreib ihn in <b>Prozent</b>.`,type:'dec',unit:'%',ans:a,
+      hint:`Mal 100 – das Komma wandert 2 Stellen nach rechts.`,expl:`${decHTML(fr(n,d))} = ${decHTML(a)} Hundertstel = ${decHTML(a)} %`};
+  }
+  const p=pick([5,8,12,15,24,35,45,75,4,6,16,28,64,85,30]); const a=fr(p,100), g=gcd(p,100);
+  return {cat:'proz',tag:'Statistik',q:`<b>${p} %</b> der Bestellungen sind vegan. Schreib den Anteil als <b>Bruch</b>, vollständig gekürzt.`,type:'frac',ans:a,reduce:true,
+    hint:`${p} % = ${FH(p,100)}. Kürze so weit wie möglich.`,expl:`${p} % = ${FH(p,100)} = ${FH(a.n,a.d)} (gekürzt durch ${g})`};
+};
+function perExpl(n,d){
+  const a=fr(n,d); let s='';
+  if(a.d!==d) s+=`Erst kürzen: ${FH(n,d)} = ${FH(a.n,a.d)}. `;
+  const pf=primeFac(a.d); const others=pf.filter(p=>p!==2&&p!==5);
+  if(a.d===1) s+=`Das ist eine ganze Zahl.`;
+  else if(!others.length) s+=`Nenner ${a.d} = ${pf.join(' · ')} hat nur die Primfaktoren 2 und 5 → <b>abbrechend</b>: ${decHTML(a)}`;
+  else s+=`Nenner ${a.d}${pf.length>1?' = '+pf.join(' · '):''} hat den Primfaktor ${[...new Set(others)].join(' und ')} → <b>periodisch</b>: ${decHTML(a)}`;
+  return s;
+}
+G.per=L=>{
+  if(L===3 && Math.random()<0.5){
+    const [n,d]=pick([[1,3],[2,3],[1,6],[1,9],[7,9],[2,11],[1,12],[7,12],[4,15],[7,30],[3,11],[5,9]]); const a=fr(n,d);
+    return {cat:'per',tag:'Labor-Küche',q:`Schreib <b>${FH(n,d)}</b> als Dezimalzahl – mit <b>Periodenstrich</b>.`,type:'dec',ans:a,allowPer:true,
+      hint:`Dividiere ${n} : ${d} schriftlich, bis sich ein Rest wiederholt. Dann: Ziffern davor, „‾ Periode“, Periodenziffern.`,expl:`${n} : ${d} = ${decHTML(a)} (ein Rest wiederholt sich)`};
+  }
+  let pool=[[1,3],[1,4],[2,5],[1,6],[1,8],[2,9],[7,10],[1,7],[3,4],[5,6]];
+  if(L>1) pool=pool.concat([[3,15],[6,24],[9,12],[7,14],[14,35],[4,12],[2,6],[3,30],[1,11],[7,20],[5,12],[3,16],[6,9],[21,28]]);
+  const [n,d]=pick(pool); const a=fr(n,d); const term=isTerm(a.d);
+  return {cat:'per',tag:'Prüfung',q:`Ist <b>${FH(n,d)}</b> als Dezimalzahl <b>abbrechend</b> oder <b>periodisch</b>?`,type:'choice',opts:['abbrechend','periodisch'],ans:term?0:1,
+    hint:`Kürze zuerst! Hat der Nenner dann nur die Primfaktoren 2 und 5, ist die Zahl abbrechend.`,expl:perExpl(n,d)};
+};
+function side(kind,L){ /* returns {html,val} */ }
+G.vgl=L=>{
+  const variants=L===1?['dec','mix','eq','pct']:L===2?['dec','dec','mix','eq','pct']:['dec','mix','eq','pct','per','per'];
+  const v=pick(variants); let A,B;
+  if(v==='dec'){
+    const base=ri(1,9)*1000+ri(10,99)*10; const k=ri(1,9);
+    const other=Math.random()<0.75?base-k:base+k;
+    A={html:fs(base,3),val:fr(base,1000),pad:fs(base,3,true)}; B={html:fs(other,3),val:fr(other,1000),pad:fs(other,3,true)};
+  } else if(v==='mix'){
+    const [r,d]=pick([[1,2],[3,4],[1,4],[1,5],[2,5],[3,5],[4,5],[3,8],[7,8]]); const w=ri(1,5);
+    A={html:MH(w,r,d),val:fr(w*d+r,d)}; const s=`${w},${r}${d}`; B={html:s,val:parseDec(s)};
+  } else if(v==='eq'){
+    const [r,d]=pick(L===1?TERM1:TERM2); const w=ri(0,3); const val=fr(w*d+r,d);
+    A={html:Math.random()<0.5&&w?FH(w*d+r,d):(w?MH(w,r,d):FH(r,d)),val};
+    if(Math.random()<0.35){B={html:decHTML(val),val};}
+    else{const delta=pick([1,-1])*pick([1,2,5]); const t=fr(val.n*100+delta*val.d,val.d*100); B={html:decHTML(t),val:t};}
+  } else if(v==='pct'){
+    const [n,d]=pick([[3,5],[1,4],[3,4],[2,5],[7,10],[1,5],[4,5],[7,20],[9,20]]); const p=n*100/d+pick([-3,-2,-1,0,1,2,3,0]);
+    A={html:FH(n,d),val:fr(n,d)}; B={html:p+' %',val:fr(p,100)};
+  } else { // per
+    const c=pick([[fr(1,3),'0,33'],[fr(2,3),'0,67'],[fr(2,3),'0,66'],[fr(1,6),'0,16'],[fr(1,6),'0,17'],[fr(1,9),'0,11'],[fr(4,9),'0,45']]);
+    A={html:Math.random()<0.5?FH(c[0].n,c[0].d):decHTML(c[0]),val:c[0]}; B={html:c[1],val:parseDec(c[1])};
+  }
+  if(Math.random()<0.5){const t=A;A=B;B=t;}
+  const c=cmpF(A.val,B.val), sym=c<0?'&lt;':c>0?'&gt;':'=';
+  let ex;
+  if(v==='dec') ex=`Mit Endnull vergleichen: ${A.pad} ${sym} ${B.pad}. Mehr Nachkommastellen heißt nicht „größer“!`;
+  else ex=`Beides als Dezimalzahl: ${decHTML(A.val)} ${sym} ${decHTML(B.val)}`;
+  ex=`${A.html} <b>${sym}</b> ${B.html}<br>`+ex;
+  return {cat:'vgl',tag:'Preisvergleich',q:`Welches Zeichen passt?<div style="font-size:30px;text-align:center;margin-top:8px">${A.html} &nbsp;<span style="color:var(--blue)">?</span>&nbsp; ${B.html}</div>`,
+    type:'choice',opts:['&lt;','=','&gt;'],ans:c<0?0:c>0?2:1,hint:`Schreib beide Zahlen in derselben Schreibweise (z. B. als Dezimalzahl mit gleich vielen Nachkommastellen).`,expl:ex};
+};
+G.rund=L=>{
+  let v,sc,to,isPer=false,f;
+  if(L===1){sc=2;to=1;do{v=ri(101,999);}while(v%10===0);}
+  else if(L===2){sc=3;to=pick([1,2]);do{v=ri(1001,9999);}while(v%10===0);}
+  else{
+    const k=pick([1,2,3]);
+    if(k===1){sc=2;to=1;v=ri(1,9)*100+ri(95,99);}
+    else if(k===2){sc=3;to=2;v=ri(1,9)*1000+ri(995,999)-ri(0,4)*0;}
+    else{isPer=true;to=2;f=pick([fr(2,3),fr(1,6),fr(5,9),fr(7,9),fr(1,3),fr(5,6),fr(8,11)]);}
+  }
+  const names=['Zehntel','Hundertstel'];
+  let shown,ans,ex;
+  if(isPer){
+    shown=decHTML(f); const q=Math.floor((f.n*1000/f.d+5)/10); ans=fr(q,100);
+    const p=decParts(f); const digits=(p.pre+p.per.repeat(4)).slice(0,4);
+    ex=`${shown} = ${p.int},${digits}… Rechts von der Hundertstelstelle steht eine ${digits[2]} → ${+digits[2]>=5?'aufrunden':'abrunden'}: <b>${fs(q,2,true)}</b>`;
+  } else {
+    const step=Math.pow(10,sc-to); const q=Math.floor((v+step/2)/step); ans=fr(q,Math.pow(10,to));
+    shown=fs(v,sc,true); const s=String(v).padStart(sc+1,'0'); const nd=s[s.length-sc+to];
+    ex=`Rundungsstelle: ${names[to-1]}. Rechts davon steht eine <b>${nd}</b> → ${+nd>=5?'aufrunden':'abrunden'}: ${shown} ≈ <b>${fs(q,to,true)}</b>`;
+  }
+  const ctx=pick([['⏱️ Stoppuhr','Beim Wettlauf zum Truck stoppt die Uhr <b>'+shown+' s</b>. Die Anzeigetafel rundet auf <b>'+names[to-1]+'</b>. Was zeigt sie?'],
+                  ['⚖️ Waage','Die Feinwaage misst <b>'+shown+' kg</b>. Runde auf <b>'+names[to-1]+'</b>.']]);
+  return {cat:'rund',tag:ctx[0],q:ctx[1],type:'dec',ans,hint:`Schau auf die Ziffer rechts neben der ${names[to-1]}stelle: 0–4 abrunden, 5–9 aufrunden. Beim Aufrunden kann ein Übertrag entstehen!`,expl:ex,keepZeros:to};
+};
+const CONV=[['kg','g',3],['t','kg',3],['km','m',3],['l','ml',3],['m','cm',2],['€','ct',2]];
+G.groe=L=>{
+  const [big,small,e]=pick(CONV); const P=Math.pow(10,e);
+  if(L>1 && Math.random()<0.4 && e===3){
+    const [r,d]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[1,8],[3,8],[1,20],[3,20],[1,40],[1,50]]); const w=Math.random()<0.4?ri(1,3):0;
+    const val=(w*d+r)*P/d;
+    return {cat:'groe',tag:'Lieferschein',q:`<b>${w?MH(w,r,d):FH(r,d)} ${big}</b> = ? ${small}`,type:'dec',unit:small,ans:fr(val,1),
+      hint:`1 ${big} = ${P} ${small}. Teile ${P} durch ${d}${r>1?' und nimm das Ergebnis mal '+r:''}.`,
+      expl:`1 ${big} = ${P} ${small}; &nbsp;${P} : ${d} = ${P/d}${r>1?`; &nbsp;${P/d} · ${r} = ${r*P/d}`:''}${w?`; &nbsp;dazu ${w} · ${P} = ${w*P}`:''} → <b>${val} ${small}</b>`};
+  }
+  let s; // amount in small unit
+  if(e===3){ s=L===1?ri(1,9)*1000+pick([0,500,250,750,200,50]):ri(1,9)*1000+ri(1,999); if(Math.random()<0.25) s=ri(5,999); }
+  else { s=ri(1,30)*100+ri(1,99); if(Math.random()<0.25) s=ri(5,99); }
+  const toSmall=Math.random()<0.55;
+  const bigStr=fs(s,e,big==='€'), smallStr=String(s);
+  const dir=toSmall?`nach rechts`:`nach links`;
+  const ex=`1 ${big} = ${P} ${small} → Komma um ${e} Stellen ${dir}: <b>${bigStr} ${big} = ${smallStr} ${small}</b>`;
+  if(toSmall) return {cat:'groe',tag:'Lieferschein',q:`<b>${bigStr} ${big}</b> = ? ${small}`,type:'dec',unit:small,ans:fr(s,1),hint:`1 ${big} = ${P} ${small}. In die kleinere Einheit → Komma nach rechts.`,expl:ex};
+  return {cat:'groe',tag:'Lieferschein',q:`<b>${smallStr} ${small}</b> = ? ${big}`,type:'dec',unit:big,ans:fr(s,P),hint:`1 ${big} = ${P} ${small}. In die größere Einheit → Komma nach links.`,expl:ex};
+};
+const NAMES=['Emil','Aylin','Jonas','Mira','Can','Lea','Noah','Ida','Tarek','Sofia','Ben','Nele','Ole','Zoe'];
+const GOODS=['Mehl','Zucker','Butter','Äpfel','Käse','Kartoffeln','Tomaten','Nudeln','Reis','Möhren'];
+G.sach=L=>{
+  const t=pick(L===1?[1,2,3,4,5]:[1,1,2,2,3,4,5]);
+  if(t===1){
+    const p=pick([4,6,8,12]); let s; do{s=ri(p+1,p*4);}while(s%p===0);
+    const a=fr(s,p), m=mixedOf(a), w=Math.floor(s/p), r=s-w*p, g=gcd(r,p);
+    return {cat:'sach',tag:'Kuchenverkauf',q:`🥧 Ein Blech Kuchen wird in <b>${p}</b> gleich große Stücke geteilt. Heute wurden <b>${s} Stücke</b> verkauft.<br>Wie viele Bleche sind das? (gemischte Zahl, gekürzt)`,
+      type:'mixed',ans:a,reduce:true,hint:`Ein Stück ist ${FH(1,p)} Blech. ${s} Stücke sind also ${FH(s,p)} Blech.`,
+      expl:`${s} Stücke = ${FH(s,p)} Blech; ${s} : ${p} = ${w} Rest ${r} → ${MH(w,r,p)}${g>1?` = ${MH(m.w,m.n,m.d)}`:''} Bleche`};
+  }
+  if(t===2){
+    const k=L===1?ri(2,3):3; const used=shuffle(GOODS).slice(0,k+(L>1?1:0)); const items=[]; let tot=0;
+    for(let i=0;i<k;i++){const g=ri(3,50)*50; const asKg=Math.random()<0.6; items.push({n:used[i],g,txt:asKg?fs(g,3)+' kg':g+' g'});tot+=g;}
+    if(L>1){const [w,r,d]=pick([[0,1,4],[0,3,4],[0,1,2],[1,1,2],[2,1,4],[1,3,4],[0,2,5],[0,3,8]]); const g=(w*d+r)*1000/d;
+      items.push({n:used[k],g,txt:(Math.random()<0.5&&w?FH(w*d+r,d):(w?MH(w,r,d):FH(r,d)))+' kg'});tot+=g;}
+    const list=items.map(i=>`${i.n}: <b>${i.txt}</b>`).join('<br>');
+    const conv=items.map(i=>`${i.g} g`).join(' + ');
+    if(L===3){const lim=Math.ceil((tot+ri(1,12)*50)/1000); const rest=lim*1000-tot;
+      return {cat:'sach',tag:'Einkauf',q:`🧺 Der Korb darf höchstens <b>${lim} kg</b> wiegen. Drin sind:<br>${list}<br>Wie viel <b>Gramm</b> passen noch hinein?`,type:'dec',unit:'g',ans:fr(rest,1),
+        hint:`Rechne alles in Gramm um (1 kg = 1000 g), addiere und ziehe von ${lim*1000} g ab.`,expl:`${conv} = ${tot} g; &nbsp;${lim*1000} g − ${tot} g = <b>${rest} g</b>`};}
+    return {cat:'sach',tag:'Einkauf',q:`🧺 Im Einkaufskorb sind:<br>${list}<br>Wie schwer ist alles zusammen in <b>Gramm</b>?`,type:'dec',unit:'g',ans:fr(tot,1),
+      hint:`Rechne zuerst alles in Gramm um: 1 kg = 1000 g.`,expl:`${conv} = <b>${tot} g</b>`};
+  }
+  if(t===3){
+    const n=L===1?1:2; const prices=[]; for(let i=0;i<n;i++) prices.push(ri(21,99)*5+(Math.random()<0.5?400:0));
+    const sum=prices.reduce((a,b)=>a+b,0); const pay=[500,1000,2000,5000].find(x=>x>sum); const back=pay-sum;
+    const fd=['Pommes','Wrap','Pizza-Ecke','Limo','Burger','Salat']; const its=shuffle(fd).slice(0,n);
+    return {cat:'sach',tag:'Kasse',q:`💶 ${its.map((x,i)=>`${x}: <b>${fs(prices[i],2,true)} €</b>`).join(', ')}.<br>Bezahlt wird mit einem <b>${pay/100}-€-Schein</b>. Wie viel <b>€</b> Rückgeld gibt es?`,type:'dec',unit:'€',ans:fr(back,100),
+      hint:`Rechne in Cent: 1 € = 100 ct. Am Ende wieder in € umrechnen.`,expl:(n>1?`${prices.map(p=>p+' ct').join(' + ')} = ${sum} ct; `:'')+`${pay} ct − ${sum} ct = ${back} ct = <b>${fs(back,2,true)} €</b>`};
+  }
+  if(t===4){
+    const pct=L===2&&Math.random()<0.5; let T=pick(L===3?[8,40,3,6,12,20,25]:[4,5,10,20,25,50]); let k; do{k=ri(1,T-1);}while(false);
+    const a=fr(k,T); const food=pick(['Pommes','Pizza','Wraps','Eis','Salat']);
+    if(pct) return {cat:'sach',tag:'Strichliste',q:`📝 Von <b>${T}</b> Gästen bestellen <b>${k}</b> ${food}. Wie viel <b>Prozent</b> sind das?`,type:'dec',unit:'%',ans:fr(k*100,T),
+      hint:`Anteil = ${FH(k,T)}. Erweitere auf den Nenner 100.`,expl:`${FH(k,T)} = ${FH(k*100/T,100)} = <b>${decHTML(fr(k*100,T))} %</b>`};
+    return {cat:'sach',tag:'Strichliste',q:`📝 Von <b>${T}</b> Gästen bestellen <b>${k}</b> ${food}. Gib den Anteil als <b>Dezimalzahl</b> an.`,type:'dec',ans:a,allowPer:L===3,
+      hint:`Anteil = ${FH(k,T)}. ${isTerm(a.d)?'Erweitere auf 10, 100 oder 1000.':'Dividiere schriftlich – Periode!'}`,expl:`${FH(k,T)}${a.d!==T?' = '+FH(a.n,a.d):''} = <b>${decHTML(a)}</b>`};
+  }
+  // t===5 Zeiten
+  const B=ri(6,9)*1000; let ts;
+  do{const a=B+10*ri(30,70); ts=[a, a-ri(1,9), B+100*ri(3,7), Math.random()<0.6?B+ri(60,99):B+ri(800,950)];}while(new Set(ts).size<4);
+  const names=shuffle(NAMES).slice(0,4); const rows=ts.map((x,i)=>({n:names[i],t:x})); const sh=shuffle(rows);
+  const sorted=rows.slice().sort((p,q)=>p.t-q.t); const place=L===3?1:0; const target=sorted[place].n;
+  return {cat:'sach',tag:'Lauf-Wettbewerb',q:`🏃 Wettlauf zum Food-Truck! Gemessene Zeiten in Sekunden:<br>${sh.map(r=>`${r.n}: <b>${fs(r.t,3)}</b>`).join(' &nbsp;·&nbsp; ')}<br>Wer war ${place?'<b>Zweite:r</b>':'<b>am schnellsten</b>'}?`,
+    type:'choice',opts:sh.map(r=>r.n),ans:sh.findIndex(r=>r.n===target),hint:`Ergänze Endnullen, bis alle 3 Nachkommastellen haben. Die kleinste Zeit ist am schnellsten.`,
+    expl:`Mit Endnullen: ${sorted.map(r=>`${r.n} ${fs(r.t,3,true)}`).join(' &lt; ')}`};
+};
+const CHECKS=[
+  [1,'¼ kg = 250 g',true,'1 kg = 1000 g; 1000 g : 4 = 250 g.'],
+  [1,'0,25 t = 25 kg',false,'1 t = 1000 kg → Komma 3 Stellen nach rechts: 0,25 t = 250 kg.'],
+  [1,'2,6 m = 206 cm',false,'Die 6 steht an der Zehntelstelle: 0,6 m = 60 cm. Also 2,6 m = 260 cm.'],
+  [1,'2 ¾ = 2,75',true,'¾ = 75/100 = 0,75.'],
+  [1,'⅓ = 0,33',false,'⅓ = 0,333… = 0,<span class="ov">3</span>. 0,33 ist nur gerundet.'],
+  [1,'7/4 = 1,75',true,'7 : 4 = 1 Rest 3 → 1 ¾ = 1,75.'],
+  [1,'0,05 km = 5 m',false,'1 km = 1000 m → 0,05 km = 50 m.'],
+  [1,'70 % > 7',false,'70 % = 0,7 und 0,7 < 7.'],
+  [1,'2 ¼ kg = 2,4 kg',false,'¼ = 25/100 = 0,25, nicht 0,4! Also 2,25 kg.'],
+  [1,'⅗ = 60 %',true,'⅗ = 6/10 = 60/100 = 60 %.'],
+  [1,'3,05 € = 35 ct',false,'1 € = 100 ct → 3,05 € = 305 ct.'],
+  [1,'0,3 m = 30 cm',true,'0,3 m = 3/10 m = 30 cm.'],
+  [1,'½ l = 500 ml',true,'1 l = 1000 ml; die Hälfte sind 500 ml.'],
+  [1,'1 ⅕ = 1,5',false,'⅕ = 2/10 = 0,2 → 1 ⅕ = 1,2.'],
+  [2,'⅙ = 0,16',false,'1 : 6 = 0,1666… = 0,1<span class="ov">6</span>.'],
+  [2,'⅝ = 0,58',false,'⅝ = 625/1000 = 0,625.'],
+  [2,'3/15 ist periodisch, weil im Nenner eine 3 steckt.',false,'Erst kürzen: 3/15 = ⅕ = 0,2 → abbrechend.'],
+  [2,'7,458 > 7,46, weil 7,458 mehr Stellen hat.',false,'Mit Endnull: 7,458 < 7,460.'],
+  [2,'4,96 auf Zehntel gerundet ist 5,0.',true,'Rechts von der 9 steht eine 6 → aufrunden; 4,9 + 0,1 = 5,0.'],
+  [2,'125 % = 1,25',true,'125 % = 125/100 = 1,25.'],
+  [2,'¾ l = 750 ml',true,'1000 ml : 4 = 250 ml; · 3 = 750 ml.'],
+  [2,'11/4 = 2,3',false,'11 : 4 = 2 Rest 3 → 2 ¾ = 2,75.'],
+  [2,'0,125 = ⅛',true,'0,125 = 125/1000 = ⅛ (gekürzt durch 125).'],
+  [2,'⅓ m = 33 cm',false,'⅓ m = 100 cm : 3 = 33,<span class="ov">3</span> cm – 33 cm ist nur gerundet.'],
+  [3,'2/11 = 0,<span class="ov">18</span>',true,'2 : 11 = 0,1818… Die Reste 2 und 9 wechseln sich ab.'],
+  [3,'Je größer der Nenner, desto mehr Nachkommastellen.',false,'Gegenbeispiel: 1/50 = 0,02 (2 Stellen), aber ⅓ = 0,333… (unendlich viele).'],
+  [3,'0,<span class="ov">6</span> auf Hundertstel gerundet ist 0,66.',false,'0,666… → rechts der Hundertstelstelle steht 6 → aufrunden: 0,67.'],
+  [3,'Jeder Bruch mit dem Nenner 12 ist periodisch.',false,'Gegenbeispiel: 3/12 = ¼ = 0,25 (abbrechend).'],
+  [3,'19/8 = 2 ⅜ = 2,375',true,'19 : 8 = 2 Rest 3 → 2 ⅜; ⅜ = 375/1000.'],
+  [3,'0,04 m · 5 cm · 0,8 dm: Man muss erst alles in dieselbe Einheit umrechnen.',true,'4 cm · 5 cm · 8 cm = 160 cm³ – nur mit gleichen Einheiten darf man rechnen.']
+];
+G.check=L=>{
+  const pool=CHECKS.filter(c=>c[0]<=L); const c=pick(pool);
+  return {cat:'check',tag:'Fakten-Check',q:`Ein Gast behauptet:<div style="font-size:24px;text-align:center;margin:8px 0;font-weight:700">„${c[1]}“</div>Stimmt das?`,
+    type:'choice',opts:['richtig ✓','falsch ✗'],ans:c[2]?0:1,hint:`Rechne selbst nach – nicht raten!`,expl:c[3],key:c[1]};
+};
+/* canonical solution input (for self-test) */
+function solOf(t){
+  if(t.type==='choice') return t.ans;
+  if(t.type==='mixed'){const m=mixedOf(t.ans);return {w:m.w?String(m.w):'',z:String(m.n),n:String(m.d)};}
+  if(t.type==='frac') return {z:String(t.ans.n),n:String(t.ans.d)};
+  return decInput(t.ans);
+}
+
+
+/* ================= Rotating icosahedron ================= */
+const ICO_V=(()=>{const t=(1+Math.sqrt(5))/2;return [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];})();
+const ICO_F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+function icoMarkup(a,b){
+  const P=ICO_V.map(([x,y,z])=>{let x1=x*Math.cos(a)+z*Math.sin(a),z1=-x*Math.sin(a)+z*Math.cos(a);let y1=y*Math.cos(b)-z1*Math.sin(b),z2=y*Math.sin(b)+z1*Math.cos(b);return [x1*22,y1*22,z2];});
+  let s='';
+  ICO_F.map(f=>{ // back-face culling via normal z
+    const [p,q,r]=f.map(i=>P[i]);const nz=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+    return {f,z:(p[2]+q[2]+r[2])/3,nz};}).sort((p,q)=>p.z-q.z).forEach(({f,z,nz})=>{
+    const front=z>0; s+=`<polygon points="${f.map(i=>P[i][0].toFixed(1)+','+P[i][1].toFixed(1)).join(' ')}" fill="${front?'#d9472b':'#ffc23d'}" fill-opacity="${front?0.88:0.35}" stroke="#2b2118" stroke-width="1.3" stroke-linejoin="round"/>`;});
+  return s;
+}
+let icoA=0.5, icoLast=0;
+function icoLoop(ts){
+  if(ts-icoLast>40){ icoLast=ts; icoA+=0.03;
+    const vis=document.querySelector('.screen.on .ico.rot'); if(vis) vis.innerHTML=icoMarkup(icoA,0.35+0.15*Math.sin(icoA*0.7)); }
+  requestAnimationFrame(icoLoop);
+}
+requestAnimationFrame(icoLoop);
+
+/* ================= Truck art per level ================= */
+function truckSVG(lv){
+  const body=['#9aa7ad','#d9472b','#d9472b','#f2b134'][lv-1], cab=['#7d8a90','#a8321a','#a8321a','#c98a12'][lv-1];
+  const trim=lv>=3?'<rect x="62" y="132" width="296" height="8" fill="#ffc23d"/>':'';
+  const crown=lv===4?'<g transform="translate(205,8)"><path d="M0 34 L6 6 L22 22 L35 0 L48 22 L64 6 L70 34Z" fill="#ffd463" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/><circle cx="35" cy="22" r="5" fill="#d9472b"/></g>':'';
+  const hat=lv>=3?'<g transform="translate(300,40)"><ellipse cx="0" cy="0" rx="20" ry="14" fill="#fff" stroke="#2b2118" stroke-width="2.5"/><rect x="-13" y="6" width="26" height="14" fill="#fff" stroke="#2b2118" stroke-width="2.5"/></g>':'';
+  const label=['Bauchladen','Zum Bruchteil','Zum Bruchteil','Bruchteil Deluxe'][lv-1];
+  const stars=lv===4?'<text x="80" y="38" font-size="26">✨</text><text x="370" y="60" font-size="22">✨</text>':'';
+  return `<svg viewBox="0 0 470 210" aria-hidden="true">
+  <ellipse cx="230" cy="196" rx="210" ry="9" fill="rgba(0,0,0,.12)"/>${crown}${stars}
+  <rect x="50" y="52" width="270" height="122" rx="16" fill="${body}" stroke="#2b2118" stroke-width="4"/>
+  <rect x="320" y="88" width="96" height="86" rx="14" fill="${cab}" stroke="#2b2118" stroke-width="4"/>
+  <rect x="334" y="98" width="52" height="34" rx="6" fill="#cfe8ff" stroke="#2b2118" stroke-width="3"/>
+  <rect x="72" y="70" width="176" height="60" rx="8" fill="#fff6e3" stroke="#2b2118" stroke-width="3"/>
+  <path d="M64 70 h192 v-12 h-192z" fill="#ffc23d" stroke="#2b2118" stroke-width="3"/>
+  ${[0,1,2,3,4,5].map(i=>`<path d="M${64+i*32} 70 v10 a16 10 0 0 0 32 0 v-10z" fill="${i%2?'#fff':'#d9472b'}" stroke="#2b2118" stroke-width="2"/>`).join('')}
+  <text x="160" y="118" text-anchor="middle" font-size="19" font-weight="900" font-family="Arial" fill="#2b2118">${label}</text>
+  <text x="270" y="112" font-size="30">${['🥨','🍕','🍕','🍔'][lv-1]}</text>${hat}${trim}
+  <circle cx="110" cy="176" r="22" fill="#2b2118"/><circle cx="110" cy="176" r="9" fill="#ccc"/>
+  <circle cx="360" cy="176" r="22" fill="#2b2118"/><circle cx="360" cy="176" r="9" fill="#ccc"/>
+  <text x="18" y="44" font-size="30" font-weight="900" fill="#2b2118" opacity=".5">¾</text>
+  <text x="420" y="58" font-size="20" font-weight="800" fill="#2b2118" opacity=".5">2,75</text></svg>`;
+}
+
+/* ================= Levels ================= */
+const LEVELS=[
+  {n:'Starter',em:'🧽',gl:1,base:10,goalN:6,goalQ:70},
+  {n:'Profi',em:'🔪',gl:2,base:12,goalN:6,goalQ:70},
+  {n:'Chef*in',em:'👨‍🍳',gl:3,base:15,goalN:6,goalQ:70},
+  {n:'Foodtruck-Mogul',em:'👑',gl:3,base:20,goalN:7,goalQ:75,mogul:true},
+];
+const SHIFT_MS=3*60000;
+const WEIGHTS={ug:2,gu:1.5,gd:2,dg:1.5,sach:2.5,proz:1,per:1,vgl:1,rund:1,groe:1,check:1.5};
+const WEIGHTS_MOGUL={ug:1.5,gu:1,gd:2,dg:1.5,sach:3,proz:1,per:2,vgl:1.5,rund:1.5,groe:1,check:1.5};
+const qs=new URLSearchParams(location.search);
+let G0=null; // whole game (career)
+let S=null;  // current shift
+function freshGame(){ let st=+(qs.get('l')||1); if(![1,2,3,4].includes(st)) st=1;
+  G0={lv:st,passed:st-1,totalPts:0,totalOk:0,totalN:0,shifts:0,stats:{},stars:{}}; }
+freshGame();
+
+function renderLadder(id){
+  $(id).innerHTML=LEVELS.map((L,i)=>{const lv=i+1, done=lv<=G0.passed, cur=lv===G0.lv&&!(G0.over), locked=lv>Math.max(G0.lv,G0.passed);
+    const st=G0.stars[lv]||0;
+    return `<div class="rung ${cur?'cur':''} ${done?'done':''} ${locked?'locked':''}"><span class="step">Stufe ${lv}</span><div class="em">${L.em}</div><div class="nm">${L.n}</div>
+      <div class="st">${st?'★'.repeat(st)+'☆'.repeat(5-st):(done?'✓':'')}</div>${locked?'<div class="lk">🔒</div>':''}</div>`;}).join('');
+}
+function fitScreen(){
+  const sc=document.querySelector('.screen.on'); if(!sc) return; const w=sc.querySelector('.fit'); if(!w) return;
+  w.style.transform='none'; const h=w.scrollHeight+8, avail=window.innerHeight-w.offsetTop;
+  const k=Math.min(1,avail/h); w.style.transform=k<1?`scale(${k})`:'none';
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  const el=$(id); el.classList.add('on'); el.style.display='none'; void el.offsetHeight; el.style.display=''; window.scrollTo(0,0);
+  fitScreen();
+}
+addEventListener('resize',fitScreen); addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+document.addEventListener('touchmove',e=>{ if(!e.target.closest('#sheet .in')) e.preventDefault(); },{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+function renderStart(){
+  $('truckStart').innerHTML=truckSVG(G0.lv); renderLadder('ladderStart');
+  const L=LEVELS[G0.lv-1]; $('gN').textContent=L.goalN;
+  $('startBtn').textContent=`Schicht ${G0.shifts+1} starten: ${L.em} ${L.n} ▶`;
+}
+renderStart();
+$('howBtn').onclick=()=>{const h=$('how');h.style.display=h.style.display==='none'?'block':'none';fitScreen();};
+
+/* ================= Shift ================= */
+function nextCat(){
+  const W=LEVELS[S.lv-1].mogul?WEIGHTS_MOGUL:WEIGHTS;
+  const keys=Object.keys(W).filter(k=>k!==S.lastCat);
+  const tot=keys.reduce((a,k)=>a+W[k],0); let r=Math.random()*tot;
+  for(const k of keys){r-=W[k];if(r<=0)return k;} return keys[0];
+}
+function newTask(){
+  let t,tries=0;
+  do{const c=nextCat();t=G[c](LEVELS[S.lv-1].gl);tries++;}while(S.recent.includes(t.q) && tries<20);
+  S.recent.push(t.q); if(S.recent.length>14) S.recent.shift();
+  S.lastCat=t.cat; S.task=t; S.t0=Date.now(); S.hintUsed=false; S.input={w:'',z:'',n:'',d:'',c:-1};
+  S.active=t.type==='mixed'?'w':t.type==='frac'?'z':'d';
+  if(t.type==='mixed'&&mixedOf(t.ans).w===0&&t.cat==='dg') S.active='z';
+  $('face').textContent=pick(FACES); $('tag').textContent=t.tag; $('qText').innerHTML=t.q;
+  $('hint').classList.remove('on'); $('hint').innerHTML=''; $('msg').textContent='';
+  $('tipBtn').disabled=false; $('tipBtn').style.opacity=1;
+  renderAns(); renderPad(); fitScreen();
+}
+function renderAns(){
+  const t=S.task, I=S.input, A=$('ans');
+  const fld=(k,cls)=>`<div class="field ${cls||''} ${S.active===k?'act':''}" data-k="${k}">${k==='d'?decStrToHTML(I.d):esc(I[k])}</div>`;
+  if(t.type==='mixed') A.innerHTML=`<div><div>${fld('w')}</div><div class="flabel">Ganze</div></div><div class="fstack">${fld('z')}<div class="bar"></div>${fld('n')}</div><div class="flabel" style="align-self:center">Zähler<br><br>Nenner</div>`;
+  else if(t.type==='frac') A.innerHTML=`<div class="fstack">${fld('z')}<div class="bar"></div>${fld('n')}</div><div class="flabel" style="align-self:center">Zähler<br><br>Nenner</div>`;
+  else if(t.type==='dec') A.innerHTML=`${fld('d','wide')}<span style="font-weight:900">${t.unit||''}</span>`;
+  else A.innerHTML=`<div class="choices">${t.opts.map((o,i)=>`<button class="choice ${I.c===i?'sel':''}" data-c="${i}">${o}</button>`).join('')}</div>`;
+  A.querySelectorAll('.field').forEach(f=>f.onclick=()=>{S.active=f.dataset.k;renderAns();});
+  A.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ if($('sheet').classList.contains('on')) return; I.c=+b.dataset.c; b.classList.add('sel'); $('checkBtn').onclick(); });
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function renderPad(){
+  const t=S.task, P=$('pad');
+  $('checkBtn').style.visibility=t.type==='choice'?'hidden':'visible';
+  if(t.type==='choice'){P.innerHTML='<div class="padnote">👈 Tippe einfach auf deine Antwort –<br>sie wird sofort geprüft.</div>';return;}
+  const keys=['7','8','9','4','5','6','1','2','3'];
+  let h=keys.map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('');
+  if(t.type==='dec') h+=`<button class="key" data-k=",">,</button><button class="key" data-k="0">0</button><button class="key fn" data-k="del">⌫</button>`+
+     (t.allowPer?`<button class="key per" data-k="per" style="grid-column:1/3">‾ Periode</button><button class="key fn" data-k="clr">C</button>`:`<button class="key fn" data-k="clr" style="grid-column:1/4">Löschen</button>`);
+  else h+=`<button class="key fn" data-k="next">Feld ⇥</button><button class="key" data-k="0">0</button><button class="key fn" data-k="del">⌫</button><button class="key fn" data-k="clr" style="grid-column:1/4">Löschen</button>`;
+  P.innerHTML=h;
+  P.querySelectorAll('.key').forEach(b=>b.onclick=()=>press(b.dataset.k));
+}
+function press(k){
+  const t=S.task, I=S.input, a=S.active; $('msg').textContent='';
+  if(k==='clr'){ if(t.type==='dec') I.d=''; else {I.w='';I.z='';I.n='';S.active=t.type==='mixed'?'w':'z';} renderAns(); return; }
+  if(k==='next'){const order=t.type==='mixed'?['w','z','n']:['z','n'];S.active=order[(order.indexOf(a)+1)%order.length];renderAns();return;}
+  if(k==='del'){ if(a==='d') I.d=I.d.slice(0,-1); else I[a]=I[a].slice(0,-1); renderAns(); return; }
+  if(a==='d'){
+    if(I.d.replace(/[,|]/g,'').length>=9) return;
+    if(k===','){ if(I.d.includes(',')) return; if(I.d==='') I.d='0'; I.d+=','; }
+    else if(k==='per'){ if(!I.d.includes(',')){$('msg').textContent='Erst das Komma setzen – die Periode steht hinter dem Komma.';return;} if(I.d.includes('|'))return; I.d+='|'; }
+    else { if(I.d==='0') I.d=k; else I.d+=k; }
+  } else { if(I[a].length>=4) return; if(I[a]==='0') I[a]=k; else I[a]+=k; }
+  renderAns();
+}
+$('tipBtn').onclick=()=>{ if(!S||S.hintUsed) return; S.hintUsed=true; S.pts=Math.max(0,S.pts-3); $('hPts').textContent=S.pts;
+  $('hint').innerHTML='💡 '+S.task.hint; $('hint').classList.add('on'); $('tipBtn').disabled=true; $('tipBtn').style.opacity=.5; fitScreen(); };
+
+function evaluate(t,I){
+  if(t.type==='choice'){ if(I.c<0) return {res:'invalid',msg:'Wähle zuerst eine Antwort aus.'}; return {res:I.c===t.ans?'ok':'bad'}; }
+  if(t.type==='dec'){ const v=parseDec(I.d); if(!v) return {res:'invalid',msg:'Tippe zuerst eine Zahl ein.'}; if(v.err) return {res:'invalid',msg:v.err};
+    return {res:eqF(v,t.ans)?'ok':'bad'}; }
+  if(t.type==='frac'){ if(!I.z||!I.n) return {res:'invalid',msg:'Fülle Zähler und Nenner aus.'}; const n=+I.n; if(n===0) return {res:'invalid',msg:'Der Nenner darf nicht 0 sein.'};
+    const v={n:+I.z,d:n}; if(!eqF(v,t.ans)) return {res:'bad'}; if(t.reduce && gcd(v.n,v.d)!==1) return {res:'half',msg:'Richtig – aber noch nicht vollständig gekürzt.'}; return {res:'ok'}; }
+  if(!I.z||!I.n){ if(I.w&&!I.z&&!I.n) return {res:'bad'}; return {res:'invalid',msg:'Fülle Zähler und Nenner aus.'}; }
+  const n=+I.n; if(n===0) return {res:'invalid',msg:'Der Nenner darf nicht 0 sein.'};
+  const w=+(I.w||0), z=+I.z; const v=fr(w*n+z,n);
+  if(!eqF(v,t.ans)) return {res:'bad'};
+  if(z>=n) return {res:'half',msg:'Wertgleich – aber bei einer gemischten Zahl muss der Zähler kleiner als der Nenner sein.'};
+  if(t.reduce && gcd(z,n)!==1) return {res:'half',msg:'Richtig – aber noch nicht vollständig gekürzt.'};
+  return {res:'ok'};
+}
+function correctHTML(t){
+  if(t.type==='choice') return t.opts[t.ans];
+  if(t.type==='mixed') return mixedHTML(t.ans);
+  if(t.type==='frac') return FH(t.ans.n,t.ans.d);
+  if(t.keepZeros) return fs(t.ans.n*Math.pow(10,t.keepZeros)/t.ans.d,t.keepZeros,true)+(t.unit?' '+t.unit:'');
+  return decHTML(t.ans)+(t.unit?' '+t.unit:'');
+}
+function updGoal(){const L=LEVELS[S.lv-1];const p=Math.min(1,S.correct/L.goalN);$('hGoal').style.width=(p*100)+'%';
+  $('hGoalTxt').textContent=`${S.correct} / ${L.goalN} richtig`+(S.total?` · ${Math.round(100*S.correct/S.total)} %`:'');}
+$('checkBtn').onclick=()=>{
+  if(!S||S.over||$('sheet').classList.contains('on')) return;
+  const t=S.task, r=evaluate(t,S.input);
+  if(r.res==='invalid'){ $('msg').textContent=r.msg; return; }
+  const dt=(Date.now()-S.t0)/1000; const cs=S.stats[t.cat]||(S.stats[t.cat]={ok:0,n:0}); cs.n++; S.total++;
+  let gain=0, head='', cls='';
+  if(r.res==='ok'||r.res==='half'){
+    cs.ok++; S.correct++; S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
+    const base=LEVELS[S.lv-1].base; const bonus=dt<10?5:dt<20?3:dt<30?1:0; const mult=S.combo>=6?3:S.combo>=3?2:1;
+    gain=(base+bonus)*mult; if(r.res==='half') gain=Math.round(gain/2); if(S.rush) gain*=2;
+    if(dt<8) S.fast=true;
+    S.pts+=gain; cls=r.res==='ok'?'':'half';
+    head=(r.res==='ok'?pick(['✓ Richtig!','✓ Lecker!','✓ Perfekt serviert!','✓ Super!','✓ Kundschaft glücklich!']):'½ Fast!')+` &nbsp;+${gain}`+(mult>1?` <span style="color:#b8861d">(Combo ×${mult})</span>`:'')+(bonus?` <small style="color:var(--muted)">inkl. Tempo-Bonus</small>`:'');
+  } else { S.combo=0; cls='bad'; head='✗ Leider nicht – die Bestellung stimmt noch nicht'; }
+  $('hPts').textContent=S.pts; $('hServed').textContent=S.correct+' bedient'; $('hCombo').textContent=S.combo>=3?'🔥×'+(S.combo>=6?3:2):(S.combo?S.combo:'–'); updGoal();
+  let body=''; if(r.msg) body+=`<div style="font-weight:800;color:#8a6500">${r.msg}</div>`;
+  if(r.res!=='ok') body+=`<div>Richtig ist: <b style="font-size:22px">${correctHTML(t)}</b></div>`;
+  body+=`<div style="margin-top:4px">${t.expl}</div>`;
+  $('shHead').innerHTML=head; $('shBody').innerHTML=body;
+  $('sheet').className='on '+cls; $('shade').classList.add('on');
+  if(r.res==='ok'){ clearTimeout(S.autoT); S.autoT=setTimeout(()=>{ if($('sheet').classList.contains('on')&&!S.over&&!S.paused) nextOrder(); },2200); }
+};
+function nextOrder(){ clearTimeout(S.autoT); $('sheet').className=''; $('shade').classList.remove('on'); if(!S.over) newTask(); }
+$('shNext').onclick=nextOrder;
+
+function tick(){
+  if(!S||S.paused||S.over) return;
+  const left=Math.max(0,S.end-Date.now()); const s=Math.ceil(left/1000);
+  $('hTime').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('hFuel').style.width=(100*left/SHIFT_MS)+'%';
+  $('hTimeBox').classList.toggle('warn',s<=30);
+  if(s<=30 && !S.rush){S.rush=true;$('hRush').classList.add('on');}
+  if(left<=0) endShift();
+}
+function startShift(){
+  document.querySelectorAll('.food').forEach(c=>c.remove());
+  const L=LEVELS[G0.lv-1];
+  S={lv:G0.lv,pts:0,combo:0,bestCombo:0,correct:0,total:0,stats:{},recent:[],lastCat:'',rush:false,over:false,paused:false,fast:false,end:Date.now()+SHIFT_MS};
+  $('hEm').textContent=L.em; $('hLvl').textContent=L.n;
+  $('hPts').textContent='0';$('hServed').textContent='0 bedient';$('hCombo').textContent='–';$('hRush').classList.remove('on');$('hFuel').style.width='100%';
+  show('s-game'); updGoal(); newTask(); tick(); S.timer=setInterval(tick,250);
+}
+$('startBtn').onclick=startShift;
+$('pauseBtn').onclick=()=>{ if(!S||S.over) return; S.paused=true; S.pauseAt=Date.now(); clearTimeout(S.autoT); $('pause').classList.add('on'); };
+$('resumeBtn').onclick=()=>{ S.end+=Date.now()-S.pauseAt; S.paused=false; $('pause').classList.remove('on'); tick(); };
+$('quitBtn').onclick=()=>{ $('pause').classList.remove('on'); S.paused=false; endShift(); };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S&&!S.over&&!S.paused&&$('s-game').classList.contains('on')) $('pauseBtn').onclick(); });
+
+const FOODS=['🌭','🥨','🍔','🍟','🍦'];
+function confetti(n){ // Essen regnet statt Konfetti
+  for(let i=0;i<n;i++){const c=document.createElement('div');c.className='food';c.textContent=FOODS[i%FOODS.length];
+    c.style.left=(Math.random()*96)+'vw';c.style.fontSize=(30+Math.random()*26)+'px';
+    c.style.setProperty('--dx',((Math.random()-.5)*120)+'px');c.style.setProperty('--r',((Math.random()<.5?-1:1)*(180+Math.random()*360))+'deg');
+    const d=2.4+Math.random()*1.6;c.style.animationDuration=d+'s';c.style.animationDelay=(Math.random()*.8)+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),(d+1)*1000);}}
+
+function endShift(){
+  if(S.over) return; S.over=true; clearInterval(S.timer); clearTimeout(S.autoT);
+  $('sheet').className=''; $('shade').classList.remove('on'); $('pause').classList.remove('on');
+  const L=LEVELS[S.lv-1];
+  const q=S.total?Math.round(100*S.correct/S.total):0;
+  const stars=S.total===0?0:q>=90?5:q>=75?4:q>=60?3:q>=40?2:1;
+  const passed=S.correct>=L.goalN && q>=L.goalQ;
+  G0.shifts++; G0.totalPts+=S.pts; G0.totalOk+=S.correct; G0.totalN+=S.total;
+  for(const k in S.stats){const g=G0.stats[k]||(G0.stats[k]={ok:0,n:0});g.ok+=S.stats[k].ok;g.n+=S.stats[k].n;}
+  G0.stars[S.lv]=Math.max(G0.stars[S.lv]||0, stars);
+  if(passed) G0.passed=Math.max(G0.passed,S.lv);
+  $('rStars').textContent='★'.repeat(stars)+'☆'.repeat(5-stars);
+  $('rStarTxt').textContent=['Keine Bestellung bedient','Die Kundschaft war … geduldig','Da geht noch was!','Solide Schicht!','Sehr gute Bewertungen!','Fünf-Sterne-Truck!'][stars];
+  $('rPts').textContent=S.pts; $('rOk').textContent=`${S.correct} / ${S.total}`; $('rQ').textContent=q+' %'; $('rCombo').textContent=S.bestCombo;
+  $('rSub').textContent=`Schicht ${G0.shifts} · Stufe ${S.lv}: ${L.em} ${L.n}`;
+  const b=[]; if(S.bestCombo>=6) b.push('🔥 Combo-Meister:in'); if(S.fast) b.push('⚡ Blitzbedienung'); if(S.total>=5&&S.correct===S.total) b.push('💎 Fehlerfrei');
+  if(S.stats.sach&&S.stats.sach.ok>=3) b.push('🧺 Sachaufgaben-Profi'); if((S.stats.ug?S.stats.ug.ok:0)+(S.stats.gu?S.stats.gu.ok:0)>=3) b.push('🍕 Bruch-Bäcker:in');
+  $('rBadges').innerHTML=b.map(x=>`<span class="badge">${x}</span>`).join('');
+  let ban, btns='';
+  if(passed && S.lv<4){
+    const N=LEVELS[S.lv]; G0.lv=S.lv+1;
+    ban=`<div class="banner up lvlup"><span class="em">${N.em}</span><div>AUFSTIEG! Du bist jetzt <span style="color:var(--red2)">${N.n}</span>.<div style="font-size:16px;font-weight:700;color:var(--muted)">Neue Stufe, schwierigere Bestellungen, mehr Punkte pro Aufgabe.</div></div></div>`;
+    btns=`<button class="big gold" id="goNext">Nächste Schicht: ${N.em} ${N.n} ▶</button><button class="btn2" id="goEnd">Für heute fertig</button>`;
+    confetti(30);
+  } else if(passed && S.lv===4){
+    G0.over=true;
+    ban=`<div class="banner up lvlup"><span class="em">👑</span><div>Du bist <span style="color:var(--red2)">FOODTRUCK-MOGUL</span>! Höchste Stufe geschafft!</div></div>`;
+    btns=`<button class="big gold" id="goEnd">Zur Urkunde 🏆</button>`; confetti(45);
+  } else {
+    const miss=[]; if(S.correct<L.goalN) miss.push(`${L.goalN-S.correct} richtige mehr`); if(q<L.goalQ) miss.push(`${L.goalQ} % Treffer`);
+    ban=`<div class="banner again"><span class="em">💪</span><div>Ziel knapp verpasst – es fehlen ${miss.join(' und ')}.<div style="font-size:16px;font-weight:700;color:var(--muted)">Lies die Erklärungen genau und versuch es nochmal!</div></div></div>`;
+    btns=`<button class="big" id="goNext">↺ Nochmal: ${L.em} ${L.n}</button><button class="btn2" id="goEnd">Für heute fertig</button>`;
+  }
+  $('rBanner').innerHTML=ban; $('rBtns').innerHTML=btns;
+  const rows=Object.keys(CATS).filter(k=>S.stats[k]);
+  $('rCats').innerHTML='<tr><th>Thema</th><th>Richtig</th><th>Lerntheke</th></tr>'+rows.map(k=>{const s=S.stats[k];return `<tr><td>${CATS[k].name}</td><td class="${s.ok===s.n?'ok':'no'}">${s.ok} / ${s.n}</td><td>Karte ${CATS[k].card}</td></tr>`;}).join('');
+  const weak=rows.filter(k=>S.stats[k].ok<S.stats[k].n); const cards=[...new Set(weak.map(k=>CATS[k].card))];
+  $('rTipp').innerHTML=!rows.length?'Diesmal keine Bestellung bedient – nächste Schicht wird besser!':weak.length?`👉 <b>Übe noch an der Lerntheke:</b> Karte ${cards.join(', ')}.`:'👉 Alles richtig – stark!';
+  renderLadder('ladderRes');
+  if($('goNext')) $('goNext').onclick=startShift;
+  $('goEnd').onclick=finalScreen;
+  show('s-res');
+}
+function finalScreen(){
+  const top=G0.passed; const L=top?LEVELS[top-1]:null;
+  $('fEm').textContent=L?L.em:'🧑‍🍳';
+  $('fTitle').textContent=top?`Erreicht: ${L.n}`+(top===4?' – höchste Stufe!':''):'Erste Schichten gearbeitet – weiter so!';
+  $('truckFinal').innerHTML=truckSVG(Math.max(1,top));
+  $('fPts').textContent=G0.totalPts; $('fShifts').textContent=G0.shifts; $('fOk').textContent=`${G0.totalOk} / ${G0.totalN}`;
+  const chk=String((G0.totalPts*7+G0.totalOk*13+G0.totalN*3+top*11)%97).padStart(2,'0');
+  $('fCode').textContent=`FT-${top}-${G0.totalPts}-${chk}`;
+  const weak=Object.keys(CATS).filter(k=>G0.stats[k]&&G0.stats[k].ok<G0.stats[k].n); const cards=[...new Set(weak.map(k=>CATS[k].card))];
+  $('fTipp').innerHTML=weak.length?`👉 <b>Jetzt an der Lerntheke:</b> Karte ${cards.join(', ')}`:'👉 Alles richtig – hilf jetzt gern anderen oder nimm eine ★★★-Karte.';
+  show('s-final'); if(top) confetti(30);
+}
+addEventListener('load',fitScreen); setTimeout(fitScreen,0);
+$('newGame').onclick=()=>{freshGame();renderStart();show('s-start');};
+window.__FT={G,evaluate,solOf,parseDec,LEVELS};
+</script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dämmlabor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Abenteuer im Forscherlabor, Klasse 6 – staunen, ausprobieren, vergleichen
+   IDEA: das Labor der Polarstation „Eisfuchs“ bei Polarnacht: Fenster mit Polarlicht und Schneesturm, Becher auf dem Labortisch, Wärmebildkamera
+   PICTURE: große Laborszene; Wärmepunkte glühen aus dem Becher, Thermometer und Uhr laufen mit; Station im Schnee mit Tank und Rauch
+   COLOUR and TYPE: Polarnacht-Blau und Eisweiß, Orange nur für Wärme, Polarlicht-Grün als Akzent; Baloo 2 + Nunito
+   LAYOUT: Bühne oben links groß, darunter Klick-Kacheln; rechts Messwerte und Diagramm; unter 980px gestapelt */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6f1f8,#08131c);--card:light-dark(#ffffff,#0f2231);--ink:light-dark(#0c2433,#e4f1f8);
+--mute:light-dark(#4f6a7a,#8fb0c2);--line:light-dark(#c7dbe7,#20394a);--ice:light-dark(#1f78b4,#6cc3f5);
+--heat:#f0641e;--aur:#33d6a6;--good:light-dark(#18794a,#4fd08f);--bad:light-dark(#b3261e,#ff8a80);--soft:light-dark(#d9eaf4,#132c3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(2.5vw,12px) 10px}
+h1{margin:0;font:800 clamp(30px,4vw,44px)/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.2px}
+h1 span{color:var(--heat)}
+.sub{margin:2px 0 0;color:var(--mute);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:800}
+.btn:hover{border-color:var(--ice)}
+.btn.hot{background:var(--heat);border-color:var(--heat);color:#fff}
+button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.tabs{display:flex;gap:8px;padding:0 max(2.5vw,12px);flex-wrap:wrap}
+.tab{min-height:48px;padding:8px 18px;border-radius:16px 16px 0 0;border:2px solid var(--line);border-bottom:0;background:var(--soft);cursor:pointer;font:800 17px 'Baloo 2',Nunito,sans-serif;display:flex;gap:8px;align-items:center}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected=true]{background:var(--card);color:var(--ice)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:16px max(2.5vw,12px);background:var(--card);border-top:2px solid var(--line)}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:800/480;background:#0b1a26;box-shadow:0 12px 30px #0003}
+.stage svg,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#thud{pointer-events:none}.stage.camon{cursor:crosshair}.camtog{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px 8px 12px;border-radius:999px;border:2px solid #ffffff55;background:#0b1a26cc;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 6px 18px #0006}.camtog svg{width:26px;height:26px}.camtog:hover{background:#13304a}.camtog[aria-pressed=true]{background:#ff7a2a;border-color:#ffd2b0}.camtog[aria-pressed=true] svg circle:last-child{fill:#fff}@media(max-width:560px){.camtog span{display:none}.camtog{padding:8px 12px}}.stage canvas[hidden]{display:none}
+.ctrls{display:grid;gap:10px;margin-top:14px}
+.row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;align-items:center}
+.row>b{font-size:14px;color:var(--mute)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:800;font-size:15px}
+.chip.t{padding-left:12px}
+.chip i{width:30px;height:30px;border-radius:50%;display:block;border:1px solid #0002;flex:none}
+.chip[aria-pressed=true]{border-color:var(--heat);background:color-mix(in srgb,var(--heat) 14%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--heat) 35%,transparent)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{min-height:96px;border-radius:18px;border:2px solid var(--line);background:var(--bg);cursor:pointer;padding:10px;text-align:left;display:grid;gap:2px;align-content:start}
+.card svg{width:40px;height:40px}
+.card b{font-size:16px}.card small{color:var(--mute);font-weight:700}
+.card[aria-pressed=true]{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.card[aria-pressed=true] small{color:var(--good)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--bg);border-radius:16px;padding:10px 12px;border:2px solid var(--line)}
+.tile.k{border-color:var(--heat);background:color-mix(in srgb,var(--heat) 10%,var(--bg))}
+.tile b{display:block;font:800 clamp(24px,2.8vw,34px)/1.1 'Baloo 2',Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile span{font-size:13px;color:var(--mute);font-weight:800}
+.fig{position:relative;height:280px;margin-top:12px;background:var(--bg);border-radius:16px;border:2px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pins{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:14px;font-weight:700}
+.pins li{display:flex;align-items:center;gap:6px}.pins i{width:18px;height:5px;border-radius:3px;display:block}
+.link{background:none;border:0;color:var(--ice);font-weight:800;cursor:pointer;padding:6px 0;min-height:36px;text-decoration:underline}
+h2{font:800 19px 'Baloo 2',Nunito,sans-serif;margin:14px 0 4px}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:7.8em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;font-weight:800}
+.bar .t{height:16px;background:var(--soft);border-radius:8px;overflow:hidden}.bar .t i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,var(--heat));border-radius:8px;transition:width .4s}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.badge{display:block;margin-top:10px;padding:10px 14px;border-radius:14px;font-weight:800}
+.badge.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.badge.no{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+[hidden]{display:none!important}
+.model{padding:2px max(2.5vw,12px);font-size:13.5px;color:var(--mute)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(2.5vw,12px) 20px;font-size:14px;color:var(--mute)}
+footer .me{display:flex;align-items:center;gap:8px;font-weight:700}
+dialog{border:0;border-radius:22px;padding:0;width:min(720px,94vw);max-height:88vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#04101899;backdrop-filter:blur(2px)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:2px solid var(--line);background:linear-gradient(120deg,#0b2233,#123a4f);color:#e8f6ff}
+.dh h3{margin:0;font:800 26px 'Baloo 2',Nunito,sans-serif}
+.dl{overflow:auto;max-height:calc(88vh - 80px);padding:4px 18px 18px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0}
+.task{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.task .n{grid-row:span 3;width:38px;height:38px;border-radius:12px;background:#000;color:#fff;display:grid;place-items:center;font:800 20px 'Baloo 2',sans-serif}
+.task h4{margin:0;font-size:17px}.task p{margin:0}
+.task .btn{justify-self:start;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Dämm<span>labor</span></h1><p class="sub">Polarstation „Eisfuchs“ · Wie hält man Wärme auf?</p></div>
+  <div class="tools">
+    <button class="btn hot" id="openTasks">Forscheraufträge</button>
+    <button class="btn" id="themeBtn">Hell/Dunkel</button>
+  </div>
+</header>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-mode="tee" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M5 9h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="currentColor"/><path d="M16 11h2a2 2 0 0 1 0 4h-2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2c-1 2 1 3 0 5M12 2c-1 2 1 3 0 5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Tee warm halten</button>
+  <button class="tab" role="tab" data-mode="eis" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Eis retten</button>
+  <button class="tab" role="tab" data-mode="haus" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M2 12 12 4l10 8v8H2z" fill="currentColor"/><rect x="6" y="13" width="4" height="3" fill="#ffd27a"/><rect x="14" y="13" width="4" height="3" fill="#ffd27a"/></svg>Station im Winter</button>
+</div>
+
+<main>
+  <section>
+    <div class="stage"><svg id="stage" viewBox="0 0 800 480" role="img" aria-label="Laborszene"><g id="bg"></g><g id="obj"></g><g id="fx"></g><g id="hud"></g></svg><canvas id="tc" width="800" height="480" hidden></canvas><svg id="thud" viewBox="0 0 800 480" style="display:none"></svg><button id="camToggle" class="camtog" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z" fill="currentColor"/><circle cx="12" cy="13" r="4.2" fill="#0b1a26"/><circle cx="12" cy="13" r="2.6" fill="#ff7a2a"/></svg><span>Wärmebildkamera</span></button></div>
+
+    <div class="ctrls" id="cupCtrl">
+      <div class="row" id="rowVessel"><b>Gefäß</b><div class="chips" data-k="v"></div></div>
+      <div class="row"><b>Hülle</b><div class="chips" data-k="m"></div></div>
+      <div class="row"><b>Dicke</b><div class="chips" data-k="d"></div></div>
+      <div class="row"><b>Deckel</b><div class="chips" data-k="lid"></div></div>
+      <div class="row" id="rowPlace"><b>Ort</b><div class="chips" data-k="tu"></div></div>
+      <div class="row"><b>Zeit</b><div class="chips"><button class="chip t" id="replay">Zeit neu starten</button></div></div>
+    </div>
+
+    <div class="ctrls" id="houseCtrl" hidden>
+      <div class="big">
+        <button class="card" data-h="wall" aria-pressed="false"><svg viewBox="0 0 40 40"><rect x="3" y="8" width="16" height="26" fill="#d97b4a"/><rect x="19" y="8" width="10" height="26" fill="#f2efe6" stroke="#bbb"/><path d="M21 12h6M21 17h6M21 22h6M21 27h6" stroke="#ccc"/></svg><b>Wände dämmen</b><small>5 cm → 30 cm</small></button>
+        <button class="card" data-h="win" aria-pressed="false"><svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="2" fill="#bfe3f7" stroke="#5b7c90" stroke-width="2"/><path d="M14 6v28M20 6v28M26 6v28" stroke="#5b7c90" stroke-width="1.5"/></svg><b>Dreifachglas</b><small>statt Doppelglas</small></button>
+        <button class="card" data-h="roof" aria-pressed="false"><svg viewBox="0 0 40 40"><path d="M3 22 20 7l17 15z" fill="#5a6e7d"/><path d="M8 22 20 12l12 10z" fill="#f2d46b"/><rect x="7" y="22" width="26" height="13" fill="#d97b4a"/></svg><b>Dach dämmen</b><small>20 cm Dämmung</small></button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div id="cupOut">
+      <div class="tiles">
+        <div class="tile"><span id="l1"></span><b id="v1">–</b></div>
+        <div class="tile k"><span id="l3"></span><b id="v3">–</b></div>
+        <div class="tile"><span id="l2"></span><b id="v2">–</b></div>
+      </div>
+      <div class="fig"><svg id="chart" aria-label="Diagramm"></svg></div>
+      <ul class="pins" id="pins"></ul>
+      <button class="link" id="clear">Alte Kurven löschen</button>
+      <h2>Wo geht die Wärme hin?</h2>
+      <div class="bars" id="cupBars"></div>
+    </div>
+    <div id="houseOut" hidden>
+      <div class="tiles">
+        <div class="tile k"><span>600 l Heizöl reichen für</span><b id="h3">–</b></div>
+        <div class="tile"><span>Heizöl pro Tag</span><b id="h2">–</b></div>
+        <div class="tile"><span>Heizleistung</span><b id="h1">–</b></div>
+      </div>
+      <div id="houseBadge"></div>
+      <h2>Wo geht die Wärme hinaus?</h2>
+      <div class="bars" id="houseBars"></div>
+      <p class="note" id="winNote"></p>
+      <p class="note">Draußen −35 °C, drinnen 20 °C. Das Versorgungsschiff kommt in 21 Tagen. 1 l Heizöl liefert etwa 10 kWh.</p>
+    </div>
+  </section>
+</main>
+<p class="model" id="modelNote"></p>
+<footer>
+  <span>Physik · Dämmlabor</span>
+  <span class="me"><canvas id="ico" width="64" height="64" style="width:32px;height:32px"></canvas>© Holtkötter</span>
+</footer>
+
+<dialog id="dlg">
+  <div class="dh"><h3>Forscheraufträge</h3><button class="btn" id="closeTasks">Los geht’s</button></div>
+  <div class="dl" id="taskList"><p class="hint">Die Nummern passen zum Arbeitsblatt. „Einstellung laden“ stellt alles richtig ein – dann nur noch beobachten und ablesen.</p></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const VESSELS=[{id:'becher',name:'Becher',R:0.005,lid:'Deckel'},{id:'thermo',name:'Thermoskanne',R:2.5,lid:'Stopfen'}];
+const MATS=[
+ {id:'keine',name:'ohne',lam:0,sw:'transparent'},
+ {id:'wolle',name:'Wolle',lam:0.040,sw:'#e2cfa8'},
+ {id:'styropor',name:'Styropor',lam:0.035,sw:'#f7f9fb'},
+ {id:'kork',name:'Kork',lam:0.045,sw:'#b9875a'},
+ {id:'luftpolster',name:'Luftpolster',lam:0.05,sw:'#cfe8f5',est:1},
+ {id:'zeitung',name:'Zeitung',lam:0.06,sw:'#ddd8cc',est:1},
+ {id:'holz',name:'Holz',lam:0.13,sw:'#a0703f'},
+ {id:'alu',name:'Aluminium',lam:220,sw:'#b8c2cc'},
+ {id:'nass',name:'nasse Wolle',lam:0.3,sw:'#7d705b',est:1}];
+const THICK=[0.5,1,2,3];
+const LIDS=['offen','Deckel','Deckel eingepackt'];
+const PLACES=[{n:'Labor 20 °C',v:20},{n:'Draußen −35 °C',v:-35}];
+const A_S=0.030,A_T=0.005,C_TEE=1300,T0=80,M0=200,LH=334,LV=30,H=10;
+const RANGE={tee:3600,eis:86400};
+const PINCOL=['#3d8fd1','#22b07d','#a05fd6','#d4483b','#8a9aa6','#d8a51a'];
+const H_U={wall:[0.48,0.11],win:[2.8,0.7],roof:[1.5,0.16]};const AREA={wall:120,win:16,roof:100};
+
+let st={v:0,m:0,d:1,lid:0,tu:0},hs={wall:false,win:false,roof:false};
+let mode='tee',t=0,running=true,cam=false,hcam=false,pins=[],parts=[],snow=[],last=performance.now(),acc=0,lastKey='';
+
+/* ---------- Physik ---------- */
+const cfg=()=>({v:st.v,m:st.m,d:THICK[st.d],lid:st.lid,tu:mode==='eis'?20:PLACES[st.tu].v});
+function cond(c,md=mode){const V=VESSELS[c.v],M=MATS[c.m],ri=M.lam?c.d/100/M.lam:0;
+  const Gs=A_S/(1/H+V.R+ri);let Gt;
+  if(c.lid===0)Gt=A_T*(md==='eis'?10:25);else Gt=A_T/(1/H+(V.id==='thermo'?0.3:0.01)+(c.lid===2?ri:0));
+  return{Gs,Gt,G:Gs+Gt}}
+const teeT=(c,s)=>c.tu+(T0-c.tu)*Math.exp(-cond(c,'tee').G*s/C_TEE);
+const eisM=(c,s)=>Math.max(0,M0-cond(c,'eis').G*Math.max(0,c.tu)*s/LH);
+const eisTime=c=>{const P=cond(c,'eis').G*Math.max(0,c.tu);return P>0?M0*LH/P:Infinity};
+const val=(c,s,md)=>md==='tee'?teeT(c,s):eisM(c,s);
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtT=s=>{if(s<3600)return fmt(s/60)+' min';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return m===60?(h+1)+' h':h+' h'+(m?' '+m+' min':'')};
+const label=c=>(c.v?'Thermoskanne':'Becher')+' · '+(MATS[c.m].lam?MATS[c.m].name+' '+fmt(c.d,1)+' cm':'ohne Hülle')+' · '+(c.lid===0?'offen':c.lid===1?VESSELS[c.v].lid:VESSELS[c.v].lid+' eingepackt')+(mode==='tee'&&c.tu<0?' · draußen':'');
+
+/* ---------- Farben ---------- */
+const IRON=[[22,10,48],[84,24,128],[186,38,104],[240,100,30],[255,205,60],[255,250,225]];
+function iron(k){k=Math.max(0,Math.min(1,k))*(IRON.length-1);const i=Math.min(IRON.length-2,Math.floor(k)),f=k-i;return`rgb(${IRON[i].map((v,j)=>Math.round(v+(IRON[i+1][j]-v)*f))})`}
+
+/* ---------- Bedienung: Kacheln ---------- */
+function chips(){
+  const sets={v:VESSELS.map(x=>x.name),m:MATS,d:THICK.map(x=>fmt(x,1)+' cm'),lid:LIDS.map((x,i)=>i&&st.v===1?x.replace('Deckel','Stopfen'):x),tu:PLACES.map(p=>p.n)};
+  document.querySelectorAll('.chips[data-k]').forEach(box=>{const k=box.dataset.k;
+    box.innerHTML=sets[k].map((o,i)=>k==='m'?`<button class="chip" data-i="${i}" aria-pressed="${st.m===i}"><i style="background:${o.sw}${o.id==='keine'?';border-style:dashed':''}"></i>${o.name}</button>`
+      :`<button class="chip t" data-i="${i}" aria-pressed="${st[k]===i}" ${k==='d'&&!MATS[st.m].lam?'disabled':''}>${o}</button>`).join('')});
+  $('rowPlace').hidden=mode!=='tee';
+}
+document.querySelectorAll('.chips[data-k]').forEach(box=>box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  st[box.dataset.k]=+b.dataset.i;changed()}));
+function changed(){const c=cfg(),key=mode+JSON.stringify(c);
+  if(lastKey&&lastKey!==key&&lastKey.startsWith(mode)){const prev=JSON.parse(lastKey.slice(mode.length));
+    if(!pins.some(p=>p.mode===mode&&JSON.stringify(p.c)===JSON.stringify(prev))&&JSON.stringify(prev)!==JSON.stringify(c)){
+      const mine=pins.filter(p=>p.mode===mode);if(mine.length>=5)pins.splice(pins.indexOf(mine[0]),1);
+      const used=pins.filter(p=>p.mode===mode).map(p=>p.col);pins.push({mode,c:prev,lbl:label(prev),col:PINCOL.find(x=>!used.includes(x))||PINCOL[0]})}}
+  pins=pins.filter(p=>!(p.mode===mode&&JSON.stringify(p.c)===JSON.stringify(c)));
+  lastKey=key;t=0;running=true;parts=[];chips();buildBg();refresh()}
+
+/* ---------- Bühne: Hintergrund ---------- */
+const DEFS=`<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18303f"/><stop offset="1" stop-color="#0f2230"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030a18"/><stop offset=".6" stop-color="#0b2140"/><stop offset="1" stop-color="#1d3d5c"/></linearGradient>
+<linearGradient id="aur1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33d6a6" stop-opacity="0"/><stop offset=".55" stop-color="#33d6a6" stop-opacity=".55"/><stop offset="1" stop-color="#7ef0c6" stop-opacity="0"/></linearGradient>
+<linearGradient id="aur2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06cf0" stop-opacity="0"/><stop offset=".6" stop-color="#7b8cf5" stop-opacity=".35"/><stop offset="1" stop-color="#33d6a6" stop-opacity="0"/></linearGradient>
+<linearGradient id="table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a4c"/><stop offset=".08" stop-color="#6f5139"/><stop offset="1" stop-color="#3f2c1e"/></linearGradient>
+<linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".22" stop-color="#000" stop-opacity=".05"/><stop offset=".38" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+<linearGradient id="porz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d3dc"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#b7c2cc"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f6f7c"/><stop offset=".3" stop-color="#dfe7ee"/><stop offset=".45" stop-color="#a9b6c1"/><stop offset=".75" stop-color="#7d8c98"/><stop offset="1" stop-color="#46535e"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfefff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#cfefff" stop-opacity=".4"/></linearGradient>
+<linearGradient id="iceG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fd6f2"/><stop offset=".35" stop-color="#f2fbff"/><stop offset=".7" stop-color="#c3e8fa"/><stop offset="1" stop-color="#86c4e6"/></linearGradient>
+<linearGradient id="tankG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8eb"/><stop offset=".35" stop-color="#b6c0c7"/><stop offset="1" stop-color="#56626b"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff8a2a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a14" stop-opacity="0"/></radialGradient>
+<radialGradient id="aura"><stop offset=".45" stop-color="#ff7a2a" stop-opacity=".0"/><stop offset=".7" stop-color="#ff7a2a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>
+<radialGradient id="winlight"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffb14a" stop-opacity="0"/></radialGradient>
+<filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter><filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter><filter id="blur8"><feGaussianBlur stdDeviation="9"/></filter>
+<clipPath id="winClip"><rect x="46" y="46" width="252" height="196" rx="6"/></clipPath>
+<pattern id="p-wolle" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#e2cfa8"/><path d="M0 0 L7 8 L14 0 M0 6 L7 14 L14 6" fill="none" stroke="#c4ab7f" stroke-width="2.4"/></pattern>
+<pattern id="p-nass" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#7d705b"/><path d="M0 0 L7 8 L14 0 M0 6 L7 14 L14 6" fill="none" stroke="#5f5341" stroke-width="2.4"/><circle cx="3" cy="3" r="1.4" fill="#9fd3f5"/></pattern>
+<pattern id="p-styropor" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#eef2f5"/><circle cx="3" cy="3" r="3" fill="#fff" stroke="#d3dbe2"/><circle cx="9" cy="9" r="3" fill="#fff" stroke="#d3dbe2"/><circle cx="9" cy="2.5" r="2" fill="#fbfdff" stroke="#dde3e8"/></pattern>
+<pattern id="p-kork" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#b9875a"/><circle cx="3" cy="4" r="1.4" fill="#8e6239"/><circle cx="11" cy="7" r="1.8" fill="#d3a57a"/><circle cx="6" cy="12" r="1.2" fill="#7c5330"/><circle cx="13" cy="14" r="1" fill="#8e6239"/></pattern>
+<pattern id="p-luftpolster" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#d8eef9" opacity=".9"/><circle cx="7" cy="7" r="5" fill="#f4fbff" stroke="#9cc9e2"/><circle cx="5.5" cy="5.5" r="1.3" fill="#fff"/></pattern>
+<pattern id="p-zeitung" width="40" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#e4dfd3"/><path d="M2 3h16M22 3h14M2 7h10M15 7h21" stroke="#8b867c" stroke-width="1.6"/></pattern>
+<pattern id="p-holz" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#a0703f"/><path d="M0 5 Q15 2 30 5 T60 5 M0 13 Q15 16 30 12 T60 13" fill="none" stroke="#7a512a" stroke-width="1.6"/></pattern>
+<pattern id="p-alu" width="8" height="40" patternUnits="userSpaceOnUse"><rect width="8" height="40" fill="#c4cdd5"/><rect width="3" height="40" fill="#e9eef2"/></pattern>
+</defs>`;
+function rnd(seed){return()=>{seed=(seed*9301+49297)%233280;return seed/233280}}
+function stars(n,x0,y0,w,h,seed){const r=rnd(seed);let s='';for(let i=0;i<n;i++)s+=`<circle cx="${(x0+r()*w).toFixed(1)}" cy="${(y0+r()*h).toFixed(1)}" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.7+.3).toFixed(2)}"/>`;return s}
+function buildBg(){
+  let s=DEFS;
+  if(mode==='haus'){
+    if(hcam){s+=`<rect width="800" height="480" fill="${iron(0)}"/>`}
+    else{s+=`<rect width="800" height="480" fill="url(#sky)"/>${stars(90,0,0,800,260,7)}
+      <g class="aurora"><path d="M-40 150 C 120 40 260 160 420 70 S 700 40 860 110 L 860 230 C 700 160 560 230 420 180 S 120 230 -40 260Z" fill="url(#aur1)"/>
+      <path d="M-40 90 C 160 20 300 110 480 40 S 760 60 860 30 L 860 140 C 700 110 520 170 380 120 S 100 160 -40 170Z" fill="url(#aur2)"/></g>
+      <path d="M0 300 L90 250 L160 285 L250 230 L340 280 L430 245 L520 290 L610 240 L700 280 L800 250 V480 H0Z" fill="#a9c6d8"/>
+      <path d="M0 330 Q200 300 400 325 T800 315 V480 H0Z" fill="#eaf5fb"/><path d="M0 380 Q240 360 470 380 T800 372 V480 H0Z" fill="#ffffff"/>`}
+    $('bg').innerHTML=s;return}
+  if(cam){s+=`<rect width="800" height="480" fill="${iron(mode==='tee'?0:1)}"/><rect x="0" y="400" width="800" height="80" fill="${iron(mode==='tee'?0.02:0.98)}"/>`;$('bg').innerHTML=s;return}
+  const outside=mode==='tee'&&st.tu===1;
+  s+=outside?`<rect width="800" height="480" fill="url(#sky)"/>${stars(80,0,0,800,250,3)}<g class="aurora"><path d="M-40 140 C 140 40 300 150 460 60 S 740 50 860 100 L 860 220 C 700 160 540 230 400 170 S 100 230 -40 250Z" fill="url(#aur1)"/></g>
+      <path d="M0 330 L120 280 L230 320 L360 260 L470 310 L600 270 L800 320 V480 H0Z" fill="#b8d3e3"/><rect x="0" y="392" width="800" height="88" fill="#eef7fc"/><path d="M0 392 Q200 380 400 392 T800 388" fill="none" stroke="#fff" stroke-width="6"/>
+      <rect x="250" y="398" width="300" height="14" rx="4" fill="#5d6f7c"/><text x="60" y="455" font-size="15" font-weight="800" fill="#43637a">Draußen auf dem Eis · −35 °C</text>`
+   :`<rect width="800" height="480" fill="url(#wall)"/>
+    <path d="M0 120H800M0 260H800" stroke="#ffffff08" stroke-width="2"/><path d="M400 0V400" stroke="#ffffff06" stroke-width="2"/>
+    <ellipse cx="430" cy="0" rx="330" ry="420" fill="url(#lamp)"/>
+    <g><rect x="34" y="34" width="276" height="220" rx="12" fill="#0a1824" stroke="#9fb3c2" stroke-width="6"/>
+     <g clip-path="url(#winClip)"><rect x="46" y="46" width="252" height="196" fill="url(#sky)"/>${stars(45,46,46,252,120,11)}
+      <g class="aurora"><path d="M20 140 C 90 60 160 150 230 80 S 330 70 340 90 L 340 170 C 280 140 220 200 160 160 S 60 190 20 200Z" fill="url(#aur1)"/></g>
+      <path d="M46 210 L100 180 L150 205 L210 170 L298 205 V242 H46Z" fill="#9fc0d4"/><path d="M46 228 Q150 214 298 226 V242 H46Z" fill="#e8f5fc"/>
+      <g id="snowWin"></g></g>
+     <path d="M172 46V242M46 144H298" stroke="#9fb3c2" stroke-width="5"/>
+     <rect x="28" y="250" width="288" height="12" rx="4" fill="#8aa0b0"/></g>
+    <g transform="translate(330 60)"><rect width="120" height="64" rx="10" fill="#0a1824" stroke="#2f5468" stroke-width="3"/><text x="60" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#6fd3ff">DRAUSSEN</text><text x="60" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#bff0ff" font-family="Baloo 2,Nunito">−35 °C</text></g>
+    <g transform="translate(445 40)" opacity=".9"><rect width="140" height="96" rx="6" fill="#e9eef1"/><rect x="8" y="8" width="124" height="18" fill="#1f78b4"/><text x="70" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">STATION EISFUCHS</text><path d="M14 40h70M14 52h100M14 64h60M14 76h90" stroke="#9aa8b2" stroke-width="5" stroke-linecap="round"/><circle cx="122" cy="60" r="14" fill="#33d6a6" opacity=".6"/></g>
+    <path d="M0 395 H800 V480 H0Z" fill="url(#table)"/><rect x="0" y="392" width="800" height="8" fill="#a68262"/>`;
+  $('bg').innerHTML=s;
+}
+/* ---------- Bühne: Becher, Eis, Station ---------- */
+const CX=420,TOP=232,BOT=392;
+function vesselShape(c,ins){const V=VESSELS[c.v];
+  if(V.id==='thermo'){const w=58;return{w,top:178,neck:26,ins}}
+  return{w:66,top:TOP,neck:0,ins}}
+function drawCup(){
+  const c=cfg(),g=cond(c),M=MATS[c.m],V=VESSELS[c.v],ins=M.lam?c.d*13:0,sh=vesselShape(c,ins);
+  const T=mode==='tee'?teeT(c,t):0,m=mode==='eis'?eisM(c,t):0,Tin=mode==='tee'?T:0,dT=Tin-c.tu;
+  const Ts=c.tu+(g.Gs*dT/A_S)/H,Tl=c.lid===0?Tin:c.tu+(g.Gt*dT/A_T)/H;
+  const lo=mode==='tee'?c.tu:0,hi=mode==='tee'?T0:20,K=x=>iron((x-lo)/(hi-lo));
+  const w=sh.w,x0=CX-w,x1=CX+w,top=sh.top,bot=mode==='eis'?BOT-26:BOT;let s='';
+  const P=Math.abs(g.G*dT);
+  if(cam){
+    const X0=x0-ins,X1=x1+ins,tt=top-(V.id==='thermo'?0:0);
+    s+=`<rect x="${X0}" y="${tt}" width="${X1-X0}" height="${bot-tt}" rx="14" fill="${K(Ts)}"/>`;
+    if(V.id==='becher'&&!ins)s+=`<path d="M${x1} ${top+34} c46 0 46 74 0 74" fill="none" stroke="${K(Ts)}" stroke-width="14"/>`;
+    if(V.id==='thermo')s+=`<rect x="${CX-sh.neck-(c.lid===2?ins:0)}" y="${top-34-(c.lid===2?ins:0)}" width="${2*sh.neck+(c.lid===2?2*ins:0)}" height="${36+(c.lid===2?ins:0)}" rx="6" fill="${K(c.lid?Tl:Tin)}"/>`;
+    else if(c.lid)s+=`<rect x="${X0-4}" y="${top-12-(c.lid===2?ins:0)}" width="${X1-X0+8}" height="${14+(c.lid===2?ins:0)}" rx="6" fill="${K(Tl)}"/>`;
+    else s+=`<ellipse cx="${CX}" cy="${top}" rx="${w-4}" ry="12" fill="${K(Tin)}"/>`;
+    if(mode==='eis')s+=`<rect x="${CX-110}" y="${BOT-26}" width="220" height="26" rx="6" fill="${K(20)}"/>`;
+    s+=`<g font-weight="800" fill="#fff"><path d="M${CX-14} ${(top+bot)/2}h28M${CX} ${(top+bot)/2-14}v28" stroke="#fff" stroke-width="2"/><rect x="${X1+16}" y="${(top+bot)/2-20}" width="150" height="40" rx="8" fill="#0009"/><text x="${X1+28}" y="${(top+bot)/2-3}" font-size="12">Oberfläche</text><text x="${X1+28}" y="${(top+bot)/2+15}" font-size="17">${fmt(Ts,1)} °C</text></g>`;
+    $('obj').innerHTML=s;return}
+  // Schatten + Wärme-Aura
+  s+=`<ellipse cx="${CX}" cy="${BOT+4}" rx="${w+ins+30}" ry="10" fill="#000" opacity=".35" filter="url(#blur4)"/>`;
+  if(mode==='tee'&&P>2)s+=`<ellipse cx="${CX}" cy="${(top+bot)/2}" rx="${w+ins+60}" ry="${(bot-top)/2+60}" fill="url(#aura)" opacity="${Math.min(.9,P/30)}"/>`;
+  if(mode==='eis'){ // Laborwaage
+    s+=`<rect x="${CX-120}" y="${BOT-26}" width="240" height="30" rx="8" fill="#2d3b46"/><rect x="${CX-130}" y="${BOT-30}" width="260" height="8" rx="4" fill="#8a9aa6"/>
+     <rect x="${CX-46}" y="${BOT-16}" width="92" height="16" rx="3" fill="#0d1f12"/><text x="${CX}" y="${BOT-3.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#7dff9a" font-family="monospace">${fmt(m)} g Eis</text>`}
+  // Henkel
+  if(V.id==='becher')s+=`<path d="M${x1+ins-2} ${top+34} c${52} 0 ${52} 78 0 78" fill="none" stroke="#e8edf1" stroke-width="13"/><path d="M${x1+ins-2} ${top+34} c${52} 0 ${52} 78 0 78" fill="none" stroke="url(#cyl)" stroke-width="13"/>`;
+  // Gefäß
+  if(V.id==='thermo'){
+    s+=`<path d="M${x0} ${bot-14} V${top+20} Q${x0} ${top} ${CX-sh.neck} ${top-6} V${top-30} H${CX+sh.neck} V${top-6} Q${x1} ${top} ${x1} ${top+20} V${bot-14} Q${x1} ${bot} ${x1-14} ${bot} H${x0+14} Q${x0} ${bot} ${x0} ${bot-14}Z" fill="url(#steel)"/>
+      <path d="M${x0+8} ${top+40}V${bot-24}" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><rect x="${x0}" y="${bot-60}" width="${2*w}" height="10" fill="#33414c" opacity=".5"/>`;
+  }else if(mode==='eis'){
+    s+=`<rect x="${x0}" y="${top}" width="${2*w}" height="${bot-top}" rx="10" fill="url(#glass)" stroke="#e6f6ff" stroke-opacity=".6" stroke-width="2"/>`;
+    const lv=bot-8-(1-m/M0)*60;s+=`<rect x="${x0+5}" y="${lv}" width="${2*w-10}" height="${bot-5-lv}" rx="6" fill="#7cc4ee" opacity=".55"/>`;
+    const h=Math.max(0,120*Math.pow(m/M0,1/3)),r=Math.max(0,44*Math.pow(m/M0,1/3));
+    if(m>0)s+=`<rect x="${CX-r}" y="${bot-8-h}" width="${2*r}" height="${h}" rx="${Math.min(10,r/2)}" fill="url(#iceG)"/><path d="M${CX-r*.4} ${bot-8-h+10} l${r*.3} ${h*.35} l-${r*.2} ${h*.3}" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="${CX}" cy="${bot-8-h}" rx="${r}" ry="${r*.25}" fill="#f6fdff"/>`;
+  }else{
+    s+=`<path d="M${x0} ${top} V${bot-16} Q${x0} ${bot} ${x0+16} ${bot} H${x1-16} Q${x1} ${bot} ${x1} ${bot-16} V${top}Z" fill="url(#porz)"/>
+      <path d="M${x0+6} ${top+40} V${bot-30}" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  // Hülle
+  if(ins){const X0=x0-ins,X1=x1+ins,ht=V.id==='thermo'?top+24:top+6,op=mode==='eis'?.55:1;
+    s+=`<g opacity="${op}"><path d="M${X0} ${ht} V${bot-10} Q${X0} ${bot} ${X0+10} ${bot} H${X1-10} Q${X1} ${bot} ${X1} ${bot-10} V${ht}Z" fill="url(#p-${M.id})"/>
+      <path d="M${X0} ${ht} V${bot-10} Q${X0} ${bot} ${X0+10} ${bot} H${X1-10} Q${X1} ${bot} ${X1} ${bot-10} V${ht}Z" fill="url(#cyl)"/>
+      <ellipse cx="${CX}" cy="${ht}" rx="${w+ins}" ry="9" fill="url(#p-${M.id})"/><ellipse cx="${CX}" cy="${ht}" rx="${w}" ry="7" fill="#0003"/></g>`;
+    if(M.id==='nass')for(let i=0;i<5;i++){const yy=(t/30+i*37)%((bot-ht))+ht;s+=`<circle cx="${X0+((i*53)%(X1-X0))}" cy="${yy}" r="3" fill="#9fd3f5" opacity=".8"/>`}
+  }
+  // Inhalt oben / Deckel
+  if(V.id==='thermo'){
+    if(c.lid){const li=c.lid===2?ins:0;
+      if(li)s+=`<rect x="${CX-sh.neck-li}" y="${top-40-li*.6}" width="${2*(sh.neck+li)}" height="${40+li*.6}" rx="10" fill="url(#p-${M.id})"/><rect x="${CX-sh.neck-li}" y="${top-40-li*.6}" width="${2*(sh.neck+li)}" height="${40+li*.6}" rx="10" fill="url(#cyl)"/>`;
+      else s+=`<rect x="${CX-sh.neck-6}" y="${top-50}" width="${2*sh.neck+12}" height="26" rx="8" fill="#26323b"/><rect x="${CX-sh.neck-6}" y="${top-50}" width="${2*sh.neck+12}" height="26" rx="8" fill="url(#cyl)"/>`}
+    else s+=`<ellipse cx="${CX}" cy="${top-30}" rx="${sh.neck}" ry="6" fill="${mode==='tee'?'#6b3a12':'#bfe6fa'}"/>`;
+  }else{
+    if(c.lid===0){s+=`<ellipse cx="${CX}" cy="${top}" rx="${w}" ry="12" fill="${mode==='eis'?'#dff3ff55':'#e9eef2'}"/>`;
+      if(mode==='tee')s+=`<ellipse cx="${CX}" cy="${top+3}" rx="${w-6}" ry="9" fill="#7a4415"/><ellipse cx="${CX-14}" cy="${top+1}" rx="${w*.4}" ry="3" fill="#c97a3a" opacity=".6"/>`}
+    else{const li=c.lid===2?ins:0;
+      if(li)s+=`<rect x="${x0-ins-3}" y="${top-12-li}" width="${2*(w+ins)+6}" height="${li+4}" rx="6" fill="url(#p-${M.id})" opacity="${mode==='eis'?.7:1}"/><rect x="${x0-ins-3}" y="${top-12-li}" width="${2*(w+ins)+6}" height="${li+4}" rx="6" fill="url(#cyl)"/>`;
+      s+=`<rect x="${x0-6}" y="${top-12}" width="${2*w+12}" height="14" rx="6" fill="${mode==='eis'?'#b8dcef':'#f0641e'}"/><rect x="${x0-6}" y="${top-12}" width="${2*w+12}" height="14" rx="6" fill="url(#cyl)"/><rect x="${CX-14}" y="${top-20}" width="28" height="9" rx="4" fill="${mode==='eis'?'#8fc3df':'#c94d12'}"/>`}
+  }
+  $('obj').innerHTML=s;
+}
+function drawHud(){
+  if(mode==='haus'){$('hud').innerHTML=hcam?camHud(-35,-29):'';return}
+  const c=cfg();let s='';
+  if(cam){s+=camHud(mode==='tee'?c.tu:0,mode==='tee'?80:20)}
+  else if(mode==='tee'){ // Thermometer
+    const T=teeT(c,t),y=v=>370-(v+40)/140*230,x=640;
+    s+=`<g><rect x="${x-26}" y="122" width="88" height="286" rx="14" fill="#0a1824" opacity=".55"/>
+      <rect x="${x-7}" y="130" width="14" height="250" rx="7" fill="#e9f4fa" opacity=".9"/><circle cx="${x}" cy="390" r="15" fill="#e9f4fa"/>
+      <rect x="${x-4}" y="${y(T)}" width="8" height="${390-y(T)}" fill="#e2341d"/><circle cx="${x}" cy="390" r="11" fill="#e2341d"/>`;
+    for(let v=-40;v<=100;v+=20)s+=`<path d="M${x+9} ${y(v)}h8" stroke="#cfe2ec" stroke-width="2"/><text x="${x+20}" y="${y(v)+4}" font-size="11" font-weight="700" fill="#cfe2ec">${v}</text>`;
+    s+=`<path d="M${x-14} ${y(c.tu)}h7" stroke="#6cc3f5" stroke-width="3"/><text x="${x}" y="116" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Baloo 2,Nunito">${fmt(T,1)} °C</text></g>`;
+  }
+  // Uhr
+  const R=RANGE[mode],ang=mode==='tee'?t/3600*360:t/43200*360;
+  s+=`<g transform="translate(730 ${cam||st.tu===1&&mode==='tee'?60:80})"><circle r="40" fill="#f4f8fb" stroke="#8aa0b0" stroke-width="5"/>`;
+  for(let i=0;i<12;i++)s+=`<path d="M0 -33V-28" stroke="#33414c" stroke-width="2.5" transform="rotate(${i*30})"/>`;
+  s+=`<path d="M0 0V-29" stroke="#f0641e" stroke-width="4" stroke-linecap="round" transform="rotate(${ang})"/><circle r="4" fill="#33414c"/>
+     <text y="62" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">${mode==='tee'?fmt(t/60)+' min':fmtT(t)}</text></g>`;
+  if(!cam)s+=`<text x="16" y="470" font-size="13" font-weight="700" fill="#ffffffb0">${mode==='tee'?'Glühende Punkte: Wärme fließt hinaus':'Glühende Punkte: Wärme fließt von außen hinein'}</text>`;
+  $('hud').innerHTML=s;
+}
+function camHud(lo,hi){return`<g fill="none" stroke="#fff" stroke-width="3" opacity=".85"><path d="M20 50V20H50M750 20H780V50M780 430V460H750M50 460H20V430"/></g>
+  <circle cx="40" cy="40" r="7" fill="#ff3b30" class="blink"/><text x="54" y="45" font-size="14" font-weight="800" fill="#fff">WÄRMEBILD</text>
+  <rect x="560" y="440" width="200" height="12" rx="3" fill="url(#ironbar)"/><defs><linearGradient id="ironbar">${IRON.map((c,i)=>`<stop offset="${i/(IRON.length-1)}" stop-color="rgb(${c})"/>`).join('')}</linearGradient></defs>
+  <text x="556" y="451" text-anchor="end" font-size="12" font-weight="800" fill="#fff">${fmt(lo)} °C</text><text x="764" y="451" font-size="12" font-weight="800" fill="#fff">${fmt(hi)} °C</text>`}
+
+/* ---------- Effekte: Wärmepunkte, Dampf, Schnee ---------- */
+function fx(dt){
+  let s='';
+  const blizzard=mode==='haus'?!hcam:!cam;
+  if(blizzard){const inWin=mode!=='haus'&&!(mode==='tee'&&st.tu===1);
+    const n=inWin?60:110;while(snow.length<n)snow.push({x:Math.random()*800,y:Math.random()*480,r:Math.random()*2+1,v:Math.random()*40+40});
+    snow.length=n;let sw='';
+    for(const f of snow){f.x+=(-60-f.v*.4)*dt;f.y+=f.v*dt;if(f.y>480||f.x<-10){f.y=-5;f.x=Math.random()*900}
+      const X=inWin?46+(f.x/800)*252:f.x,Y=inWin?46+(f.y/480)*196:f.y;sw+=`<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${(inWin?f.r*.7:f.r).toFixed(1)}" fill="#fff" opacity=".85"/>`}
+    if(inWin){const g=document.getElementById('snowWin');if(g)g.innerHTML=sw}else s+=sw}
+  if(mode!=='haus'&&!cam){
+    const c=cfg(),g=cond(c),M=MATS[c.m],ins=M.lam?c.d*13:0,sh=vesselShape(c,ins);
+    const Tin=mode==='tee'?teeT(c,t):0,P=Math.abs(g.G*(Tin-c.tu)),out=mode==='tee';
+    acc+=Math.min(70,P*1.5)*dt;
+    const bot=mode==='eis'?BOT-26:BOT;
+    while(acc>=1){acc--;const top=Math.random()<g.Gt/g.G;let p;
+      if(top){const x=CX+(Math.random()-.5)*sh.w*1.4;p={x,y:sh.top-(sh.neck?40:14),vx:(Math.random()-.5)*14,vy:-46}}
+      else{const L=Math.random()<.5,y=sh.top+30+Math.random()*(bot-sh.top-50);p={x:L?CX-sh.w-ins:CX+sh.w+ins,y,vx:L?-46:46,vy:(Math.random()-.5)*10}}
+      p.life=1.6;if(!out){p.x-=p.vx*1.6;p.y-=p.vy*1.6;p.vx=-p.vx;p.vy=-p.vy}parts.push(p)}
+    for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
+    parts=parts.filter(p=>p.life>0).slice(-180);
+    for(const p of parts){const a=out?Math.min(1,p.life):Math.min(1,(1.6-p.life)*2,p.life*3);s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="url(#glow)" opacity="${a.toFixed(2)}"/>`}
+    // Dampf
+    if(mode==='tee'&&c.lid===0&&Tin>40){const o=Math.min(.6,(Tin-40)/50),y0=sh.top-(sh.neck?34:8);
+      for(let i=0;i<3;i++){const ph=(performance.now()/900+i*1.7)%3,yy=y0-ph*35,x=CX-24+i*24+Math.sin(ph*2+i)*8;
+        s+=`<path d="M${x} ${yy} c-10 -14 10 -22 0 -36 c-10 -14 10 -22 0 -36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${(o*(1-ph/3)).toFixed(2)}" filter="url(#blur2)"/>`}}
+    if(mode==='eis'&&eisM(c,t)>0&&eisM(c,t)<M0){const k=(performance.now()/600)%1;s+=`<circle cx="${CX+10}" cy="${BOT-150+k*90}" r="3" fill="#bfe8ff" opacity="${(1-k).toFixed(2)}"/>`}
+  }
+  if(mode==='haus')s+=houseFx();
+  $('fx').innerHTML=s;
+}
+
+/* ---------- Station ---------- */
+function houseCalc(){const U={wall:H_U.wall[+hs.wall],win:H_U.win[+hs.win],roof:H_U.roof[+hs.roof]},dT=55;
+  const parts=[['Wände',U.wall*AREA.wall*dT],['Fenster',U.win*AREA.win*dT],['Dach',U.roof*AREA.roof*dT],['Lüften',LV*dT]];
+  const P=parts.reduce((a,b)=>a+b[1],0),oil=P*24/1e4;return{U,parts,P,oil,days:600/oil}}
+function drawHouse(){
+  const h=houseCalc(),sT=u=>u*55*0.04,K=x=>iron(x/6);let s='';
+  const wc=hcam?K(sT(h.U.wall)):'#c8553d',rc=hcam?K(sT(h.U.roof)):'#56697a',fc=hcam?K(sT(h.U.win)):'#ffd27a';
+  if(!hcam)s+=`<ellipse cx="400" cy="360" rx="300" ry="26" fill="#000" opacity=".18" filter="url(#blur4)"/>`;
+  // Stelzen
+  for(const x of [230,330,470,570])s+=`<rect x="${x}" y="300" width="12" height="60" fill="${hcam?K(0.1):'#46535e'}"/>`;
+  s+=`<rect x="190" y="180" width="420" height="125" rx="26" fill="${wc}"/>`;
+  if(!hcam)s+=`<rect x="190" y="180" width="420" height="125" rx="26" fill="url(#cyl)" opacity=".35"/><path d="M200 292H600" stroke="#0003" stroke-width="3"/>`;
+  s+=`<path d="M200 182 Q400 120 600 182 Z" fill="${rc}"/>`;
+  if(!hcam)s+=`<path d="M212 176 Q400 122 588 176 Q400 140 212 176Z" fill="#fff"/><path d="M260 170 q20 -14 40 -4 M450 150 q30 -10 60 4" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+  for(let i=0;i<6;i++){const x=222+i*64;s+=`<rect x="${x}" y="208" width="44" height="40" rx="6" fill="${fc}"/>`;
+    if(!hcam)s+=`<rect x="${x}" y="208" width="44" height="40" rx="6" fill="none" stroke="#3d4b56" stroke-width="3"/><path d="M${x+22} 208v40" stroke="#3d4b56" stroke-width="2"/><ellipse cx="${x+22}" cy="228" rx="40" ry="34" fill="url(#winlight)" opacity=".35"/>`}
+  s+=`<rect x="560" y="245" width="34" height="58" rx="4" fill="${hcam?K(sT(1.8)):'#3d4b56'}"/>`;
+  if(!hcam){s+=`<path d="M300 125V60" stroke="#8a9aa6" stroke-width="4"/><path d="M286 80h28M290 96h20" stroke="#8a9aa6" stroke-width="3"/><circle cx="300" cy="58" r="5" fill="#ff3b30" class="blink"/>
+    <text x="400" y="285" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" letter-spacing="1">EISFUCHS</text>`;
+    // Tank
+    const lvl=Math.min(1,h.days/40),ok=h.days>=21,na=-120+240*lvl;
+    s+=`<path d="M612 300 H596" stroke="#46535e" stroke-width="5"/><g transform="translate(612 262)">
+      <rect x="18" y="66" width="18" height="30" fill="#3d4b56"/><rect x="128" y="66" width="18" height="30" fill="#3d4b56"/><rect x="10" y="92" width="146" height="6" fill="#2b3640"/>
+      <rect x="0" y="0" width="166" height="76" rx="38" fill="url(#tankG)"/><rect x="44" y="0" width="5" height="76" fill="#0002"/><rect x="116" y="0" width="5" height="76" fill="#0002"/>
+      <path d="M22 5 Q83 -12 144 5 Q83 4 22 5Z" fill="#fff"/><path d="M30 3 q8 -6 16 -1" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <rect x="55" y="20" width="56" height="32" rx="4" fill="#f4c430" stroke="#9c7a10"/><text x="83" y="33" text-anchor="middle" font-size="10" font-weight="900" fill="#3b2f05">HEIZÖL</text><text x="83" y="46" text-anchor="middle" font-size="9" font-weight="800" fill="#3b2f05">max. 600 l</text>
+      <circle cx="140" cy="38" r="14" fill="#f7f9fa" stroke="#46535e" stroke-width="2"/><path d="M130 44 A11 11 0 1 1 150 44" fill="none" stroke="#ff5a3c" stroke-width="3"/><path d="M140 30 A8 8 0 0 1 150 44" fill="none" stroke="#4fd08f" stroke-width="3"/>
+      <path d="M140 38 L140 27" stroke="#1b2730" stroke-width="2.5" stroke-linecap="round" transform="rotate(${na} 140 38)"/><circle cx="140" cy="38" r="2.5" fill="#1b2730"/>
+      <path d="M8 22 V70 M16 22 V70 M8 32 H16 M8 44 H16 M8 56 H16" stroke="#5f6b74" stroke-width="2"/></g>
+      <rect x="616" y="368" width="158" height="30" rx="8" fill="${ok?'#18794a':'#b3261e'}" opacity=".92"/><text x="695" y="388" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">Öl reicht ${fmt(Math.min(99,h.days))} Tage</text>`;
+    // Schiff
+    s+=`<g transform="translate(14 300)">
+      <path d="M-14 46 Q60 36 150 44 Q200 48 214 42 L214 62 Q120 70 -14 64Z" fill="#1d3b55"/><path d="M-10 50 Q60 44 120 50" stroke="#5f86a5" stroke-width="2" fill="none"/>
+      <path d="M150 46 l14 -4 l10 5 l-16 4z M188 50 l10 -3 l8 4 l-12 3z M-6 58 l12 -3 l9 4 l-14 3z" fill="#f2f8fc"/>
+      <path d="M50 -30 V-4 M42 -24 H58" stroke="#3d4b56" stroke-width="2.5"/><rect x="38" y="-28" width="24" height="3" fill="#3d4b56"/>
+      <rect x="22" y="-10" width="14" height="16" fill="#c62828"/><rect x="22" y="-12" width="14" height="4" fill="#1b2730"/>
+      <rect x="14" y="4" width="70" height="20" fill="#f4f6f8"/><rect x="44" y="-8" width="38" height="14" fill="#f4f6f8"/>
+      <g fill="#24506b">${[0,1,2,3,4,5,6].map(i=>`<rect x="${18+i*9}" y="10" width="6" height="5"/>`).join('')}${[0,1,2,3].map(i=>`<rect x="${48+i*8}" y="-5" width="6" height="5"/>`).join('')}</g>
+      <path d="M0 22 H150 L182 16 Q178 34 160 46 H10 Q2 40 0 22Z" fill="#c62828"/><path d="M150 22 L182 16" stroke="#8e1c1c" stroke-width="2"/>
+      <path d="M2 34 H162" stroke="#fff" stroke-width="2.5"/><path d="M4 40 Q80 44 158 42" stroke="#1b2730" stroke-width="3" fill="none"/>
+      <text x="120" y="33" font-size="8" font-weight="900" fill="#fff">POLARIS</text></g>
+      <rect x="10" y="372" width="214" height="26" rx="8" fill="#0f2231" opacity=".85"/><text x="117" y="390" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">Versorgungsschiff · in 21 Tagen</text>`;}
+  $('obj').innerHTML=s;$('hud').innerHTML=hcam?camHud(-35,-29):'';
+}
+function houseFx(){if(hcam)return'';const h=houseCalc(),n=Math.round(Math.min(8,h.oil/5));let s='';
+  for(let i=0;i<n;i++){const k=((performance.now()/2600)+i/n)%1;s+=`<circle cx="${548+k*60+Math.sin(k*6+i)*6}" cy="${120-k*110}" r="${8+k*22}" fill="#cfd8de" opacity="${(0.55*(1-k)).toFixed(2)}" filter="url(#blur4)"/>`}
+  return`<rect x="540" y="112" width="16" height="30" rx="3" fill="#46535e"/>`+s}
+
+/* ---------- Diagramm ---------- */
+function chart(){const s=$('chart'),W=s.clientWidth,Hh=s.clientHeight;if(!W||mode==='haus')return;
+  const c=cfg(),R=RANGE[mode],small=W<480,mine=pins.filter(p=>p.mode===mode),all=[...mine.map(p=>p.c),c];
+  let y0,y1;if(mode==='tee'){y0=Math.min(0,...all.map(q=>Math.floor(q.tu/10)*10));y1=90}else{y0=0;y1=M0}
+  const L=small?40:50,Rm=14,T=14,B=38,pw=W-L-Rm,ph=Hh-T-B,X=x=>L+x/R*pw,Y=y=>T+(1-(y-y0)/(y1-y0))*ph;
+  let h='';const ys=mode==='tee'?(y1-y0>100?20:10):25;
+  for(let y=y0;y<=y1;y+=ys)h+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${y}</text>`;
+  const xs=mode==='tee'?(small?[0,15,30,45,60]:[0,10,20,30,40,50,60]).map(v=>v*60):(small?[0,6,12,18,24]:[0,3,6,9,12,15,18,21,24]).map(v=>v*3600);
+  for(const x of xs)h+=`<text x="${X(x)}" y="${T+ph+16}" text-anchor="middle" font-size="12" fill="var(--mute)">${mode==='tee'?x/60:x/3600}</text>`;
+  if(mode==='tee')h+=`<line x1="${X(1800)}" x2="${X(1800)}" y1="${T}" y2="${T+ph}" stroke="var(--heat)" stroke-dasharray="3 4" opacity=".6"/><text x="${X(1800)+4}" y="${T+12}" font-size="11" font-weight="800" fill="var(--heat)">30 min</text>`;
+  h+=`<text x="${L+pw/2}" y="${Hh-4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--mute)">Zeit in ${mode==='tee'?'min':'h'}</text><text x="${L+6}" y="${T+12}" font-size="12" font-weight="800" fill="var(--mute)">${mode==='tee'?'Temperatur in °C':'Eis übrig in g'}</text>`;
+  const path=(q,col,w,upto)=>{let d='';const n=160;for(let i=0;i<=n;i++){const x=upto*i/n;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(Math.max(y0,val(q,x,mode))).toFixed(1)}return`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`};
+  mine.forEach(p=>h+=path(p.c,p.col,2.5,R));
+  h+=path(c,'var(--heat)',2,R).replace('stroke-width="2"','stroke-width="2" stroke-dasharray="4 5" opacity=".5"');
+  h+=path(c,'var(--heat)',4.5,Math.max(1,t));
+  const cv=val(c,t,mode);h+=`<circle cx="${X(t)}" cy="${Y(cv)}" r="7" fill="var(--heat)" stroke="var(--card)" stroke-width="3"/>`;
+  s.innerHTML=h}
+new ResizeObserver(chart).observe($('chart'));
+
+/* ---------- Anzeigen ---------- */
+function outputs(){
+  if(mode==='haus'){const h=houseCalc();
+    $('h1').textContent=fmt(h.P/1000,1)+' kW';$('h2').textContent=fmt(h.oil,1)+' l';$('h3').textContent=fmt(h.days)+' Tage';
+    $('houseBadge').innerHTML=h.days>=21?`<span class="badge ok">Geschafft! Das Heizöl reicht, bis das Schiff kommt.</span>`:`<span class="badge no">Das Öl ist nach ${fmt(h.days)} Tagen leer – das Schiff kommt erst nach 21 Tagen.</span>`;
+    const mx=Math.max(...h.parts.map(p=>p[1]));$('houseBars').innerHTML=h.parts.map(([n,v])=>`<div class="bar"><span>${n}</span><div class="t"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><em>${fmt(v/1000,1)} kW</em></div>`).join('');
+    const Tg=Math.round(20-h.U.win*55*.13)+0;$('winNote').textContent=`Fensterscheibe innen: etwa ${Tg} °C – ${Tg<0?'es bilden sich Eisblumen.':Tg<9?'die Scheibe beschlägt.':'die Scheibe bleibt klar.'}`;
+    $('modelNote').textContent='Modell: Station mit 120 m² Wand, 16 m² Fenster, 100 m² Dach; Lüften fest eingerechnet, Boden nicht berücksichtigt. Gerundete U-Werte.';return}
+  const c=cfg(),g=cond(c);
+  if(mode==='tee'){const T=teeT(c,t);$('l1').textContent='Temperatur jetzt';$('v1').textContent=fmt(T,1)+' °C';
+    $('l3').textContent='Temperatur nach 30 min';$('v3').textContent=fmt(teeT(c,1800),1)+' °C';$('l2').textContent='Wärmestrom hinaus';$('v2').textContent=fmt(g.G*(T-c.tu),1)+' W'}
+  else{$('l1').textContent='Eis übrig';$('v1').textContent=fmt(eisM(c,t))+' g';const te=eisTime(c);
+    $('l3').textContent='Eis geschmolzen nach';$('v3').textContent=te>86400*3?'über 3 Tage':fmtT(te);$('l2').textContent='Wärmestrom hinein';$('v2').textContent=fmt(g.G*20,1)+' W'}
+  $('cupBars').innerHTML=[['Wand und Boden',g.Gs],[c.lid?(c.v?'Stopfen':'Deckel'):'Öffnung oben',g.Gt]].map(([n,v])=>`<div class="bar"><span>${n}</span><div class="t"><i style="width:${(v/g.G*100).toFixed(1)}%"></i></div><em>${fmt(v/g.G*100)} %</em></div>`).join('');
+  $('pins').innerHTML=pins.filter(p=>p.mode===mode).map(p=>`<li><i style="background:${p.col}"></i>${p.lbl}</li>`).join('')+`<li><i style="background:var(--heat);height:7px"></i>jetzt: ${label(c)}</li>`;
+  $('modelNote').textContent=(mode==='tee'?'Modell: 250 ml Tee, Start 80 °C. ':'Modell: 200 g Eis bei 0 °C, Labor 20 °C. ')+'Ohne Deckel kühlt Verdunsten zusätzlich. Die Zeit läuft im Zeitraffer, ältere Kurven bleiben zum Vergleich stehen.'+(MATS[c.m].est?` Der Wert für ${MATS[c.m].name} ist geschätzt.`:'');
+}
+function refresh(){if(mode==='haus'){drawHouse();outputs();return}drawCup();drawHud();outputs();chart()}
+
+/* ---------- Wärmebildkamera: Temperaturfeld ---------- */
+const TW=240,TH=144,SC=800/TW;
+const TB=new Float32Array(TW*TH),TB2=new Float32Array(TW*TH);
+const TEX=new Float32Array(TW*TH);{const r=rnd(42);for(let i=0;i<TEX.length;i++)TEX[i]=r()-.5}
+const tcv=$('tc'),tctx=tcv.getContext('2d'),off=document.createElement('canvas');off.width=TW;off.height=TH;
+const octx=off.getContext('2d'),img=octx.createImageData(TW,TH);
+const LUT=[];for(let i=0;i<256;i++){const c=iron(i/255).match(/\d+/g).map(Number);LUT.push(c)}
+let plumes=[],lastT=0,tAcc=0;
+const gauss=(dx,dy,sx,sy)=>Math.exp(-(dx*dx)/(2*sx*sx)-(dy*dy)/(2*sy*sy));
+function paint(x0,y0,x1,y1,f){const a=Math.max(0,Math.floor(x0/SC)),b=Math.min(TW-1,Math.ceil(x1/SC)),c=Math.max(0,Math.floor(y0/SC)),d=Math.min(TH-1,Math.ceil(y1/SC));
+  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const X=(i+.5)*SC,Y=(j+.5)*SC,v=f(X,Y,j*TW+i);if(v!==null&&v!==undefined)TB[j*TW+i]=v}}
+const inRR=(X,Y,x0,y0,x1,y1,r)=>{if(X<x0||X>x1||Y<y0||Y>y1)return false;const cx=Math.max(x0+r,Math.min(x1-r,X)),cy=Math.max(y0+r,Math.min(y1-r,Y));return (X-cx)**2+(Y-cy)**2<=r*r};
+function blur(){for(let k=0;k<2;k++){for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){let s=0,n=0;for(let d=-1;d<=1;d++){const x=i+d;if(x>=0&&x<TW){s+=TB[j*TW+x];n++}}TB2[j*TW+i]=s/n}
+  for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){let s=0,n=0;for(let d=-1;d<=1;d++){const y=j+d;if(y>=0&&y<TH){s+=TB2[y*TW+i];n++}}TB[j*TW+i]=s/n}}}
+function stepPlumes(dt){for(const p of plumes){p.x+=p.vx*dt+Math.sin(p.ph+p.age*2.2)*p.wob*dt;p.y+=p.vy*dt;p.r+=p.gr*dt;p.age+=dt;p.amp*=Math.exp(-dt*p.decay)}
+  plumes=plumes.filter(p=>p.age<p.max&&Math.abs(p.amp)>.03).slice(-90)}
+function addPlumes(){for(const p of plumes){const R=p.r*2.2;
+  paint(p.x-R,p.y-R,p.x+R,p.y+R,(X,Y,k)=>{const v=p.base+p.amp*gauss(X-p.x,Y-p.y,p.r,p.r*1.3);return p.amp>0?Math.max(TB[k],v):Math.min(TB[k],v)})}}
+function render(lo,hi,noise){
+  for(let k=0;k<TB.length;k++)TB[k]+=(Math.random()-.5)*noise;
+  blur();
+  const d=img.data;for(let k=0;k<TB.length;k++){let v=Math.round((TB[k]-lo)/(hi-lo)*255);v=v<0?0:v>255?255:v;const c=LUT[v];d[k*4]=c[0];d[k*4+1]=c[1];d[k*4+2]=c[2];d[k*4+3]=255}
+  octx.putImageData(img,0,0);tctx.imageSmoothingEnabled=true;tctx.imageSmoothingQuality='high';tctx.drawImage(off,0,0,800,480)}
+const at=(X,Y)=>TB[Math.min(TH-1,Math.max(0,Math.floor(Y/SC)))*TW+Math.min(TW-1,Math.max(0,Math.floor(X/SC)))];
+function extremes(x0,y0,x1,y1){let mx=-1e9,mn=1e9,pm=[0,0],pn=[0,0];for(let j=Math.floor(y0/SC);j<Math.min(TH,y1/SC);j++)for(let i=Math.floor(x0/SC);i<Math.min(TW,x1/SC);i++){const v=TB[j*TW+i];if(v>mx){mx=v;pm=[(i+.5)*SC,(j+.5)*SC]}if(v<mn){mn=v;pn=[(i+.5)*SC,(j+.5)*SC]}}return{mx,mn,pm,pn}}
+function tHud(lo,hi,spot,ex,warn){const now=new Date(),clock=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const bar=[...IRON].reverse().map((c,i)=>`<stop offset="${i/(IRON.length-1)}" stop-color="rgb(${c})"/>`).join('');
+  let s=`<defs><linearGradient id="tbar" x1="0" y1="0" x2="0" y2="1">${bar}</linearGradient></defs>
+  <rect x="0" y="0" width="800" height="34" fill="#000" opacity=".45"/><circle cx="20" cy="17" r="6" fill="#ff3b30" class="blink"/>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700" fill="#fff"><text x="34" y="22">IR · 9 Hz</text><text x="300" y="22">ε 0,95</text><text x="400" y="22">${mode==='haus'?'Station':'Labor'} · ${clock}</text>
+  <rect x="740" y="10" width="34" height="15" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="742.5" y="12.5" width="22" height="10" fill="#7dff9a"/><rect x="775" y="14" width="3" height="7" fill="#fff"/>
+  <rect x="752" y="70" width="14" height="285" fill="url(#tbar)" stroke="#fff" stroke-width="1"/><text x="760" y="62" text-anchor="middle">${fmt(hi)}</text><text x="760" y="372" text-anchor="middle">${fmt(lo)}</text><text x="760" y="388" text-anchor="middle" font-size="11">°C</text>`;
+  if(spot){s+=`<g stroke="#fff" stroke-width="2"><path d="M${spot[0]-16} ${spot[1]}h11M${spot[0]+5} ${spot[1]}h11M${spot[0]} ${spot[1]-16}v11M${spot[0]} ${spot[1]+5}v11"/><circle cx="${spot[0]}" cy="${spot[1]}" r="3" fill="none"/></g>
+    ${(()=>{const L=spot[0]>620;const bx=L?spot[0]-134:spot[0]+18,by=Math.max(40,spot[1]-34);return`<rect x="${bx}" y="${by}" width="116" height="28" rx="6" fill="#000" opacity=".65"/><text x="${bx+10}" y="${by+19}" font-size="16">${fmt(spot[2],1)} °C</text>`})()}`}
+  if(ex){s+=`<path d="M${ex.pm[0]} ${ex.pm[1]-9} l-7 -12 h14z" fill="#ff3b30" stroke="#fff" stroke-width="1.5"/><text x="${ex.pm[0]+10}" y="${ex.pm[1]-12}" stroke="#000" stroke-width="3" paint-order="stroke">max ${fmt(ex.mx,1)}</text>
+    <path d="M${ex.pn[0]} ${ex.pn[1]+9} l-7 12 h14z" fill="#3fa9ff" stroke="#fff" stroke-width="1.5"/><text x="${ex.pn[0]+10}" y="${ex.pn[1]+22}" stroke="#000" stroke-width="3" paint-order="stroke">min ${fmt(ex.mn,1)}</text>`}
+  s+=`<rect x="0" y="446" width="800" height="34" fill="#000" opacity=".45"/><text x="16" y="468">${warn||'Hell = warm · dunkel = kalt'}</text><text x="56" y="62" font-size="12" opacity=".9">Tippe ins Bild: Dort wird die Temperatur gemessen.</text></g>
+  <g fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"><path d="M30 60V44H46M724 44H740V60M46 436H30V420"/></g>`;
+  $('thud').innerHTML=s}
+const EPS={keine:.95,wolle:.95,styropor:.9,kork:.93,luftpolster:.9,zeitung:.93,holz:.92,alu:.08,nass:.96};
+function thermalCup(dt){
+  const c=cfg(),g=cond(c),M=MATS[c.m],V=VESSELS[c.v],ins=M.lam?c.d*13:0,sh=vesselShape(c,ins);
+  const tee=mode==='tee',Ta=c.tu,Tin=tee?teeT(c,t):0,dT=Tin-Ta,outside=tee&&st.tu===1;
+  const Ts=Ta+(g.Gs*dT/A_S)/H,Tl=c.lid===0?Tin:Ta+(g.Gt*dT/A_T)/H;
+  const w=sh.w,x0=CX-w,x1=CX+w,top=sh.top,bot=tee?BOT:BOT-26,X0=x0-ins,X1=x1+ins;
+  const lo=tee?(outside?-40:15):-2,hi=tee?85:32;
+  const eps=ins?EPS[M.id]:(V.id==='thermo'?.12:.92);
+  const person=outside?33:33;
+  const refl=(X,Y)=>Ta+(person-Ta)*.85*gauss(X-(CX-w*.35),Y-(top+70),w*.22,45)+(outside?0:(-12)*gauss(X-(CX+w*.6),Y-(top+40),w*.2,30));
+  // Hintergrund
+  if(outside){paint(0,0,800,480,(X,Y,k)=>Y<300?-55+Y*.04:(Y<392?-38+TEX[k]*.6:-35.5+TEX[k]*.8))}
+  else{paint(0,0,800,480,(X,Y,k)=>Ta+.9*(1-Y/480)+1.6*gauss(X-430,Y,260,300)+TEX[k]*.25);
+    const Tg=20-2.8*55*.13;
+    paint(34,34,310,262,(X,Y,k)=>(X>46&&X<298&&Y>46&&Y<242&&Math.abs(X-172)>3&&Math.abs(Y-144)>3)?Tg+(Y-46)/196*3+TEX[k]*.3:Ta-4+TEX[k]*.3);
+    paint(330,60,450,124,()=>Ta+5);
+    paint(0,392,800,480,(X,Y,k)=>Ta-.6+TEX[k]*.3)}
+  // Tisch-/Bodenabdruck
+  const foot=(tee?(Ts*.5+Tin*.5)-Ta:-(Ta-2))*.3*(1-Math.exp(-t/(tee?600:6000)));
+  paint(CX-w-ins-60,BOT-4,CX+w+ins+60,BOT+30,(X,Y,k)=>TB[k]+foot*gauss(X-CX,Y-(BOT+4),w+ins,10));
+  if(!tee){paint(CX-130,BOT-30,CX+130,BOT,(X,Y,k)=>inRR(X,Y,CX-130,BOT-30,CX+130,BOT,6)?Ta-.3+foot*.6*gauss(X-CX,0,80,1)+(Math.abs(X-CX)<46&&Y>BOT-17?3:0):null)}
+  // Henkel
+  if(V.id==='becher'){const hT=ins?Ta+(Ts-Ta)*.5:Ta+(Ts-Ta)*.75;
+    for(let u=0;u<=1;u+=.03){const p0=[X1-2,top+34],c1=[X1+50,top+34],c2=[X1+50,top+112],p3=[X1-2,top+112],m=1-u;
+      const px=m*m*m*p0[0]+3*m*m*u*c1[0]+3*m*u*u*c2[0]+u*u*u*p3[0],py=m*m*m*p0[1]+3*m*m*u*c1[1]+3*m*u*u*c2[1]+u*u*u*p3[1];
+      const v=Ta+(hT-Ta)*(1-.45*Math.sin(Math.PI*u));paint(px-8,py-8,px+8,py+8,(X,Y)=>((X-px)**2+(Y-py)**2<42)?.92*v+.08*Ta:null)}}
+  // Körper
+  const ht=V.id==='thermo'?top+(ins?24:-6):top-2,liq=top+22;
+  paint(X0,ht,X1,bot,(X,Y,k)=>{if(!inRR(X,Y,X0,ht,X1,bot,V.id==='thermo'?16:12))return null;
+    const u=(X-CX)/(w+ins);let T=Ts;
+    if(tee&&!ins&&V.id==='becher'&&Y<liq)T=Ta+(Ts-Ta)*(.55+.45*(Y-ht)/(liq-ht));
+    if(Y>bot-12)T=Ta+(T-Ta)*.88;
+    if(ins)T+=TEX[k]*Math.abs(Ts-Ta)*.06+(M.id==='wolle'||M.id==='nass'?Math.sin(Y*.9)*.12:0);
+    const e=eps*(1-.5*u**8);return e*T+(1-e)*refl(X,Y)});
+  if(V.id==='thermo'){const li=c.lid===2?ins:0,nt=top-50-li*.6;
+    paint(CX-sh.neck-li-8,nt,CX+sh.neck+li+8,top+6,(X,Y)=>inRR(X,Y,CX-sh.neck-li-6,nt,CX+sh.neck+li+6,top+6,8)?(c.lid?(.9*Tl+.1*Ta):Tin):null)}
+  else if(c.lid){const li=c.lid===2?ins:0;
+    paint(x0-ins-6,top-14-li,x1+ins+6,top+4,(X,Y,k)=>inRR(X,Y,(li?X0:x0)-6,top-14-li,(li?X1:x1)+6,top+2,6)?(.93*Tl+.07*Ta+(li?TEX[k]*.2:0)):null)}
+  else paint(x0,top-14,x1,top+14,(X,Y,k)=>(((X-CX)/(w-4))**2+((Y-top)/11)**2<=1)?(tee?Tin-.8+Math.sin(X*.15+performance.now()/300)*.4+TEX[k]*.3:Tin+.5):null);
+  // Warmluft / Dampf bzw. Kaltluft
+  if(running||Math.random()<.4){
+    if(tee){const open=c.lid===0&&V.id==='becher',src=Math.max(0,(c.lid===0?Tin:Tl)-Ta);
+      if(src>2){const n=open?2:1;for(let i=0;i<n;i++)plumes.push({x:CX+(Math.random()-.5)*w*1.2,y:(V.id==='thermo'?top-40:top)-6,vx:(Math.random()-.5)*6,vy:-(28+Math.random()*18),base:Ta,r:open?9:6,gr:open?9:5,amp:src*(open?.7:.2),decay:open?.32:.9,ph:Math.random()*6,wob:16,age:0,max:4})}
+      const side=Ts-Ta;if(side>3)for(const sx of[X0+2,X1-2])plumes.push({x:sx,y:top+20+Math.random()*30,base:Ta,vx:0,vy:-24,r:5,gr:4,amp:side*.3,decay:.9,ph:Math.random()*6,wob:8,age:0,max:3});
+    }else{const cold=(Ts-Ta)*.7;if(cold<-.3)for(const sx of[X0-4,X1+4])plumes.push({x:sx,y:top+40+Math.random()*60,vx:(sx<CX?-6:6),vy:22,base:Ta,r:6,gr:6,amp:cold,decay:.6,ph:Math.random()*6,wob:6,age:0,max:3.5});
+      if(c.lid===0)plumes.push({x:CX+(Math.random()-.5)*w,y:top+4,vx:0,vy:10,base:Ta,r:8,gr:4,amp:-Ta*.3,decay:.8,ph:0,wob:4,age:0,max:2})}}
+  stepPlumes(dt);addPlumes();
+  render(lo,hi,.35);
+  const spot=uspot?[uspot[0],uspot[1]]:[CX,(top+bot)/2+10];spot.push(at(spot[0],spot[1]));
+  const ex=extremes(40,40,740,440);
+  tHud(lo,hi,spot,ex,eps<.3?'Glänzende Fläche: Sie spiegelt die Umgebung – die Kamera misst hier zu wenig!':(tee?'Hell = warm · dunkel = kalt · Warme Luft und Dampf steigen sichtbar auf':'Hell = warm · dunkel = kalt · Kalte Luft sinkt vom Eis nach unten'))}
+function thermalHouse(dt){
+  const h=houseCalc(),To=-35,sT=u=>To+u*55*.04;
+  paint(0,0,800,480,(X,Y,k)=>{if(Y<300-0.0*X){const m=300+Math.sin(X*.02)*25;if(Y>m-60&&Y>250)return -37+TEX[k]*.4;return -52+Y*.03+TEX[k]*.3}return -35.4+TEX[k]*.6+(Y>380?.3:0)});
+  for(const x of [230,330,470,570])paint(x,300,x+12,360,()=>-34.2);
+  const Tw=sT(h.U.wall),Tr=sT(h.U.roof),Tf=sT(h.U.win),Td=sT(1.8);
+  paint(190,180,610,305,(X,Y,k)=>{if(!inRR(X,Y,190,180,610,305,26))return null;const u=(X-400)/210;let T=Tw+TEX[k]*.12;
+    const edge=Math.min(X-190,610-X,Y-180,305-Y);if(edge<10)T+=(1-edge/10)*.9*(1+h.U.wall);
+    if(Y>292)T+=.5;return T-(1-(1-.4*u**8))*.5});
+  paint(200,120,600,184,(X,Y,k)=>{const yc=182-(1-((X-400)/200)**2)*31;return(Y>=yc&&Y<=184&&X>=200&&X<=600)?Tr+TEX[k]*.15+(Y>178?.6:0):null});
+  for(let i=0;i<6;i++){const x=222+i*64;paint(x-4,204,x+48,252,(X,Y,k)=>{if(X<x-3||X>x+47||Y<205||Y>251)return null;const fr=X<x+2||X>x+42||Y<210||Y>246||Math.abs(X-(x+22))<2;return fr?Math.max(Tw,Tf)+.9+h.U.win*.25:Tf+TEX[k]*.15+(Y-208)/40*.6})}
+  paint(556,241,598,305,(X,Y)=>(X>=558&&X<=596&&Y>=243&&Y<=303)?Td+((X<561||X>593||Y<246)?2.2:0):null);
+  paint(612,262,778,338,(X,Y,k)=>inRR(X,Y,612,262,778,338,38)?-34.6+TEX[k]*.2:null);paint(620,330,770,360,(X,Y)=>(Y>352&&Y<360)||((X>628&&X<650)||(X>738&&X<760))?-34.8:null);
+  paint(538,108,558,144,()=>-20);
+  const n=Math.min(3,h.oil/12);if(Math.random()<n)plumes.push({x:548,y:106,vx:14,vy:-30,base:-35,r:6,gr:8,amp:60,decay:.8,ph:Math.random()*6,wob:10,age:0,max:4});
+  stepPlumes(dt);addPlumes();
+  const lo=-42,hi=-25;render(lo,hi,.12);
+  const sp=uspot||[300,228],spot=[sp[0],sp[1],at(sp[0],sp[1])];const ex=extremes(180,100,620,320);
+  tHud(lo,hi,spot,ex,'Hell = hier entweicht viel Wärme · Abgas aus dem Ofen steigt auf')}
+function camOn(){return mode==='haus'?hcam:cam}
+let uspot=null;
+function camView(){const on=camOn();document.querySelector('.stage').classList.toggle('camon',on);camBtnState();tcv.hidden=!on;$('thud').style.display=on?'block':'none';$('stage').style.visibility=on?'hidden':'visible';if(!on)plumes=[]}
+
+/* ---------- Ablauf ---------- */
+function setMode(m){mode=m;t=0;running=true;parts=[];snow=[];lastKey=m==='haus'?'':mode+JSON.stringify(cfg());
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));
+  const h=m==='haus';$('cupCtrl').hidden=h;$('cupOut').hidden=h;$('houseCtrl').hidden=!h;$('houseOut').hidden=!h;
+  $('rowVessel').hidden=false;plumes=[];uspot=null;camView();chips();buildBg();refresh()}
+let frame=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
+  if(mode!=='haus'&&running){t+=dt*RANGE[mode]/22;if(t>=RANGE[mode]){t=RANGE[mode];running=false}}
+  if(mode!=='haus'){if(running||frame%3===0){drawCup();drawHud()}if(running&&frame%2===0){outputs();chart()}}
+  if(camOn()){tAcc+=dt;if(tAcc>=.105){const d=tAcc;tAcc=0;mode==='haus'?thermalHouse(d):thermalCup(d)}}else fx(dt);
+  requestAnimationFrame(loop)}
+$('replay').onclick=()=>{t=0;running=true;parts=[]};
+function camBtnState(){const on=camOn(),b=$('camToggle');b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Normale Ansicht':'Wärmebildkamera'}
+$('camToggle').onclick=e=>{e.stopPropagation();if(mode==='haus')hcam=!hcam;else cam=!cam;uspot=null;camView();buildBg();refresh()};
+document.querySelector('.stage').addEventListener('click',e=>{if(!camOn())return;const r=e.currentTarget.getBoundingClientRect();
+  uspot=[(e.clientX-r.left)/r.width*800,(e.clientY-r.top)/r.height*480]});
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const k=b.dataset.h;hs[k]=!hs[k];b.setAttribute('aria-pressed',hs[k]);refresh()});
+$('clear').onclick=()=>{pins=pins.filter(p=>p.mode!==mode);refresh()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ---------- Forscheraufträge ---------- */
+const TASKS=[
+ {n:1,h:'Das Eisbär-Rätsel',p:'Ein Becher in Wolle – sieh ihn dir mit der Wärmebildkamera an. Danach ohne Hülle. Welcher Becher „versteckt“ sich wie der Eisbär?',s:{mode:'tee',v:0,m:1,d:2,lid:1,tu:0,cam:true}},
+ {n:2,h:'Heißer Tee für Ida',p:'Start: Becher ohne Hülle, offen. Dann Deckel drauf, Dicke 1 cm, und nacheinander Wolle, Styropor, Zeitung, Aluminium antippen. Zum Schluss: Thermoskanne ohne Hülle mit Stopfen. Lies jedes Mal „Temperatur nach 30 min“ ab.',s:{mode:'tee',v:0,m:0,d:1,lid:0,tu:0}},
+ {n:3,h:'Rettet den Eisbohrkern!',p:'Erst ohne Hülle. Dann Wolle, 2 cm, und „Deckel eingepackt“. Achte auf die Richtung der glühenden Punkte!',s:{mode:'eis',v:0,m:0,d:2,lid:0,tu:0}},
+ {n:4,h:'Heizöl-Alarm!',p:'Reicht das Öl 21 Tage? Schalte immer nur eine Verbesserung ein und lies ab, wie viele Tage das Öl reicht. Schalte die Wärmebildkamera ein.',s:{mode:'haus'}},
+ {n:6,h:'Notfall im Schneesturm',p:'Becher mit Deckel, 1 cm Wolle. Tippe dann auf „nasse Wolle“. Vergleiche die Temperatur nach 30 min.',s:{mode:'tee',v:0,m:1,d:1,lid:1,tu:0}}];
+$('taskList').insertAdjacentHTML('beforeend',TASKS.map((k,i)=>`<div class="task"><div class="n">${k.n}</div><h4>${k.h}</h4><p>${k.p}</p><button class="btn hot" data-t="${i}">Einstellung laden</button></div>`).join(''));
+$('taskList').addEventListener('click',e=>{const i=e.target.dataset.t;if(i===undefined)return;const s=TASKS[i].s;
+  if(s.mode==='haus'){hs={wall:false,win:false,roof:false};document.querySelectorAll('.card').forEach(b=>b.setAttribute('aria-pressed','false'));hcam=false}
+  else{st={v:s.v,m:s.m,d:s.d,lid:s.lid,tu:s.tu};cam=!!s.cam;pins=pins.filter(p=>p.mode!==s.mode)}
+  setMode(s.mode);$('dlg').close()});
+$('openTasks').onclick=()=>$('dlg').showModal();$('closeTasks').onclick=()=>$('dlg').close();
+
+/* ---------- Thema, Animationen ---------- */
+try{const th=localStorage.getItem('daemm-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+$('themeBtn').onclick=()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem('daemm-theme',r.dataset.theme)}catch(e){}};
+const css=document.createElement('style');css.textContent='.aurora{animation:aur 9s ease-in-out infinite alternate;transform-origin:center}@keyframes aur{from{transform:translateX(-18px) skewX(-4deg);opacity:.75}to{transform:translateX(18px) skewX(4deg);opacity:1}}.blink{animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{opacity:.2}}';document.head.appendChild(css);
+const ico=$('ico').getContext('2d'),ph=(1+Math.sqrt(5))/2;
+const VV=[[-1,ph,0],[1,ph,0],[-1,-ph,0],[1,-ph,0],[0,-1,ph],[0,1,ph],[0,-1,-ph],[0,1,-ph],[ph,0,-1],[ph,0,1],[-ph,0,-1],[-ph,0,1]];
+const EE=[];for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const d=VV[i].reduce((a,v,k)=>a+(v-VV[j][k])**2,0);if(Math.abs(d-4)<.01)EE.push([i,j])}
+let ang=0;(function icoDraw(){ang+=.012;const ca=Math.cos(ang),sa=Math.sin(ang),cb=Math.cos(ang*.6),sb=Math.sin(ang*.6);
+  const P=VV.map(([x,y,z])=>{const X=x*ca+z*sa,Z=-x*sa+z*ca;return[32+X*15,32+(y*cb-Z*sb)*15]});
+  ico.clearRect(0,0,64,64);ico.strokeStyle=getComputedStyle(document.body).color;ico.lineWidth=1.6;ico.beginPath();
+  for(const[i,j]of EE){ico.moveTo(...P[i]);ico.lineTo(...P[j])}ico.stroke();requestAnimationFrame(icoDraw)})();
+
+setMode('tee');$('dlg').showModal();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

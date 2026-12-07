@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important} body{margin:0} img{max-width:100%}</style>
+<title>Stehende Welle am Gummiband</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    options: { enableMenu: false }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<style>
+/* Layout: Versuchsbühne mit eingebetteten Bedienelementen links, schmales Pult rechts; darunter Arbeitsaufträge und Info-Knöpfe, die Hintergrund-Popups öffnen */
+:root{
+  --paper:#EAEFF3; --panel:#FAFCFD; --ink:#16202A; --muted:#5A6876; --line:#CCD5DD; --grid:#E1E7EC;
+  --wall-top:#F6F8FA; --wall-bot:#E3EAF0; --floor:#D5DDE4;
+  --accent:#1767A6; --accent-soft:#D5E5F2; --motor:#E2A21A; --metal:#3A4652; --metal-hi:#667584;
+  --wood:#B27B4B; --wood-dk:#8E5E36; --skin:#EBBE9C; --skin-dk:#C68A66; --skin-line:#8A5238; --nail:#F6DCD0;
+  --sleeve:#4D6A86; --sleeve-dk:#3A536B; --good:#1C8455; --good-soft:#D8EFE3; --danger:#C8321F;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0E141A; --panel:#151E27; --ink:#E3EAF0; --muted:#93A2B0; --line:#29353F; --grid:#1A242D;
+  --wall-top:#18222C; --wall-bot:#121A22; --floor:#0B1116;
+  --accent:#5DA9E4; --accent-soft:#1A3246; --motor:#EDB43A; --metal:#56636F; --metal-hi:#7D8B98;
+  --wood:#8B5F3B; --wood-dk:#6A4629; --skin:#D6A583; --skin-dk:#A6724F; --skin-line:#5E3524; --nail:#E7C6B7;
+  --sleeve:#3B556E; --sleeve-dk:#2C4256; --good:#4CC28A; --good-soft:#15332A; --danger:#FF6B55; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0E141A; --panel:#151E27; --ink:#E3EAF0; --muted:#93A2B0; --line:#29353F; --grid:#1A242D;
+  --wall-top:#18222C; --wall-bot:#121A22; --floor:#0B1116;
+  --accent:#5DA9E4; --accent-soft:#1A3246; --motor:#EDB43A; --metal:#56636F; --metal-hi:#7D8B98;
+  --wood:#8B5F3B; --wood-dk:#6A4629; --skin:#D6A583; --skin-dk:#A6724F; --skin-line:#5E3524; --nail:#E7C6B7;
+  --sleeve:#3B556E; --sleeve-dk:#2C4256; --good:#4CC28A; --good-soft:#15332A; --danger:#FF6B55; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-stretch:78%;font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.02;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:70ch}
+h2{font-family:var(--f-display);font-stretch:85%;font-weight:700;font-size:13px;letter-spacing:.09em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-family:var(--f-display);font-stretch:85%;font-weight:700;font-size:22px;margin:0;text-wrap:balance}
+
+.lab{display:block}
+@media (max-width:980px){ .lab{grid-template-columns:minmax(0,1fr)} }
+
+/* Bühne */
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 30px -18px rgba(20,40,60,.35)}
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}
+.pill{font-family:var(--f-mono);font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.pill.on{border-color:var(--accent);color:var(--accent)}
+.pill.res{border-color:var(--good);color:var(--good);background:var(--good-soft);font-weight:600}
+.spacer{flex:1}
+.cv-wrap{position:relative}
+canvas{display:block;width:100%;height:clamp(320px,40vw,480px);touch-action:none}
+canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));border-top:1px solid var(--line)}
+.stat{padding:10px 14px;display:flex;flex-direction:column;gap:1px;border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat span{font-size:12px;color:var(--muted);white-space:nowrap}
+.stat b{font-family:var(--f-mono);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 14px;border-top:1px solid var(--line)}
+.toolbar .row{display:flex;gap:8px;flex-wrap:wrap}
+kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin-left:6px;color:var(--muted);background:var(--panel)}
+
+/* Sprechblase */
+.bubble{position:absolute;left:104px;top:14px;z-index:6;max-width:min(340px,calc(100% - 180px));background:var(--panel);border:1.5px solid var(--accent);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px -14px rgba(10,30,50,.5)}
+.bubble p{margin:0;font-size:15px;line-height:1.4}
+.bubble p.small{font-size:13px;color:var(--muted)}
+.bubble::after{content:"";position:absolute;left:22px;bottom:-9px;width:16px;height:16px;background:var(--panel);border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(45deg)}
+.bubble button{align-self:flex-end;position:relative;z-index:1}
+.bubble[hidden]{display:none}
+.snap-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(360px,calc(100% - 32px));background:var(--panel);border:2px solid var(--danger);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;text-align:center;box-shadow:0 20px 50px -16px rgba(0,0,0,.55);animation:snapIn .35s cubic-bezier(.2,1.4,.4,1)}
+.snap-msg[hidden]{display:none}
+.snap-msg strong{font-family:var(--f-display);font-stretch:80%;font-size:26px;color:var(--danger);line-height:1.1}
+.snap-msg p{margin:0;font-size:14.5px;color:var(--muted)}
+.snap-msg button{align-self:center;margin-top:6px}
+@keyframes snapIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){ .snap-msg{animation:none} }
+.mode-btn{font-family:var(--f-mono);font-size:12px;padding:4px 12px 4px 9px;border-radius:99px;border:1.5px solid var(--accent);color:var(--accent);background:var(--panel);display:flex;align-items:center;gap:6px;font-weight:600}
+.mode-btn:hover{background:var(--accent-soft)}
+.mode-btn svg{flex:none}
+.float{position:absolute;z-index:40;width:min(320px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 20px 50px -18px rgba(10,30,50,.55);display:flex;flex-direction:column}
+.float[hidden]{display:none}
+.float-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;border-radius:14px 14px 0 0;background:var(--accent-soft)}
+.float-head:active{cursor:grabbing}
+.float-head strong{font-family:var(--f-display);font-stretch:85%;font-size:17px;display:flex;align-items:center;gap:8px}
+.grip{display:grid;grid-template-columns:repeat(2,3px);gap:3px}
+.grip i{width:3px;height:3px;border-radius:50%;background:var(--accent);display:block}
+.float-close{width:30px;height:30px;padding:0;display:grid;place-items:center;font-size:18px;line-height:1;border-radius:50%}
+.float-body{padding:14px;display:flex;flex-direction:column;gap:14px}
+#freqPanel{width:min(360px,calc(100vw - 32px))}
+.damp-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:9px 12px}
+.damp-toggle b{font-weight:600}
+.damp-toggle small{display:block;font-family:var(--f-mono);font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.damp-toggle .chev{transition:transform .2s;flex:none}
+.damp-toggle[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.damp-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.damp-sec{display:flex;flex-direction:column;gap:14px;padding-top:2px}
+.damp-sec[hidden]{display:none}
+@media (max-width:600px){ .bubble{left:12px;max-width:calc(100% - 96px)} .bubble::after{left:62px} }
+
+/* Werkzeug im Bild: Zeitlupe */
+.tool-btn{position:absolute;right:12px;top:12px;z-index:5;display:flex;align-items:center;gap:6px;border-radius:99px;padding:6px 12px 6px 8px;background:var(--panel);box-shadow:0 4px 14px -8px rgba(10,30,50,.5)}
+.tool-btn svg{flex:none}
+.tool-btn span{font-family:var(--f-mono);font-size:12.5px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.tool-btn[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* Pult */
+.desk{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
+.sec{padding:16px 18px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.field-head output{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;white-space:nowrap}
+.note{font-size:12.5px;color:var(--muted);margin:0;line-height:1.4}
+
+input[type=range]:not(.vslider){-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;cursor:pointer;--p:50%}
+input[type=range]:not(.vslider)::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]:not(.vslider)::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]:not(.vslider)::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+input[type=range]:not(.vslider)::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);margin-top:-7px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+input[type=range]:not(.vslider)::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.vslider{writing-mode:vertical-lr;direction:rtl;width:30px;height:180px;margin:0;accent-color:var(--accent);cursor:pointer}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:600}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .track{width:44px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch input:checked + .track{background:var(--motor)}
+.switch input:checked + .track::after{transform:translateX(20px)}
+.switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+.switch small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.checks label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.checks input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{font-family:var(--f-mono);font-size:11.5px;padding:6px 4px;border-radius:7px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.chip em{font-style:normal;color:var(--muted);font-size:10.5px}
+.chip.cur{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+
+.swatches{display:flex;gap:6px;justify-content:space-between}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw .dot{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 3px var(--panel),0 0 0 1px var(--line)}
+.sw input:checked + .dot{border-color:var(--ink)}
+.sw input:checked ~ i{color:var(--ink);font-weight:600}
+.sw i{font-style:normal}
+.sw input:focus-visible + .dot{outline:2px solid var(--accent);outline-offset:2px}
+
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.param-wrap{position:relative;min-width:0}
+.param{width:100%;text-align:left;display:flex;flex-direction:column;gap:2px;padding:9px 11px}
+.param span{font-size:12.5px;color:var(--muted)}
+.param b{font-family:var(--f-mono);font-size:13.5px;font-weight:600;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.param[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* Popups */
+.pop{position:absolute;z-index:30;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px -14px rgba(10,30,50,.5)}
+.pop[hidden]{display:none}
+.param-wrap .pop{top:calc(100% + 8px);width:min(280px,calc(100vw - 40px))}
+.param-wrap:first-child .pop{left:0}
+.param-wrap:last-child .pop{right:0}
+.pop-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pop-head strong{font-family:var(--f-display);font-stretch:85%;font-size:17px}
+.pop-close{padding:2px 9px;font-size:13px}
+#bandPop{width:min(310px,calc(100% - 16px))}
+#slowPop{right:12px;top:58px;width:188px}
+.vwrap{display:flex;gap:12px;align-items:stretch;justify-content:center}
+.vticks{display:flex;flex-direction:column;justify-content:space-between;font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-block:2px}
+.vval{font-family:var(--f-mono);font-size:22px;font-weight:600;color:var(--accent);text-align:center;font-variant-numeric:tabular-nums}
+
+[data-motor="off"] .motor-only{display:none}
+[data-motor="on"] .hand-only{display:none}
+
+/* Unter der Bühne */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tasks ol{margin:0;padding-left:22px;columns:2 340px;column-gap:36px}
+.tasks li{margin:0 0 10px;font-size:15.5px;break-inside:avoid;max-width:62ch}
+.info-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.info-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel);font-weight:600;line-height:1.3}
+.info-btn .i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:15px}
+dialog.info{border:1px solid var(--line);border-radius:16px;padding:0;width:min(680px,calc(100% - 32px));max-height:calc(100% - 48px);background:var(--panel);color:var(--ink);box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
+dialog.info::backdrop{background:rgba(8,16,24,.5)}
+.info-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.info-body{padding:16px 20px 22px;display:flex;flex-direction:column;gap:12px}
+.info-body p{margin:0;max-width:65ch;font-size:15.5px}
+.tex{overflow-x:auto;overflow-y:hidden;padding:2px 0;font-size:15.5px}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* Kopfzeile mit Hell/Dunkel-Umschalter, Fußzeile mit Ikosaeder */
+.title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.title-row > div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.theme-toggle{flex:none;display:flex;align-items:center;gap:7px;border-radius:99px;padding:7px 14px;background:var(--panel);font-weight:600}
+.theme-toggle-icon{font-size:15px;line-height:1}
+.site-footer{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+.footer-icosa{width:34px;height:34px;display:block;flex-shrink:0}
+.footer-copyright{letter-spacing:.01em}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-motor="off">
+  <header>
+    <div class="title-row">
+      <div>
+        <span class="eyebrow">Physik Q1 · Mechanische Wellen</span>
+        <h1>Stehende Welle am Gummiband</h1>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">🌙</span>
+        <span class="theme-toggle-label">Dunkel</span>
+      </button>
+    </div>
+    <p class="lead">Rechts ist das Band am Tischbein befestigt. Links hältst du das Ende in der Hand und bewegst es auf und ab, oder du schaltest einen Exzentermotor zu. Triffst du eine Eigenfrequenz, überlagern sich hin- und rücklaufende Welle zu einer stehenden Welle.</p>
+  </header>
+
+  <div class="lab">
+    <section class="stage" aria-label="Versuchsaufbau">
+      <div class="stage-bar">
+        <button type="button" class="mode-btn" id="modePill" title="Zwischen Hand und Motor wechseln"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4"/><path d="M20 16H6l4 4"/></svg><span id="modeTxt">Antrieb: Hand</span></button>
+        <span class="spacer"></span>
+        <span class="pill" id="timePill">t = 0,00 s</span>
+      </div>
+      <div class="cv-wrap" id="cvWrap">
+        <canvas id="cv" tabindex="0" aria-label="Simulation des Gummibands. Pfeiltasten hoch und runter bewegen im Handbetrieb das freie Ende, links und rechts verschieben das Tischbein, Enter öffnet die Einstellungen des Bandes, die Leertaste löst einen Puls aus."></canvas>
+
+        <div class="snap-msg" id="snapMsg" role="alert" hidden>
+          <strong>Das Band ist gerissen!</strong>
+          <p id="snapTxt">Die Auslenkung hat 3 m überschritten.</p>
+          <button type="button" class="primary" id="snapReset">Neues Band einspannen</button>
+        </div>
+        <div class="bubble" id="bubble" role="note">
+          <p>Greif die Hand links und bewege sie auf und ab. Zieh das Tischbein zur Seite, um die Länge zu ändern.</p>
+          <p class="small">Halte die Leertaste gedrückt und lass los: Je länger du drückst, desto größer der Puls (300 ms = 30 cm). Ein Klick auf das Gummiband öffnet seine Einstellungen. Oben links wechselst du zwischen Hand und Motor.</p>
+          <button type="button" class="primary" id="bubbleOk">Verstanden</button>
+        </div>
+
+        <button type="button" class="tool-btn" id="slowBtn" aria-expanded="false" aria-controls="slowPop" title="Zeitlupe einstellen">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9"/><path d="M12 13.5l3 2"/><path d="M9.5 2.5h5"/><path d="M12 2.5v3"/><path d="M19 5.5l1.5-1.5"/>
+          </svg>
+          <span id="slowOut">20 %</span>
+        </button>
+        <div class="pop" id="slowPop" role="dialog" aria-label="Zeitlupe einstellen" hidden>
+          <div class="pop-head"><strong>Zeitlupe</strong><button type="button" class="pop-close" data-close>Fertig</button></div>
+          <div class="vval" id="slowVal">20 %</div>
+          <div class="vwrap">
+            <input type="range" class="vslider" id="slow" min="5" max="100" step="5" value="20" aria-label="Zeitlupe in Prozent der Echtzeit">
+            <div class="vticks" aria-hidden="true"><span>100 %</span><span>50 %</span><span>5 %</span></div>
+          </div>
+          <p class="note">100 % ist Echtzeit. Bei 20 % läuft die Simulation fünfmal langsamer.</p>
+        </div>
+
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Länge L</span><b id="rL"></b></div>
+        <div class="stat"><span>Wellengeschw. c</span><b id="rC"></b></div>
+        <div class="stat"><span>Grundfrequenz f₁</span><b id="rF1"></b></div>
+        <div class="stat"><span>Wellenlänge λ</span><b id="rLam"></b></div>
+        <div class="stat"><span>Abklingzeit τ₁</span><b id="rTau"></b></div>
+        <div class="stat"><span>max. Auslenkung</span><b id="rMax"></b></div>
+        <div class="stat"><span>Dehnung s / L₀</span><b id="rBreak"></b></div>
+      </div>
+      <div class="toolbar">
+        <div class="checks">
+          <label><input type="checkbox" id="envChk" checked> Hüllkurve zeigen</label>
+          <label><input type="checkbox" id="nodeChk" checked> Knoten und Bäuche markieren</label>
+          <label><input type="checkbox" id="pauseChk"> Anhalten</label>
+        </div>
+        <div class="row">
+          <button id="pulseBtn" type="button" title="Gedrückt halten: je länger, desto größer der Puls">Puls (halten)<kbd>Leertaste</kbd></button>
+          <button id="calmBtn" type="button">Band beruhigen</button>
+          <button id="freqBtn" type="button" aria-expanded="false" aria-controls="freqPanel">Eigenfrequenzen</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="card tasks" aria-labelledby="tasksTitle">
+    <h3 id="tasksTitle">Arbeitsaufträge</h3>
+    <ol>
+      <li>Löse mit der Leertaste einen Puls aus. Beobachte die Reflexion am Tischbein: Mit welchem Vorzeichen kommt er zurück?</li>
+      <li>Bewege die Hand selbst im Takt, der unter „Eigenfrequenzen“ angegeben ist, bis ein einzelner Bauch entsteht.</li>
+      <li>Schalte den Motor zu und stelle \(f_1\), \(f_2\), \(f_3\) ein. Zähle Knoten und Bäuche und prüfe \(L = n\cdot\lambda/2\).</li>
+      <li>Vergleiche bei \(f_1\) die Luftreibung 0,5 und 3. Wie ändern sich Einschwingzeit und maximale Auslenkung? Stelle danach beide Reibungen auf 0.</li>
+      <li>Zieh das Tischbein von 1,5 m auf 3 m. Wie ändert sich \(f_1\)? Vergleiche mit \(f_1 = c/(2L)\).</li>
+      <li>Klick auf das Band und vervierfache die Dicke. Wie ändern sich \(c\) und \(f_1\)? Begründe mit \(c = \sqrt{F/\mu}\).</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="infoTitle">
+    <h2 id="infoTitle">Hintergrund</h2>
+    <div class="info-row">
+      <button type="button" class="info-btn" data-info="infoWave"><span class="i">i</span>Wellengleichung mit Trägheit und Dämpfung</button>
+      <button type="button" class="info-btn" data-info="infoRes"><span class="i">i</span>Warum keine Resonanzkatastrophe?</button>
+      <button type="button" class="info-btn" data-info="infoEigen"><span class="i">i</span>Eigenfrequenzen</button>
+      <button type="button" class="info-btn" data-info="infoMat"><span class="i">i</span>Materialmodell</button>
+      <button type="button" class="info-btn" data-info="infoNum"><span class="i">i</span>So rechnet die Simulation</button>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <canvas class="footer-icosa" id="footerIcosaCanvas" width="68" height="68" aria-hidden="true"></canvas>
+    <span class="footer-copyright">© 2026 Stephan Holtkötter</span>
+  </footer>
+</div>
+
+<div class="float" id="bandPop" role="dialog" aria-labelledby="bandTitle" hidden>
+  <div class="float-head">
+    <strong id="bandTitle"><span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Gummiband</strong>
+    <button type="button" class="float-close" aria-label="Fenster schließen">×</button>
+  </div>
+  <div class="float-body">
+    <div class="field">
+      <span class="field-head"><span>Farbe · Materialstärke</span><output id="eOut"></output></span>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="Bandfarbe"></div>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="thick">Dicke d</label><output id="thickOut"></output></div>
+      <input type="range" id="thick" min="0.2" max="1" step="0.05" value="0.35">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="force">Spannkraft F</label><output id="forceOut"></output></div>
+      <input type="range" id="force" min="0.5" max="6" step="0.1" value="2">
+    </div>
+    <button type="button" class="damp-toggle" id="dampToggle" aria-expanded="false" aria-controls="dampSec">
+      <span><b>Dämpfung</b><small id="dampSummary"></small></span>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="damp-sec" id="dampSec" hidden>
+      <div class="field">
+        <div class="field-head"><label for="damp">Luftreibung γ</label><output id="dampOut"></output></div>
+        <input type="range" id="damp" min="0" max="4" step="0.05" value="1">
+        <p class="note">Bremst jedes Bandstück proportional zu seiner Geschwindigkeit. Wirkt auf alle Eigenschwingungen gleich stark.</p>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="eta">Innere Reibung η</label><output id="etaOut"></output></div>
+        <input type="range" id="eta" min="0" max="0.5" step="0.01" value="0.3">
+        <p class="note">Das Gummi erwärmt sich beim Dehnen und Stauchen. Diese Reibung wächst mit der Frequenz und dämpft höhere Eigenschwingungen stärker. Stehen beide auf 0, wächst die Welle bei Resonanz ohne Grenze.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="float" id="freqPanel" role="dialog" aria-labelledby="freqTitle" hidden>
+  <div class="float-head">
+    <strong id="freqTitle"><span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Eigenfrequenzen</strong>
+    <button type="button" class="float-close" aria-label="Fenster schließen">×</button>
+  </div>
+  <div class="float-body">
+    <div class="chips" id="chips"></div>
+    <p class="note hand-only" id="handTakt"></p>
+    <p class="note motor-only">Ein Klick auf einen Wert stellt den Motor darauf ein. Amplitude und Frequenz öffnest du mit einem Klick auf den Motor im Bild.</p>
+  </div>
+</div>
+
+<div class="float" id="drivePanel" role="dialog" aria-labelledby="driveTitle" hidden>
+  <div class="float-head">
+    <strong id="driveTitle"><span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Antrieb · Exzentermotor</strong>
+    <button type="button" class="float-close" aria-label="Fenster schließen">×</button>
+  </div>
+  <div class="float-body">
+    <div class="field">
+      <div class="field-head"><label for="amp">Amplitude</label><output id="ampOut"></output></div>
+      <input type="range" id="amp" min="0" max="20" step="0.5" value="15">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="freq">Frequenz</label><output id="freqOut"></output></div>
+      <input type="range" id="freq" min="0.5" max="60" step="0.05" value="10">
+    </div>
+    <p class="note" id="driveNote"></p>
+  </div>
+</div>
+
+<dialog class="info" id="infoWave" aria-labelledby="infoWaveT">
+  <div class="info-head"><h3 id="infoWaveT">Wellengleichung mit Trägheit und Dämpfung</h3><button type="button" data-close>Schließen</button></div>
+  <div class="info-body">
+    <p>Jedes Bandstück der Masse \(\mu\,\Delta x\) ist träge und wird von der Spannkraft seiner Nachbarn beschleunigt. Gebremst wird es durch Luftreibung \(\gamma\) und durch innere Reibung \(\eta\) im Gummi, die bei stärkerer Krümmung zunimmt:</p>
+    <div class="tex">\[ \frac{\partial^2 y}{\partial t^2} \;=\; c^2\,\frac{\partial^2 y}{\partial x^2} \;-\; \gamma\,\frac{\partial y}{\partial t} \;+\; \eta\,\frac{\partial^3 y}{\partial x^2\,\partial t}, \qquad c=\sqrt{\frac{F}{\mu}} \]</div>
+    <p>Jede Eigenschwingung \(n\) klingt mit ihrer eigenen Dämpfungsrate ab. Höhere Eigenschwingungen sind stärker gedämpft:</p>
+    <div class="tex">\[ \gamma_n = \gamma + \eta\left(\frac{n\pi}{L}\right)^2, \qquad \tau_n = \frac{2}{\gamma_n} \]</div>
+  </div>
+</dialog>
+<dialog class="info" id="infoRes" aria-labelledby="infoResT">
+  <div class="info-head"><h3 id="infoResT">Warum keine Resonanzkatastrophe?</h3><button type="button" data-close>Schließen</button></div>
+  <div class="info-body">
+    <p>Bei Resonanz führt der Antrieb bei jedem Umlauf der Welle ein wenig Energie zu. Die Amplitude wächst so lange, bis die Reibung pro Periode genauso viel Energie abführt. Für ein Ende, das mit der Amplitude \(A\) geführt wird, ergibt sich die Resonanzüberhöhung</p>
+    <div class="tex">\[ \frac{\hat y_{\max}}{A} \;=\; \frac{1}{\sinh\!\left(\dfrac{\gamma_n L}{2c}\right)} \;\approx\; \frac{2c}{\gamma_n L} \]</div>
+    <p>Die Werte stehen im Pult bei jeder Eigenfrequenz. Nur ohne jede Dämpfung (\(\gamma_n = 0\)) wächst die Amplitude unbegrenzt.</p>
+    <p>In der Simulation hält das Band das nicht beliebig aus: Es reißt, sobald seine Länge \(s\) entlang der Welle mehr als das Vierfache der ungedehnten Länge \(L_0\) beträgt:</p>
+    <div class="tex">\[ s = \int_0^L \sqrt{1 + \left(\frac{\partial y}{\partial x}\right)^2}\,dx \;>\; 4\,L_0 \]</div>
+  </div>
+</dialog>
+<dialog class="info" id="infoEigen" aria-labelledby="infoEigenT">
+  <div class="info-head"><h3 id="infoEigenT">Eigenfrequenzen</h3><button type="button" data-close>Schließen</button></div>
+  <div class="info-body">
+    <p>Am festen Ende wird die Welle mit Phasensprung reflektiert. Eine stehende Welle entsteht, wenn eine ganze Zahl halber Wellenlängen auf das Band passt:</p>
+    <div class="tex">\[ L = n\cdot\frac{\lambda_n}{2} \quad\Longrightarrow\quad f_n = n\cdot\frac{c}{2L}, \qquad n = 1,2,3,\dots \]</div>
+    <p>Zwischen zwei Knoten liegt jeweils \(\lambda/2\), zwischen Knoten und Bauch \(\lambda/4\).</p>
+  </div>
+</dialog>
+<dialog class="info" id="infoMat" aria-labelledby="infoMatT">
+  <div class="info-head"><h3 id="infoMatT">Materialmodell</h3><button type="button" data-close>Schließen</button></div>
+  <div class="info-body">
+    <p>Latexband mit Breite \(b = 2\,\text{cm}\) und Dichte \(\rho = 950\,\text{kg/m}^3\). Die Farbe legt den E-Modul fest. Unter der Kraft \(F\) dehnt sich das Band und wird dabei pro Meter leichter:</p>
+    <div class="tex">\[ \varepsilon = \frac{F}{E\,b\,d}, \qquad \mu = \frac{\rho\,b\,d}{1+\varepsilon}, \qquad D = \frac{E\,b\,d}{L_0} \]</div>
+    <p>Ein dickeres Band hat mehr Masse pro Länge und ist deshalb langsamer. Ein härteres Band dehnt sich weniger und hat eine größere Federhärte \(D\).</p>
+  </div>
+</dialog>
+<dialog class="info" id="infoNum" aria-labelledby="infoNumT">
+  <div class="info-head"><h3 id="infoNumT">So rechnet die Simulation</h3><button type="button" data-close>Schließen</button></div>
+  <div class="info-body">
+    <p>Das Band ist in \(N = 160\) Stücke zerlegt. Das linke Ende folgt starr der Hand bzw. dem Motor, das rechte Ende ist fest: \(y_N = 0\). Jedes innere Stück wird mit einem Differenzenverfahren fortgeschrieben (\(h\): Zeitschritt, \(r = c\,h/\Delta x\); stabil bleibt das Verfahren für \(r^2 + 2\eta h/\Delta x^2 \le 1\)):</p>
+    <div class="tex">\[ y_i^{+} = \frac{2y_i - \left(1-\tfrac{\gamma h}{2}\right) y_i^{-} + r^2\,\delta^2 y_i + \tfrac{\eta h}{\Delta x^2}\left(\delta^2 y_i - \delta^2 y_i^{-}\right)}{1+\tfrac{\gamma h}{2}} \]</div>
+    <div class="tex">\[ \delta^2 y_i = y_{i+1}-2y_i+y_{i-1} \]</div>
+  </div>
+</dialog>
+
+<script>
+// Sprechblase zuerst verdrahten, damit sie sich immer schließen lässt
+(() => {
+  const bubble = document.getElementById('bubble'), ok = document.getElementById('bubbleOk');
+  const close = e => { if (e) { e.preventDefault(); e.stopPropagation(); } bubble.hidden = true; bubble.style.display = 'none'; bubble.remove(); };
+  ok.addEventListener('click', close);
+  ok.addEventListener('pointerup', close);
+})();
+</script>
+<script>
+(() => {
+  const RHO = 950, BW = 0.02, N = 160, LMAX = 3, LMIN = 1;
+  const BANDS = [
+    { label: 'weich', E: 1.0e6, hex: '#E3BC12', hi: '#F7DE6A' },
+    { label: 'mittel', E: 1.4e6, hex: '#CF3A2C', hi: '#EE7A6C' },
+    { label: 'stark', E: 1.9e6, hex: '#2E8F4A', hi: '#6DC78A' },
+    { label: 'sehr stark', E: 2.6e6, hex: '#2D5FC4', hi: '#7A9DE6' },
+    { label: 'extra', E: 3.5e6, hex: '#26272B', hi: '#6A6C74' }
+  ];
+  const P = { L: 2, band: 1, d: 0.35, F: 2, A: 0.15, f: 10, motor: false, slow: 0.2,
+              env: true, nodes: true, paused: false, gamma: 1.0, eta: 0.3 };
+
+  const $ = id => document.getElementById(id);
+  const app = $('app'), cv = $('cv'), wrapEl = $('cvWrap'), ctx = cv.getContext('2d');
+  const fmt = (v, n = 2) => v.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
+
+  let y = new Float64Array(N + 1), yo = new Float64Array(N + 1), yn = new Float64Array(N + 1);
+  const env = new Float64Array(N + 1);
+  let simT = 0, phase = 0, ampCur = 0;
+  let handTarget = 0, handFrom = 0, pulseT = -1;
+  const PULSE_DUR = 0.06;
+  let pulseA = 0.05, chargeStart = 0;   // Pulshöhe; Startzeit beim Gedrückthalten
+  let yA = 0;   // Position des Bandendes (starr an Hand bzw. Motor)
+
+  function derived() {
+    const A = BW * P.d / 1000, E = BANDS[P.band].E;
+    const eps = P.F / (E * A);
+    const mu = RHO * A / (1 + eps);
+    const c = Math.sqrt(P.F / mu);
+    const L0 = P.L / (1 + eps);
+    return { A, E, eps, mu, c, L0, D: E * A / L0, f1: c / (2 * P.L) };
+  }
+  let D = derived();
+
+  function pulseAt(t) { return (t >= 0 && t <= PULSE_DUR) ? pulseA * Math.sin(Math.PI * t / PULSE_DUR) ** 2 : 0; }
+
+  function advance(simDt) {
+    const dx = P.L / N;
+    // Stabilität des Verfahrens: r² + 2·η·h/Δx² ≤ 0,8  (r = c·h/Δx)
+    const qa = (D.c / dx) ** 2, qb = 2 * P.eta / (dx * dx);
+    const hMax = (-qb + Math.sqrt(qb * qb + 4 * qa * 0.8)) / (2 * qa);
+    const n = Math.max(1, Math.ceil(simDt / hMax)), h = simDt / n;
+    lastH = h;
+    const r2 = (D.c * h / dx) ** 2, g = P.gamma * h / 2, e = P.eta * h / (dx * dx);
+    for (let k = 1; k <= n; k++) {
+      simT += h;
+      let p = 0;
+      if (pulseT >= 0) { pulseT += h; p = pulseAt(pulseT); if (pulseT > PULSE_DUR) pulseT = -1; }
+      if (P.motor) {
+        phase += 2 * Math.PI * P.f * h;
+        ampCur += (P.A - ampCur) * Math.min(1, h * 3);
+        yA = ampCur * Math.sin(phase) + p;
+      } else {
+        yA = handFrom + (handTarget - handFrom) * (k / n) + p;
+      }
+      for (let i = 1; i < N; i++) {
+        const ly = y[i + 1] - 2 * y[i] + y[i - 1], lo = yo[i + 1] - 2 * yo[i] + yo[i - 1];
+        yn[i] = (2 * y[i] - (1 - g) * yo[i] + r2 * ly + e * (ly - lo)) / (1 + g);
+      }
+      yn[0] = yA; yn[N] = 0;
+      const t = yo; yo = y; y = yn; yn = t;
+    }
+    handFrom = handTarget;
+    const decay = Math.exp(-simDt / 0.5);
+    for (let i = 0; i <= N; i++) env[i] = Math.max(Math.abs(y[i]), env[i] * decay);
+  }
+
+  // ---------- Layout & Farben ----------
+  // ---------- Reißen des Bandes ----------
+  // Reißgrenze: Das Band reißt, wenn seine Bogenlänge mehr als das 4-Fache der ungedehnten Länge L₀ beträgt
+  const BREAK_STRETCH = 4;
+  function bandLength() {
+    const dx = P.L / N; let S = 0;
+    for (let i = 0; i < N; i++) S += Math.hypot(dx, y[i + 1] - y[i]);
+    return S;
+  }
+  let stretchNow = 1;
+  let broken = null, lastH = 1e-4;
+  function rupture() {
+    let k = 1, m = 0;
+    for (let i = 1; i < N; i++) if (Math.abs(y[i + 1] - y[i]) > m) { m = Math.abs(y[i + 1] - y[i]); k = i; }
+    const S = bandLength();
+    k = Math.max(2, Math.min(N - 2, k));
+    const dx = P.L / N, rest = dx / (1 + D.eps) * 0.8;          // entspanntes Gummi zieht sich zusammen
+    const mk = (i0, i1) => { const a = []; for (let i = i0; i <= i1; i++) { const v = (y[i] - yo[i]) / lastH * (1 / 240) * 0.35; a.push({ x: i * dx, y: y[i], px: i * dx, py: y[i] - v }); } return a; };
+    const A = mk(0, k), B = mk(k + 1, N);
+    // Bruchstelle im Bild (auf den sichtbaren Bereich begrenzt)
+    const bx = xAt(k), by = Math.max(12, Math.min(floorY - 12, yPx(y[k])));
+    const col = BANDS[P.band];
+    const parts = [];
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 520, spark = i % 3 === 0;
+      parts.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, life: 0.6 + Math.random() * 0.9, age: 0,
+                   rot: Math.random() * 6, vr: (Math.random() - .5) * 20, size: spark ? 2 : 3 + Math.random() * 5, spark, color: spark ? null : (Math.random() < .5 ? col.hex : col.hi) });
+    }
+    broken = { t: 0, A, B, rest, bx, by, parts, anchorA: y[0], msgShown: false };
+    chargeStart = 0; pulseT = -1; closePops();
+    $('snapTxt').textContent = `Das Band wurde auf ${fmt(S, 2)} m gedehnt. Das ist mehr als das ${BREAK_STRETCH}-Fache seiner ungedehnten Länge L₀ = ${fmt(D.L0, 2)} m.`;
+  }
+  function stepBroken(dt) {
+    const b = broken; b.t += dt;
+    const yFloor = (midY - floorY) / sx + 0.01;
+    const sub = Math.max(1, Math.round(dt * 240)), h = dt / sub;
+    for (let s = 0; s < sub; s++) {
+      for (const [chain, pin] of [[b.A, 0], [b.B, b.B.length - 1]]) {
+        chain.forEach((q, i) => {
+          if (i === pin) return;
+          const vx = (q.x - q.px) * 0.992, vy = (q.y - q.py) * 0.992;
+          q.px = q.x; q.py = q.y; q.x += vx; q.y += vy - 9.81 * h * h;
+        });
+        for (let it = 0; it < 14; it++) {
+          for (let i = 0; i < chain.length - 1; i++) {
+            const a = chain[i], c = chain[i + 1];
+            const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+            if (d <= b.rest) continue;                               // Gummi trägt nur auf Zug
+            const corr = (d - b.rest) / d * 0.5;
+            const ia = i === pin ? 0 : 1, ic = i + 1 === pin ? 0 : 1, w = ia + ic || 1;
+            a.x += dx * corr * 2 * ia / w; a.y += dy * corr * 2 * ia / w;
+            c.x -= dx * corr * 2 * ic / w; c.y -= dy * corr * 2 * ic / w;
+          }
+        }
+        chain.forEach((q, i) => { if (i !== pin && q.y < yFloor) { q.y = yFloor; q.px = q.x - (q.x - q.px) * 0.5; } });
+      }
+    }
+    // Hand bzw. Motor bleibt am Ende des linken Stücks
+    y[0] = b.A[0].y = b.A[0].py = b.anchorA * Math.exp(-b.t * 3);
+    b.parts.forEach(q => { q.age += dt; q.vy += 900 * dt; q.vx *= 0.985; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+      if (q.y > floorY - 2 && !q.spark) { q.y = floorY - 2; q.vy *= -0.3; q.vx *= 0.6; } });
+    if (!b.msgShown && b.t > 0.9) { b.msgShown = true; $('snapMsg').hidden = false; $('snapReset').focus({ preventScroll: true }); }
+  }
+  function drawBroken(bw, band) {
+    const b = broken;
+    // Blitz und Druckwelle an der Bruchstelle
+    if (b.t < 0.5) {
+      const k = b.t / 0.5;
+      ctx.save();
+      ctx.globalAlpha = (1 - k) * 0.85;
+      const g = ctx.createRadialGradient(b.bx, b.by, 0, b.bx, b.by, 40 + 160 * k);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.35, T.motor); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.bx, b.by, 40 + 160 * k, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = T.danger; ctx.lineWidth = 3 * (1 - k) + 1;
+      ctx.beginPath(); ctx.arc(b.bx, b.by, 20 + 220 * k, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+    const drawChain = chain => {
+      const P2 = chain.map(q => [x0 + q.x * sx, yPx(q.y)]);
+      const line = () => { ctx.beginPath(); P2.forEach(([u, v]) => ctx.lineTo(u, v)); };
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      line(); ctx.strokeStyle = T.ink; ctx.globalAlpha = .22; ctx.lineWidth = bw + 2.5; ctx.stroke(); ctx.globalAlpha = 1;
+      line(); ctx.strokeStyle = band.hex; ctx.lineWidth = bw; ctx.stroke();
+      return P2;
+    };
+    const fray = (p, q) => {   // ausgefranstes Ende
+      const ang = Math.atan2(p[1] - q[1], p[0] - q[0]);
+      ctx.strokeStyle = band.hex; ctx.lineWidth = Math.max(1, bw * 0.35);
+      for (let i = -2; i <= 2; i++) { const a = ang + i * 0.35; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + Math.cos(a) * (5 + Math.abs(i) * 2), p[1] + Math.sin(a) * (5 + Math.abs(i) * 2)); ctx.stroke(); }
+    };
+    const PA = drawChain(b.A), PB = drawChain(b.B);
+    if (PA.length > 1) fray(PA[PA.length - 1], PA[PA.length - 2]);
+    if (PB.length > 1) fray(PB[0], PB[1]);
+    // Splitter und Funken
+    b.parts.forEach(q => {
+      const a = Math.max(0, 1 - q.age / q.life); if (!a) return;
+      ctx.globalAlpha = a;
+      if (q.spark) { ctx.strokeStyle = T.motor; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * 0.02, q.y - q.vy * 0.02); ctx.stroke(); }
+      else { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 4, q.size, q.size / 2); ctx.restore(); }
+    });
+    ctx.globalAlpha = 1;
+  }
+  function resetBand() {
+    broken = null; $('snapMsg').hidden = true;
+    y.fill(0); yo.fill(0); yn.fill(0); env.fill(0); stretchNow = 1;
+    handTarget = handFrom = yA = 0; ampCur = 0; pulseT = -1;
+    cv.focus({ preventScroll: true });
+  }
+
+  let W = 0, H = 0, x0 = 0, sx = 0, midY = 0, floorY = 0, dpr = 1, T = {}, MONO = 'monospace';
+  function readTokens() {
+    const cs = getComputedStyle(document.documentElement);
+    ['paper','panel','ink','muted','line','grid','wall-top','wall-bot','floor','accent','accent-soft','motor','metal','metal-hi',
+     'wood','wood-dk','skin','skin-dk','skin-line','nail','sleeve','sleeve-dk','good']
+      .forEach(k => T[k] = cs.getPropertyValue('--' + k).trim());
+    MONO = cs.getPropertyValue('--f-mono');
+  }
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const narrow = W < 600;
+    x0 = narrow ? 92 : 120;
+    sx = (W - x0 - (narrow ? 40 : 80)) / LMAX;
+    midY = H * 0.54; floorY = H - 34;
+  }
+  const xAt = i => x0 + (i / N) * P.L * sx;
+  const yPx = v => midY - v * sx;
+  const legX = () => x0 + P.L * sx;
+  const tableTop = () => Math.max(18, midY - 96);
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (broken && broken.t < 0.45) { const a = 16 * Math.exp(-broken.t * 7); ctx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); }
+    let gr = ctx.createLinearGradient(0, 0, 0, floorY);
+    gr.addColorStop(0, T['wall-top']); gr.addColorStop(1, T['wall-bot']);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, floorY);
+    ctx.fillStyle = T.floor; ctx.fillRect(0, floorY, W, H - floorY);
+    const xT = legX();
+
+    // Raster (10 cm)
+    ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let m = 0; m <= LMAX + 1e-6; m += 0.1) { const x = Math.round(x0 + m * sx) + .5; ctx.moveTo(x, 0); ctx.lineTo(x, floorY); }
+    const st = 0.1 * sx;
+    for (let k = 1; midY - k * st > 0; k++) {
+      for (const yy of [midY - k * st, midY + k * st]) { if (yy < floorY) { ctx.moveTo(0, Math.round(yy) + .5); ctx.lineTo(W, Math.round(yy) + .5); } }
+    }
+    ctx.stroke();
+
+    // Maßstab am Boden
+    ctx.strokeStyle = T.muted; ctx.fillStyle = T.muted; ctx.font = '11px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.beginPath();
+    for (let m = 0; m <= P.L + 1e-6; m += 0.1) {
+      const x = Math.round(x0 + m * sx) + .5, major = Math.abs(m * 2 - Math.round(m * 2)) < 1e-6;
+      ctx.moveTo(x, floorY); ctx.lineTo(x, floorY + (major ? 8 : 4));
+      if (major && xT - x > 22) ctx.fillText(fmt(m, 1) + (m === 0 ? ' m' : ''), x, floorY + 11);
+    }
+    ctx.stroke();
+
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = T.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, midY); ctx.lineTo(xT, midY); ctx.stroke(); ctx.setLineDash([]);
+
+    drawAxis();
+    drawLoop(xT, true);
+    drawTable(xT);
+
+    if (P.env && !broken) {
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) ctx.lineTo(xAt(i), yPx(env[i]));
+      for (let i = N; i >= 0; i--) ctx.lineTo(xAt(i), yPx(-env[i]));
+      ctx.closePath(); ctx.fillStyle = T['accent-soft']; ctx.globalAlpha = .75; ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    if (P.nodes && P.motor && !broken) {
+      const half = D.c / P.f / 2;
+      if (half * sx > 16) {
+        ctx.font = '600 11px ' + MONO; ctx.textAlign = 'center';
+        for (let k = 0; P.L - k * half >= -1e-9; k++) {
+          const x = x0 + (P.L - k * half) * sx;
+          ctx.fillStyle = T.panel; ctx.strokeStyle = T.ink; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(x, midY, 4.5, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = T.muted; ctx.textBaseline = 'top'; ctx.fillText('K', x, midY + 9);
+          const xb = x0 + (P.L - (k + .5) * half) * sx;
+          if (xb >= x0 - 1) {
+            ctx.strokeStyle = T.accent; ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+            ctx.beginPath(); ctx.moveTo(xb, 24); ctx.lineTo(xb, floorY - 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+            ctx.fillStyle = T.accent; ctx.textBaseline = 'top'; ctx.fillText('B', xb, 8);
+          }
+        }
+      }
+    }
+
+
+    const bw = 2 + P.d * 7, band = BANDS[P.band];
+    if (broken) { drawBroken(bw, band); if (P.motor) drawMotor(); else drawHand(); return; }
+    const path = off => { ctx.beginPath(); for (let i = 0; i <= N; i++) ctx.lineTo(xAt(i), yPx(y[i]) + off); };
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (hoverBand || !$('bandPop').hidden) { path(0); ctx.strokeStyle = T.accent; ctx.globalAlpha = .3; ctx.lineWidth = bw + 10; ctx.stroke(); ctx.globalAlpha = 1; }
+    path(0); ctx.strokeStyle = T.ink; ctx.globalAlpha = .22; ctx.lineWidth = bw + 2.5; ctx.stroke(); ctx.globalAlpha = 1;
+    path(0); ctx.strokeStyle = band.hex; ctx.lineWidth = bw; ctx.stroke();
+    path(-bw * 0.22); ctx.strokeStyle = band.hi; ctx.globalAlpha = .7; ctx.lineWidth = Math.max(1, bw * 0.22); ctx.stroke(); ctx.globalAlpha = 1;
+
+    drawLoop(xT, false);
+    drawCharge();
+    if (P.motor) drawMotor(); else drawHand();
+  }
+
+  function drawTable(xT) {
+    const topY = tableTop(), active = drag && drag.kind === 'len';
+    let gr = ctx.createLinearGradient(xT, 0, xT + 18, 0);
+    gr.addColorStop(0, T.wood); gr.addColorStop(1, T['wood-dk']);
+    ctx.fillStyle = gr; ctx.fillRect(xT, topY + 12, 18, floorY - topY - 12);
+    ctx.fillStyle = T.wood; ctx.fillRect(xT - 22, topY, W - xT + 40, 13);
+    ctx.fillStyle = T['wood-dk']; ctx.fillRect(xT - 22, topY + 10, W - xT + 40, 3);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(xT - 8, floorY - 2, 34, 3);
+
+    // Anfasser: Doppelpfeil am Tischbein
+    const hy = (midY + floorY) / 2 + 6;
+    const hot = active || hoverLeg;
+    ctx.globalAlpha = hot ? 1 : .55 + .35 * Math.sin(performance.now() / 400);
+    ctx.fillStyle = hot ? T.accent : T.panel;
+    ctx.strokeStyle = T.accent; ctx.lineWidth = 1.5;
+    roundRect(xT - 13, hy - 12, 44, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = hot ? T.panel : T.accent;
+    ctx.beginPath(); ctx.moveTo(xT - 6, hy); ctx.lineTo(xT + 1, hy - 6); ctx.lineTo(xT + 1, hy + 6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(xT + 24, hy); ctx.lineTo(xT + 17, hy - 6); ctx.lineTo(xT + 17, hy + 6); ctx.closePath(); ctx.fill();
+    ctx.fillRect(xT + 1, hy - 1.5, 16, 3);
+    ctx.globalAlpha = 1;
+
+    ctx.font = (active ? '600 13px ' : '600 12px ') + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = active ? T.accent : T.muted;
+    ctx.fillText('L = ' + fmt(P.L, 2) + ' m', Math.min(xT + 9, W - 50), topY - 6);
+  }
+  // Dezente Befestigung: Bandende liegt am Tischbein an, gehalten von einer kleinen Schraube
+  function drawLoop(xT, back) {
+    if (back) return;
+    const band = BANDS[P.band], bw = 2 + P.d * 7;
+    ctx.fillStyle = band.hex; roundRect(xT - 1, midY - bw / 2, 7, bw, Math.min(2, bw / 2)); ctx.fill();
+    ctx.fillStyle = T['metal-hi']; ctx.beginPath(); ctx.arc(xT + 4, midY, 2.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = T.metal; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // y-Achse (Auslenkung in cm) am linken Rand
+  function axisX() { return W < 600 ? 32 : 36; }
+  function drawAxis() {
+    const ax = axisX(), top = 22, bot = floorY - 4;
+    const stepCm = [10, 20, 50].find(s => s / 100 * sx >= 18) || 100;
+    ctx.strokeStyle = T.muted; ctx.fillStyle = T.muted; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ax + .5, top); ctx.lineTo(ax + .5, bot); ctx.stroke();
+    ctx.font = (W < 600 ? '9px ' : '11px ') + MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.beginPath();
+    for (let cm = -300; cm <= 300; cm += stepCm / 2) {
+      const yy = Math.round(yPx(cm / 100)) + .5;
+      if (yy < top + 4 || yy > bot) continue;
+      const major = cm % stepCm === 0;
+      ctx.moveTo(ax - (major ? 5 : 3), yy); ctx.lineTo(ax, yy);
+      if (major) ctx.fillText(String(cm), ax - 7, yy);
+    }
+    ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '600 ' + (W < 600 ? '10px ' : '11px ') + MONO;
+    ctx.fillText('y in cm', ax + 5, 6);
+  }
+
+  // Anzeige beim Gedrückthalten der Leertaste
+  function chargeAmp() { return Math.min(0.3, Math.max(0.01, (performance.now() - chargeStart) / 300 * 0.3)); }
+  function drawCharge() {
+    if (!chargeStart) return;
+    const A = chargeAmp(), ax = axisX(), y0p = yPx(y[0]), y1p = y0p - A * sx;
+    ctx.strokeStyle = T.motor; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ax, y0p); ctx.lineTo(ax, y1p); ctx.stroke();
+    ctx.fillStyle = T.motor; ctx.beginPath(); ctx.moveTo(ax + 6, y1p); ctx.lineTo(ax + 14, y1p - 5); ctx.lineTo(ax + 14, y1p + 5); ctx.closePath(); ctx.fill();
+  }
+
+
+  // ---------- Hand: Illustration, die das Band direkt in der Faust hält ----------
+  const HAND_IMG = new Image();
+  HAND_IMG.src = 'data:image/png;base64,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';
+  const HAND_W = 300, HAND_H = 201, HAND_AX = 284, HAND_AY = 93;   // Griffpunkt zwischen Daumen und Zeigefinger
+  function drawHand() {
+    const yE = yPx(y[0]), k = (W < 600 ? 0.32 : 0.46) * 0.5625;
+    if (HAND_IMG.complete && HAND_IMG.naturalWidth) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      ctx.drawImage(HAND_IMG, x0 - HAND_AX * k, yE - HAND_AY * k, HAND_W * k, HAND_H * k);
+      ctx.restore();
+    }
+    if (!drag && !chargeStart) {
+      const a = .5 + .5 * Math.sin(performance.now() / 350);
+      ctx.fillStyle = T.accent; ctx.globalAlpha = .35 + .5 * a;
+      tri(x0 - 60 * k / 0.46, yE - 58 * k / 0.46, -1); tri(x0 - 60 * k / 0.46, yE + 62 * k / 0.46, 1); ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawMotor() {
+    const yEnd = yPx(y[0]);
+    const narrow = W < 600, Rmax = Math.max(16, (x0 - axisX() - 40) / 2);
+    const rTrue = ampCur * sx;                              // Kurbelradius = Amplitude
+    const R = Math.min(Rmax, Math.max(narrow ? 16 : 20, rTrue + 7));
+    const rp = Math.min(R - 5, Math.max(2, rTrue));
+    const wx = x0 - 26 - R;
+    ctx.fillStyle = T.metal; ctx.fillRect(wx - 6, midY, 12, floorY - midY);
+    ctx.fillRect(wx - 30, floorY - 6, 60, 6);
+    let gr = ctx.createLinearGradient(0, midY - R - 10, 0, midY + R + 10);
+    gr.addColorStop(0, T['metal-hi']); gr.addColorStop(1, T.metal);
+    ctx.fillStyle = gr; roundRect(wx - R - 8, midY - R - 8, 2 * R + 16, 2 * R + 16, 8); ctx.fill();
+    ctx.fillStyle = T.motor; roundRect(wx - R - 5, midY - R - 5, 7, 2 * R + 10, 3); ctx.fill();
+    ctx.fillStyle = T.panel; ctx.strokeStyle = T.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(wx, midY, R, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = T.line; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let k = 0; k < 3; k++) { const a = phase + k * 2.094; ctx.moveTo(wx, midY); ctx.lineTo(wx + (R - 2) * Math.cos(a), midY - (R - 2) * Math.sin(a)); }
+    ctx.stroke();
+    const px = wx + rp * Math.cos(phase), py = midY - rp * Math.sin(phase);
+    ctx.strokeStyle = T.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0 + 8, Math.min(midY - R, yEnd) - 16); ctx.lineTo(x0 + 8, Math.max(midY + R, yEnd) + 16); ctx.stroke();
+    ctx.strokeStyle = T.metal; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x0 - 6, yEnd); ctx.stroke();
+    ctx.fillStyle = T.motor; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, 7); ctx.fill();
+    ctx.fillStyle = T.metal; roundRect(x0 - 6, yEnd - 8, 15, 16, 3); ctx.fill();
+    // Hinweis: Motor anklickbar
+    const gx = wx + R + 8, gy = midY - R - 8, hot = hoverMotor || !$('drivePanel').hidden;
+    ctx.fillStyle = hot ? T.accent : T.panel; ctx.strokeStyle = T.accent; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(gx, gy, 11, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = hot ? T.panel : T.accent; ctx.lineWidth = 2; ctx.beginPath();
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.moveTo(gx + 4 * Math.cos(a), gy + 4 * Math.sin(a)); ctx.lineTo(gx + 7 * Math.cos(a), gy + 7 * Math.sin(a)); }
+    ctx.stroke(); ctx.beginPath(); ctx.arc(gx, gy, 3.2, 0, 7); ctx.stroke();
+    motorBox = { x1: wx - R - 12, x2: Math.max(x0 + 10, gx + 12), y1: gy - 12, y2: floorY };
+  }
+  function tri(x, yv, dir) { ctx.beginPath(); ctx.moveTo(x - 6, yv - dir * 4); ctx.lineTo(x + 6, yv - dir * 4); ctx.lineTo(x, yv + dir * 5); ctx.closePath(); ctx.fill(); }
+  function roundRect(x, yv, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, yv); ctx.arcTo(x + w, yv, x + w, yv + h, r); ctx.arcTo(x + w, yv + h, x, yv + h, r); ctx.arcTo(x, yv + h, x, yv, r); ctx.arcTo(x, yv, x + w, yv, r); ctx.closePath(); }
+
+  // ---------- Popups ----------
+  const POPS = [
+    { pop: 'slowPop', btn: 'slowBtn' }
+  ];
+  function closePops(except) {
+    POPS.forEach(o => { if (o.pop !== except) { $(o.pop).hidden = true; if (o.btn) $(o.btn).setAttribute('aria-expanded', 'false'); } });
+  }
+  function togglePop(o) {
+    const open = $(o.pop).hidden;
+    closePops(o.pop);
+    $(o.pop).hidden = !open;
+    if (o.btn) $(o.btn).setAttribute('aria-expanded', String(open));
+    if (open) $(o.pop).querySelector('input').focus({ preventScroll: true });
+  }
+  POPS.forEach(o => {
+    if (o.btn) $(o.btn).addEventListener('click', () => togglePop(o));
+    $(o.pop).querySelector('[data-close]').addEventListener('click', () => { closePops(); (o.btn ? $(o.btn) : cv).focus({ preventScroll: true }); });
+  });
+  function openBandPop(px, py) {
+    const r = cv.getBoundingClientRect(), win = FL.band;
+    const wasOpen = !win.el.hidden;
+    win.show();
+    if (!wasOpen) {
+      const w = win.el.offsetWidth, h = win.el.offsetHeight, vh = document.documentElement.clientHeight;
+      let top = r.top + py + 20;
+      if (top + h > vh - 8) top = Math.max(8, r.top + py - h - 20);
+      win.place(r.left + px - w / 2, top);
+    }
+    $('band' + P.band).focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.target === cv || e.target.closest('.pop') || e.target.closest('[aria-controls]')) return;
+    closePops();
+  });
+
+  // ---------- Ziehen und Klicken im Bild ----------
+  let drag = null, hoverLeg = false, hoverBand = false, hoverMotor = false, motorBox = null;
+  const nearMotor = p => P.motor && motorBox && p.x > motorBox.x1 && p.x < motorBox.x2 && p.y > motorBox.y1 && p.y < motorBox.y2;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const nearHand = p => { const yE = yPx(y[0]); return !P.motor && p.x > axisX() + 6 && p.x < x0 + 16 && Math.abs(p.y - yE) < 36; };
+  const nearLeg = p => { const xT = legX(); return p.x > xT - 22 && p.x < xT + 40 && p.y > tableTop() - 20 && p.y < floorY + 4; };
+  const nearBand = p => {
+    if (p.x < x0 + 14 || p.x > legX() - 16) return false;
+    const i = Math.round((p.x - x0) / (P.L * sx) * N);
+    return Math.abs(p.y - yPx(y[i])) < 14;
+  };
+  const HAND_MAX = 0.3;
+  const limY = () => Math.min(HAND_MAX, (midY - 22) / sx);
+  function setLength(L) {
+    L = Math.round(Math.max(LMIN, Math.min(LMAX, L)) * 20) / 20;
+    if (L !== P.L) { P.L = L; paramsChanged(); }
+  }
+  cv.addEventListener('pointerdown', e => {
+    const p = pos(e);
+    if (nearLeg(p)) drag = { kind: 'len', off: legX() - p.x };
+    else if (nearHand(p)) drag = { kind: 'hand', off: yPx(handTarget) - p.y };
+    else if (nearBand(p)) { e.preventDefault(); openBandPop(p.x, p.y); return; }
+    else if (nearMotor(p)) { e.preventDefault(); closePops(); openDrive(); return; }
+    else { closePops(); return; }
+    closePops();
+    cv.setPointerCapture(e.pointerId); cv.style.cursor = drag.kind === 'len' ? 'ew-resize' : 'grabbing'; e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = pos(e);
+    if (!drag) {
+      hoverLeg = nearLeg(p);
+      hoverBand = !hoverLeg && nearBand(p);
+      hoverMotor = nearMotor(p);
+      cv.style.cursor = hoverLeg ? 'ew-resize' : nearHand(p) ? 'grab' : (hoverBand || hoverMotor) ? 'pointer' : 'default';
+      return;
+    }
+    if (drag.kind === 'len') setLength((p.x + drag.off - x0) / sx);
+    else { const l = limY(); handTarget = Math.max(-l, Math.min(l, (midY - (p.y + drag.off)) / sx)); }
+  });
+  const endDrag = () => { drag = null; cv.style.cursor = 'default'; };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('pointerleave', () => { hoverLeg = hoverBand = hoverMotor = false; });
+  cv.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { setLength(P.L - 0.05); e.preventDefault(); return; }
+    if (e.key === 'ArrowRight') { setLength(P.L + 0.05); e.preventDefault(); return; }
+    if (e.key === 'Enter') { openBandPop(x0 + P.L * sx / 2, midY); e.preventDefault(); return; }
+    if (P.motor) return;
+    const l = limY();
+    if (e.key === 'ArrowUp') { handTarget = Math.min(l, handTarget + 0.01); e.preventDefault(); }
+    if (e.key === 'ArrowDown') { handTarget = Math.max(-l, handTarget - 0.01); e.preventDefault(); }
+  });
+
+  // Leertaste: Puls (nicht, wenn gerade ein Bedienelement den Fokus hat)
+  // Puls: Dauer des Drückens bestimmt die Höhe (300 ms = 30 cm)
+  const startCharge = () => { if (!chargeStart) chargeStart = performance.now(); };
+  const releaseCharge = () => { if (!chargeStart) return; pulseA = chargeAmp(); chargeStart = 0; pulseT = 0; };
+  const isControl = t => t.closest && t.closest('input, button, select, textarea, dialog, [contenteditable]');
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    if (isControl(e.target)) return;
+    e.preventDefault(); if (!e.repeat) startCharge();
+  });
+  document.addEventListener('keyup', e => {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    if (!chargeStart) return;
+    e.preventDefault(); releaseCharge();
+  });
+  window.addEventListener('blur', () => { chargeStart = 0; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePops(); Object.values(FL).forEach(f => f.hide()); } });
+
+  function setMotor(on) {
+    P.motor = on;
+    if (on) { ampCur = 0; phase = 0; }
+    else { handTarget = handFrom = yA = y[0]; }
+    updateUI();
+    if (on) openDrive(); else closeDrive();
+  }
+
+  // ---------- Verschiebbare Fenster (Antrieb, Gummiband, Eigenfrequenzen) ----------
+  let zTop = 40;
+  function makeFloat(id, onHide) {
+    const el = $(id), head = el.querySelector('.float-head');
+    const api = {
+      el,
+      show() { el.hidden = false; el.style.zIndex = ++zTop; },
+      hide() { if (!el.hidden) { el.hidden = true; if (onHide) onHide(); } },
+      // Position in Fensterkoordinaten, wird auf den sichtbaren Bereich begrenzt
+      place(vx, vy) {
+        const vw = document.documentElement.clientWidth;
+        const x = Math.max(8, Math.min(vw - el.offsetWidth - 8, vx));
+        el.style.left = (x + window.scrollX) + 'px';
+        el.style.top = (Math.max(8, vy) + window.scrollY) + 'px';
+      }
+    };
+    el.querySelector('.float-close').addEventListener('click', () => { api.hide(); cv.focus({ preventScroll: true }); });
+    el.addEventListener('pointerdown', () => { el.style.zIndex = ++zTop; });
+    let d = null;
+    head.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      d = { dx: e.pageX - el.offsetLeft, dy: e.pageY - el.offsetTop };
+      head.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    head.addEventListener('pointermove', e => {
+      if (!d) return;
+      const maxX = document.documentElement.clientWidth + window.scrollX - el.offsetWidth - 4;
+      el.style.left = Math.max(4, Math.min(maxX, e.pageX - d.dx)) + 'px';
+      el.style.top = Math.max(4, e.pageY - d.dy) + 'px';
+    });
+    const stop = () => { d = null; };
+    head.addEventListener('pointerup', stop); head.addEventListener('pointercancel', stop);
+    window.addEventListener('resize', () => {
+      if (el.hidden) return;
+      const maxX = document.documentElement.clientWidth + window.scrollX - el.offsetWidth - 8;
+      el.style.left = Math.max(8, Math.min(maxX, el.offsetLeft)) + 'px';
+    });
+    return api;
+  }
+  const FL = {
+    drive: makeFloat('drivePanel'),
+    band: makeFloat('bandPop'),
+    freq: makeFloat('freqPanel', () => $('freqBtn').setAttribute('aria-expanded', 'false'))
+  };
+  function openDrive() {
+    if (!P.motor) return;
+    const was = !FL.drive.el.hidden;
+    FL.drive.show();
+    if (!was) { const r = wrapEl.getBoundingClientRect(); FL.drive.place(r.left + 16, r.bottom + 10); }
+    $('amp').focus({ preventScroll: true });
+  }
+  function closeDrive() { FL.drive.hide(); }
+  $('freqBtn').addEventListener('click', () => {
+    if (!FL.freq.el.hidden) { FL.freq.hide(); return; }
+    FL.freq.show(); $('freqBtn').setAttribute('aria-expanded', 'true');
+    const r = $('freqBtn').getBoundingClientRect();
+    FL.freq.place(r.right - FL.freq.el.offsetWidth, r.bottom + 8);
+  });
+  $('dampToggle').addEventListener('click', () => {
+    const open = $('dampSec').hidden;
+    $('dampSec').hidden = !open; $('dampToggle').setAttribute('aria-expanded', String(open));
+  });
+
+  // ---------- Info-Popups ----------
+  document.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => {
+    const d = $(b.dataset.info);
+    d.showModal();
+    if (window.MathJax && MathJax.typesetPromise && !d.dataset.typeset) { MathJax.typesetPromise([d]).catch(() => {}); d.dataset.typeset = '1'; }
+  }));
+  document.querySelectorAll('dialog.info').forEach(d => {
+    d.querySelector('[data-close]').addEventListener('click', () => d.close());
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  });
+
+  // ---------- Bedienfelder ----------
+  function fillRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+  const sw = $('swatches');
+  BANDS.forEach((b, i) => {
+    const l = document.createElement('label'); l.className = 'sw';
+    l.innerHTML = `<input type="radio" name="band" id="band${i}" value="${i}" ${i === P.band ? 'checked' : ''}><span class="dot" style="background:${b.hex}"></span><i>${b.label}</i>`;
+    l.querySelector('input').addEventListener('change', () => { P.band = i; paramsChanged(); });
+    sw.appendChild(l);
+  });
+  const bind = (id, key, scale = 1) => { const el = $(id); fillRange(el); el.addEventListener('input', () => { P[key] = parseFloat(el.value) * scale; fillRange(el); paramsChanged(); }); };
+  bind('amp', 'A', 0.01); bind('freq', 'f'); bind('thick', 'd'); bind('force', 'F'); bind('damp', 'gamma'); bind('eta', 'eta');
+  $('slow').addEventListener('input', e => { P.slow = parseFloat(e.target.value) / 100; updateUI(); });
+  $('modePill').addEventListener('click', () => setMotor(!P.motor));
+  $('envChk').addEventListener('change', e => P.env = e.target.checked);
+  $('nodeChk').addEventListener('change', e => P.nodes = e.target.checked);
+  $('pauseChk').addEventListener('change', e => P.paused = e.target.checked);
+  $('calmBtn').addEventListener('click', () => { y.fill(0); yo.fill(0); env.fill(0); handTarget = handFrom = yA = 0; ampCur = 0; pulseT = -1; });
+  $('pulseBtn').addEventListener('pointerdown', e => { e.preventDefault(); startCharge(); });
+  $('pulseBtn').addEventListener('pointerup', releaseCharge);
+  $('pulseBtn').addEventListener('pointerleave', releaseCharge);
+  $('pulseBtn').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startCharge(); } });
+  $('pulseBtn').addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); releaseCharge(); } });
+
+  const chipsEl = $('chips');
+  function paramsChanged() { D = derived(); updateUI(); }
+  function gammaN(n) { return P.gamma + P.eta * (n * Math.PI / P.L) ** 2; }
+  function overshoot(n) { const gn = gammaN(n); return gn > 0 ? 1 / Math.sinh(gn * P.L / (2 * D.c)) : Infinity; }
+  function nearestMode() { const n = Math.max(1, Math.round(P.f / D.f1)); return { n, near: Math.abs(P.f - n * D.f1) / D.f1 < 0.03 }; }
+  let lastRes = null;
+
+  function updateUI() {
+    app.dataset.motor = P.motor ? 'on' : 'off';
+    const pct = Math.round(P.slow * 100) + ' %';
+    $('slowOut').textContent = pct; $('slowVal').textContent = pct;
+    $('ampOut').textContent = fmt(P.A * 100, 1) + ' cm';
+    $('freqOut').textContent = fmt(P.f, 2) + ' Hz';
+    $('thickOut').textContent = fmt(P.d, 2) + ' mm';
+    $('forceOut').textContent = fmt(P.F, 1) + ' N';
+    $('dampOut').textContent = fmt(P.gamma, 2) + ' s⁻¹';
+    $('etaOut').textContent = fmt(P.eta, 2) + ' m²/s';
+    $('dampSummary').textContent = `γ = ${fmt(P.gamma, 2)} s⁻¹ · η = ${fmt(P.eta, 2)} m²/s`;
+    $('eOut').textContent = 'E = ' + fmt(D.E / 1e6, 1) + ' MPa';
+    $('rL').textContent = fmt(P.L, 2) + ' m';
+    $('rC').textContent = fmt(D.c, 1) + ' m/s';
+    $('rF1').textContent = fmt(D.f1, 2) + ' Hz';
+    $('rLam').textContent = P.motor ? fmt(D.c / P.f, 2) + ' m' : '–';
+    const g1 = gammaN(1);
+    $('rTau').textContent = g1 > 0 ? fmt(2 / g1, 2) + ' s' : '∞';
+
+    chipsEl.innerHTML = '';
+    const nm = nearestMode();
+    for (let n = 1; n <= 6; n++) {
+      const fn = n * D.f1, b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip' + (P.motor && nm.near && nm.n === n ? ' cur' : '');
+      const V = overshoot(n), q = isFinite(V) ? 'Überhöhung ' + fmt(V, V < 10 ? 1 : 0) + '×' : 'unbegrenzt';
+      b.innerHTML = `f${String.fromCharCode(0x2080 + n)} = ${fmt(fn, fn < 10 ? 2 : 1)} Hz<em>${q}</em>`;
+      b.disabled = fn > 60;
+      b.title = 'Motor auf diese Frequenz stellen';
+      b.addEventListener('click', () => {
+        P.f = Math.round(fn * 100) / 100; $('freq').value = P.f; fillRange($('freq'));
+        // Amplitude so wählen, dass die Bäuche etwa 25 cm erreichen: Knoten bleiben sauber, das Bild bleibt im Rahmen
+        const Vn = overshoot(n);
+        P.A = Math.round(Math.max(0.005, Math.min(0.15, isFinite(Vn) ? 0.25 / Vn : 0.005)) * 200) / 200;
+        $('amp').value = P.A * 100; fillRange($('amp'));
+        if (!P.motor) setMotor(true); else updateUI();
+      });
+      chipsEl.appendChild(b);
+    }
+    $('handTakt').textContent = `Bei ${pct} Zeitlupe bewegst du die Hand für f₁ etwa ${fmt(D.f1 * P.slow, 1)}-mal pro Sekunde auf und ab. Ein Klick auf einen Wert schaltet den Motor zu.`;
+
+    $('modeTxt').textContent = 'Antrieb: ' + (P.motor ? 'Motor' : 'Hand');
+    const nm2 = nearestMode();
+    $('driveNote').textContent = `Nächste Eigenfrequenz: f${String.fromCharCode(0x2080 + Math.min(9, nm2.n))} = ${fmt(nm2.n * D.f1, 2)} Hz. Eigenfrequenzen findest du auch über den Knopf „Eigenfrequenzen“ unter dem Bild.`;
+    lastRes = P.motor && nm.near;
+  }
+
+  // ---------- Schleife ----------
+  let last = performance.now(), frame = 0;
+  function loop(now) {
+    const dtReal = Math.min(0.05, (now - last) / 1000); last = now;
+    if (broken) stepBroken(dtReal * 0.6);
+    else if (!P.paused) {
+      advance(dtReal * P.slow);
+      stretchNow = bandLength() / D.L0;
+      if (stretchNow > BREAK_STRETCH) rupture();
+    }
+    if (++frame % 15 === 0) {
+      let m = 0; for (let i = 0; i <= N; i++) m = Math.max(m, env[i]);
+      $('rMax').textContent = fmt(m * 100, 1) + ' cm';
+      $('rBreak').textContent = broken ? 'gerissen' : `${fmt(stretchNow, 2)} von ${BREAK_STRETCH}`;
+      $('timePill').textContent = 't = ' + fmt(simT, 2) + ' s';
+      if ((P.motor && nearestMode().near) !== lastRes) updateUI();
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  $('snapReset').addEventListener('click', resetBand);
+
+  // Start im Handbetrieb: ein Puls ist schon unterwegs zum Tischbein
+  P.f = 10; $('freq').value = P.f; fillRange($('freq'));
+  pulseA = 0.05; pulseT = 0; for (let k = 0; k < 4; k++) advance(0.01);
+  readTokens(); resize(); updateUI();
+  window.addEventListener('resize', resize);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTokens);
+  new MutationObserver(readTokens).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+/* ---------- Hell/Dunkel-Umschalter ---------- */
+(() => {
+  const root = document.documentElement, btn = document.getElementById('themeToggle');
+  const icon = btn.querySelector('.theme-toggle-icon'), label = btn.querySelector('.theme-toggle-label');
+  const KEY = 'gummiband-theme', mq = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => { const t = root.getAttribute('data-theme'); return t ? t === 'dark' : mq.matches; };
+  const sync = () => { const d = isDark(); icon.textContent = d ? '☀️' : '🌙'; label.textContent = d ? 'Hell' : 'Dunkel'; btn.setAttribute('aria-pressed', String(d)); };
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  sync();
+  btn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    sync();
+  });
+  mq.addEventListener('change', sync);
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
+/* ---------- Fußzeilen-Logo: rotierendes Ikosaeder ---------- */
+(() => {
+  const cv = document.getElementById('footerIcosaCanvas'); if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const PHI = (1 + Math.sqrt(5)) / 2, LEN = Math.sqrt(1 + PHI * PHI);
+  const V = [[-1,PHI,0],[1,PHI,0],[-1,-PHI,0],[1,-PHI,0],[0,-1,PHI],[0,1,PHI],[0,-1,-PHI],[0,1,-PHI],[PHI,0,-1],[PHI,0,1],[-PHI,0,-1],[-PHI,0,1]].map(v => v.map(c => c / LEN));
+  const F = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const LI = (() => { const l = [0.35, 0.55, 0.9], n = Math.hypot(...l); return l.map(x => x / n); })(), TILT = -0.34;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(ang) {
+    const w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h);
+    const ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(TILT), st = Math.sin(TILT);
+    const P = V.map(([x, y, z]) => { const x1 = x * ca + z * sa, z1 = -x * sa + z * ca; return [x1, y * ct - z1 * st, y * st + z1 * ct]; });
+    const sc = Math.min(w, h) * 0.42, cx = w / 2, cy = h / 2, pr = p => [cx + p[0] * sc, cy - p[1] * sc];
+    const fs = F.map(([i, j, k]) => {
+      const a = P[i], b = P[j], c = P[k];
+      const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+      let n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
+      return { i, j, k, a, b, c, n };
+    }).filter(f => f.n[2] > 0.015);
+    fs.sort((f1, f2) => (f1.a[2]+f1.b[2]+f1.c[2]) - (f2.a[2]+f2.b[2]+f2.c[2]));
+    fs.forEach(f => {
+      const br = Math.max(0.08, Math.min(1, f.n[0]*LI[0] + f.n[1]*LI[1] + f.n[2]*LI[2]));
+      const g = Math.round(60 + (0.22 + 0.78 * Math.pow(br, 1.15)) * 150);
+      const a = pr(f.a), b = pr(f.b), c = pr(f.c);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath();
+      ctx.fillStyle = `rgba(${g},${g},${g},0.5)`; ctx.fill();
+    });
+    const E = new Set();
+    fs.forEach(f => { const id = [f.i, f.j, f.k]; for (let e = 0; e < 3; e++) { const p = id[e], q = id[(e + 1) % 3]; E.add(p < q ? p + '-' + q : q + '-' + p); } });
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1767A6';
+    ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    E.forEach(key => { const [p, q] = key.split('-').map(Number); const a = pr(P[p]), b = pr(P[q]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+  }
+  if (reduce) { draw(0.6); return; }
+  const t0 = performance.now();
+  (function tick(now) { draw((now - t0) / 1000 * 0.6); requestAnimationFrame(tick); })(t0);
+})();
+</script>
+</body>
+</html>

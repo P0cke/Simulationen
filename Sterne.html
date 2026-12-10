@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Das Leben der Sterne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: begeisternd und klar, für Entdeckerinnen und Entdecker der Klassen 5–7
+   IDEA: ein Wanderpfad durch den Nachthimmel – 7 Stationen mit Experimenten und einem Sternenpass voller Stempel
+   PICTURE: oben ein Stern, der sein ganzes Leben durchläuft; in jeder Station ein großes Live-Experiment
+   COLOUR and TYPE: Nachtviolett, Sonnengelb als Hauptakzent, Sternblau und Riesenrot; Baloo 2 + Nunito
+   LAYOUT: Pfadleiste oben, Stationen als Vollbreit-Bänder, Experiment links, Erklärung rechts, mobil gestapelt */
+:root{color-scheme:dark;--bg:#130c26;--bg2:#1a1133;--card:#241a45;--card2:#2f2259;--line:#3d2f6e;--ink:#f5f1ff;--mut:#c0b5e2;--sun:#ffcf3d;--blue:#7cc4ff;--red:#ff6b57;--teal:#5fe0c8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .35em;text-wrap:balance;color:var(--ink)}
+h1{font-size:clamp(42px,6.5vw,72px);font-weight:800}
+h2{font-size:clamp(32px,4.2vw,46px);font-weight:800}
+h3{font-size:23px;font-weight:700;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--sun)}
+.nav{position:sticky;top:0;z-index:20;background:rgba(19,12,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.scroll{display:flex;gap:4px;padding:8px max(4vw,10px);overflow-x:auto;scrollbar-width:none}
+.scroll a{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:800;font-size:15px;min-height:44px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--card);color:var(--ink)}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--mut);flex:none}
+.scroll a.done .dot{background:var(--sun);border-color:var(--sun);color:#1d1238}
+.hero{position:relative;min-height:min(88vh,660px);display:flex;align-items:center;padding:clamp(28px,4vw,60px) max(5vw,16px);background:radial-gradient(ellipse 70% 80% at 72% 50%,#2c1b5e 0,#130c26 70%);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-txt{position:relative;max-width:520px;z-index:1}
+.hero-txt p{font-size:19px;color:#e6defc}
+.hero-lbl{position:absolute;right:max(5vw,16px);bottom:22px;z-index:1;text-align:right}
+.hero-lbl b{display:block;font:800 26px/1.1 "Baloo 2",sans-serif;color:var(--sun)}
+.hero-lbl span{font-size:14px;color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.hero{align-items:flex-end;min-height:720px}.hero-lbl{top:14px;bottom:auto;left:16px;right:auto;text-align:left}}
+.band{padding:clamp(40px,5vw,76px) max(5vw,16px)}
+.band.alt{background:var(--bg2)}
+.wrap{max-width:1240px;margin:0 auto}
+.kick{display:inline-flex;align-items:center;gap:10px;color:var(--sun);font-weight:800;font-size:16px;margin-bottom:8px}
+.kick .dot{border-color:var(--sun);color:var(--sun)}
+.lead{font-size:19px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin-top:22px}
+.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:880px){.grid,.grid.even{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:380px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2a1c58,#0c071d 72%);border:1px solid var(--line)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{min-height:440px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
+.btn{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--sun)}
+.btn:focus-visible,input:focus-visible,.pill:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.pri{background:var(--sun);border-color:var(--sun);color:#1d1238}
+.btn[aria-pressed=true]{border-color:var(--sun);background:var(--card2)}
+label.rl{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin-top:6px;flex-wrap:wrap}
+label.rl output{color:var(--sun);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--sun);height:44px;margin:0;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card+.card{margin-top:14px}
+.fact{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;background:linear-gradient(135deg,#33246a,#241a45);border:1px solid #4b3a86;border-radius:18px;padding:16px 18px;margin-top:18px}
+.fact svg{width:36px;height:36px}
+.fact p{margin:0}
+.fact b{color:var(--sun)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--bg);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:800 21px/1.15 "Baloo 2",sans-serif;color:var(--ink)}
+.stat span{font-size:14px;color:var(--mut)}
+.status{font-weight:700;min-height:3.2em}
+.big{font:800 clamp(30px,4vw,40px)/1 "Baloo 2",sans-serif;color:var(--sun);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{height:16px;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6b57,#ff9a6b);transition:width .3s}
+.check{margin-top:22px;background:var(--bg);border:2px dashed var(--line);border-radius:18px;padding:18px 20px}
+.check.ok{border-style:solid;border-color:var(--sun)}
+.check h3{font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts .btn{font-weight:700}
+.opts .btn.right{background:#1f6b4f;border-color:#3fd29a}
+.opts .btn.wrong{background:#6b2430;border-color:var(--red)}
+.fb{margin:10px 0 0;font-weight:700;min-height:1.6em}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:22px}
+.photo{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
+.photo:hover,.photo:focus-visible{border-color:var(--sun);transform:translateY(-2px)}
+.port{width:92px;height:92px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.4)}
+.photo b{display:block;font-size:16px;line-height:1.3}
+.photo span{display:block;font-size:14px;color:var(--mut);line-height:1.4}
+.photo em{display:block;font-style:normal;font-weight:800;color:var(--sun);font-size:14px;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pill{font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);min-height:40px;cursor:pointer}
+.pill.on{background:var(--sun);color:#1d1238;border-color:var(--sun)}
+.pill.past{color:var(--ink);border-color:#5b4a99}
+.marks{position:relative;height:40px;font-size:13px;color:var(--mut)}
+.marks span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
+.marks .zl{top:20px;border-top:3px solid var(--red);transform:none;text-align:center;color:#ffb3a8}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+td b{color:var(--sun)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--sun);color:#1d1238;display:grid;place-items:center;font:800 18px "Baloo 2",sans-serif;margin-bottom:8px}
+.step h3{font-size:19px}
+.step p{font-size:15px;margin:0}
+.onion{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:520px){.onion{grid-template-columns:minmax(0,1fr)}}
+.onion ul{list-style:none;padding:0;margin:0;font-size:15px}
+.onion li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.onion li i{width:14px;height:14px;border-radius:50%;flex:none}
+.shrinkbox{position:relative;height:300px;border-radius:22px;background:radial-gradient(ellipse at 50% 50%,#22174a,#0c071d 70%);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.ball{width:220px;height:220px;border-radius:50%;transition:all 1.2s cubic-bezier(.6,0,.3,1);background:radial-gradient(circle at 35% 35%,#8fd3ff,#2f7de1 45%,#1d4f8f 70%,#123060);box-shadow:0 0 30px rgba(80,160,255,.35)}
+.ball.wz{width:110px;height:110px;background:radial-gradient(circle at 40% 40%,#fff,#dfe9ff 60%,#9fb5ff);box-shadow:0 0 50px 10px rgba(210,225,255,.55)}
+.ball.ns{width:46px;height:46px;background:radial-gradient(circle,#fff,#bfe1ff 55%,#6fb6ff);box-shadow:0 0 60px 22px rgba(124,196,255,.6)}
+.ball.sl{width:30px;height:30px;background:#000;box-shadow:0 0 0 5px #ffb347,0 0 26px 12px rgba(255,140,50,.75)}
+.shrinkbox small{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:var(--mut)}
+.hrdwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);margin-top:22px;align-items:start}
+@media(max-width:960px){.hrdwrap{grid-template-columns:minmax(0,1fr)}}
+.fig.hrd{min-height:520px;background:#0e0920}
+@media(max-width:520px){.fig.hrd{min-height:440px}}
+#hrd text{font-family:Nunito,sans-serif}
+#hrd .st{cursor:pointer}
+#hrd .st:focus{outline:none}
+#hrd .st:focus circle.ring{stroke:var(--blue);stroke-width:3}
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
+.qz .card h3{font-size:19px}
+.pass{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.stmp{width:74px;height:74px;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:12.5px;line-height:1.15;color:var(--mut);font-weight:800;padding:6px}
+.stmp.got{border:3px solid var(--sun);background:radial-gradient(circle,#4a3500,#241a45);color:var(--sun);transform:rotate(-8deg)}
+footer{padding:40px max(5vw,16px) 60px;background:#0d081c;font-size:15px;color:var(--mut)}
+footer li{margin:4px 0}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+
+[hidden]{display:none!important}
+.hero{position:relative;min-height:min(88vh,680px);display:flex;align-items:center;padding:clamp(28px,4vw,60px) max(5vw,16px);background:#000;overflow:hidden}
+.hero-film{position:absolute;inset:0}
+.hero-film canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-film::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,6,24,.92) 0,rgba(10,6,24,.7) 32%,rgba(10,6,24,0) 62%);pointer-events:none}
+.hero-txt{position:relative;max-width:540px;z-index:1;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.hero-lbl{position:absolute;right:max(5vw,16px);bottom:22px;z-index:1;text-align:right;text-shadow:0 2px 8px #000}
+@media(max-width:760px){.hero{display:block;padding:0;min-height:0}.hero-film{position:relative;aspect-ratio:16/9}.hero-film::after{background:linear-gradient(0deg,rgba(19,12,38,1) 0,rgba(19,12,38,0) 40%)}.hero-txt{padding:4px 16px 34px;max-width:none}.hero-lbl{top:10px;bottom:auto;left:12px;right:auto;text-align:left}}
+.filmh{margin:34px 0 4px}
+.film{margin-top:10px}
+.fstage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.fstage:fullscreen{border-radius:0;aspect-ratio:auto;width:100vw;height:100vh;border:0}
+.fcv{position:absolute;cursor:pointer}
+.fhud{position:absolute;left:2.2%;top:3.5%;z-index:2;pointer-events:none;text-shadow:0 1px 6px #000;max-width:46%;transition:opacity .3s}
+.fch{display:block;font-size:clamp(12px,1.1vw,14px);color:var(--sun);font-weight:800}
+.ftt{display:block;font:800 clamp(17px,2.2vw,30px)/1.05 "Baloo 2",sans-serif}
+.fst{display:grid;grid-template-columns:auto auto;gap:1px 10px;margin:8px 0 0;font-size:clamp(12px,1vw,14px);background:rgba(10,6,25,.55);padding:6px 10px;border-radius:10px;width:max-content;max-width:100%}
+.fst dt{color:var(--mut)}.fst dd{margin:0;font-weight:800;white-space:nowrap}
+.fhr{position:absolute;right:2%;top:3.5%;width:clamp(130px,19%,230px);height:auto;aspect-ratio:4/3;z-index:2;border-radius:10px;pointer-events:none}
+.fcap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:6% 8% 3%;text-align:center;font-weight:800;font-size:clamp(14px,1.8vw,25px);line-height:1.35;background:linear-gradient(transparent,rgba(0,0,0,.8) 45%);text-shadow:0 2px 8px #000;pointer-events:none;transition:opacity .4s}
+.fstage:fullscreen .fcap{font-size:3.3vh}.fstage:fullscreen .ftt{font-size:4.4vh}.fstage:fullscreen .fst{font-size:2vh}
+.nocap .fcap{opacity:0}
+.fload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;font-weight:800;background:rgba(0,0,0,.65)}
+.fbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:14px 26px;border-radius:999px;border:0;background:var(--sun);color:#1d1238;font:800 clamp(16px,2vw,22px) "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center;min-height:48px}
+.fbig:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 6px}
+.fbar .fplay{min-width:56px;justify-content:center}
+.seek{position:relative;flex:1 1 200px}.seek input{width:100%;height:44px;accent-color:var(--sun);margin:0;cursor:pointer}
+.ticks{position:absolute;left:8px;right:8px;top:6px;height:6px;pointer-events:none}.ticks i{position:absolute;top:0;width:2px;height:8px;background:rgba(255,255,255,.35);border-radius:1px}
+.time{font-weight:800;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fchoose{display:flex;flex-wrap:wrap;gap:6px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer}
+.chip.on{background:var(--sun);color:#1d1238;border-color:var(--sun)}.chip.past{color:var(--ink);border-color:#5b4a99}
+.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:640px){.fst,.fhr{display:none}.fcap{font-size:13px;padding:10% 4% 3%}.fbar .fcc,.fbar .ffs{padding:8px 12px}}
+.starpic{margin:6px 0 12px}
+.starpic canvas{width:100%;height:auto;aspect-ratio:2/1;border-radius:14px;display:block;background:#04030c}
+.starpic small{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.photo-real{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--ink);margin:8px 0}
+.photo-real:hover,.photo-real:focus-visible{border-color:var(--sun)}
+.photo-real b{display:block;font-size:15px}.photo-real span{font-size:14px;color:var(--mut)}
+.photo-real em{font-style:normal;color:var(--sun);font-weight:800;font-size:14px}
+.trklegend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:4px}
+.trklegend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--sun);vertical-align:middle;margin-right:6px}
+.trklegend i.d{border-top-style:dashed}
+
+#bal .env,#bal .core,#bal .gin,#bal .pout{transition:transform 1.4s cubic-bezier(.5,0,.3,1),opacity 1s}
+#bal .env{transform-origin:150px 150px}#bal .core{transform-origin:150px 150px}#bal .gin,#bal .pout{transform-origin:150px 150px}
+#bal.empty .env{transform:scale(1.55)}#bal.empty .core{transform:scale(.55)}#bal.empty .pout{transform:scale(.6);opacity:.35}#bal.empty .gin{transform:scale(.92)}
+#bal .envc{transition:fill 1.4s}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01s!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Stationen"><div class="scroll" id="nav">
+<a href="#s1"><span class="dot">1</span>Geburt</a>
+<a href="#s2"><span class="dot">2</span>Kraftwerk</a>
+<a href="#s3"><span class="dot">3</span>Unsere Sonne</a>
+<a href="#s4"><span class="dot">4</span>Die Masse entscheidet</a>
+<a href="#s5"><span class="dot">5</span>Neutronensterne &amp; Schwarze Löcher</a>
+<a href="#s6"><span class="dot">6</span>HR-Diagramm</a>
+<a href="#s7"><span class="dot">7</span>Abschluss-Quiz</a>
+</div></nav>
+
+<header class="hero">
+<div class="hero-film"><canvas id="heroCv" aria-label="Szenen aus dem Film: Stationen im Leben eines Sterns"></canvas></div>
+<div class="hero-txt">
+<h1>Das Leben der Sterne</h1>
+<p>Sterne werden geboren, leuchten Milliarden Jahre lang und sterben – manche leise, manche mit einem gewaltigen Knall. Geh den Sternenpfad in 7 Stationen: Starte Experimente, schau die Filmkapitel an, reise mit der Sonne in die Zukunft und finde heraus, wann Neutronensterne und Schwarze Löcher entstehen.</p>
+<div class="ctrl"><a class="btn pri" href="#s1" style="text-decoration:none;display:inline-flex;align-items:center">Pfad starten</a><a class="btn" href="#s4" style="text-decoration:none;display:inline-flex;align-items:center">Zum ganzen Film</a><a class="btn" href="#s6" style="text-decoration:none;display:inline-flex;align-items:center">Zum HR-Diagramm</a></div>
+<p class="small">Für jede gelöste Stations-Frage bekommst du einen Stempel in deinen Sternenpass. Die echten Weltraumfotos öffnest du mit „Originalbild ansehen“ – sie liegen bei NASA, ESA und ESO.</p>
+</div>
+<div class="hero-lbl" aria-live="off"><span>Szene aus dem Film</span><b id="heroLbl">Die Milchstraße</b></div>
+</header>
+
+<!-- STATION 1 -->
+<section class="band" id="s1"><div class="wrap">
+<div class="kick"><span class="dot">1</span>Station 1 von 7</div>
+<h2>Geburt im Sternennebel</h2>
+<p class="lead">Zwischen den Sternen schweben riesige Wolken aus Gas (vor allem Wasserstoff) und Staub. Sie sind eiskalt – etwa −260 °C. Wird so eine Wolke angestoßen, zum Beispiel von der Druckwelle einer Sternexplosion, beginnt die Schwerkraft, das Gas zusammenzuziehen.</p>
+<div class="grid">
+<div><div class="fig"><canvas id="cv1" aria-label="Simulation: Eine Gaswolke fällt durch die Schwerkraft zusammen"></canvas></div>
+<div class="ctrl"><button class="btn pri" id="go1">Schwerkraft einschalten</button><button class="btn" id="re1">Neu starten</button></div></div>
+<div>
+<div class="card"><h3>Experiment: Ein Stern entsteht</h3>
+<p>Schalte die Schwerkraft ein und beobachte, was mit der Temperatur in der Mitte passiert.</p>
+<div class="small">Temperatur im Zentrum</div><div class="big" id="t1">−260 °C</div>
+<p class="status" id="s1txt" aria-live="polite" style="margin-top:10px"></p></div>
+<div class="card"><h3>Was passiert da?</h3><p>Je dichter das Gas zusammengedrückt wird, desto heißer wird es – wie eine Fahrradpumpe, die beim Pumpen warm wird. Bei etwa <b>10 Millionen °C</b> im Zentrum zündet die Kernfusion: Ein Stern ist geboren! Das dauert in Wirklichkeit Hunderttausende bis Millionen Jahre.</p><p style="margin:0">Aus dem übrigen Gas und Staub, das um den jungen Stern kreist, können Planeten entstehen – so wie unsere Erde.</p></div>
+</div></div>
+<h3 class="filmh">Im Film: So wird ein Stern geboren</h3><p class="small" style="margin:0">Kapitel 1 bis 5 – von der Milchstraße bis zur Zündung der Kernfusion.</p><div id="film1"></div>
+<div class="fact"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 11 11.9.9-9.1 7.7 2.9 11.6L20 27.9 9.7 34.2l2.9-11.6L3.5 14.9l11.9-.9z" fill="#ffcf3d"/></svg><p><b>Wusstest du?</b> Sterne entstehen selten allein. In einer großen Wolke bilden sich oft Hunderte Sterne gleichzeitig – wie Geschwister. Auch unsere Sonne hatte einmal Geschwister, die heute in der ganzen Milchstraße verstreut sind.</p></div>
+<div class="photos" data-ph="pillars"></div>
+<div class="check" data-st="1"></div>
+</div></section>
+
+<!-- STATION 2 -->
+<section class="band alt" id="s2"><div class="wrap">
+<div class="kick"><span class="dot">2</span>Station 2 von 7</div>
+<h2>Das Kraftwerk im Inneren</h2>
+<p class="lead">Im Kern eines Sterns ist es so heiß und der Druck so groß, dass Wasserstoff-Atomkerne mit voller Wucht zusammenprallen und <b>verschmelzen</b>. Dabei entsteht Helium – und sehr viel Energie, die als Licht und Wärme nach außen dringt. Das nennt man <b>Kernfusion</b>.</p>
+<div class="grid">
+<div><div class="fig"><canvas id="cv2" aria-label="Simulation: Kernfusion im Sternkern"></canvas></div>
+<label class="rl" for="temp2">Temperatur im Kern <output id="temp2o">15 Mio. °C</output></label>
+<input type="range" id="temp2" min="1" max="20" step="1" value="15">
+<div class="ctrl"><button class="btn" id="re2">Kern neu befüllen</button></div></div>
+<div>
+<div class="card"><h3>Experiment: Kernfusion</h3>
+<div class="legend"><span><i style="background:#ff6b57"></i>Wasserstoff-Kern</span><span><i style="background:#7cc4ff"></i>Helium-Kern</span><span><i style="background:#ffe36b"></i>Lichtenergie</span></div>
+<p>Stell die Temperatur ein. Unter 10 Millionen °C prallen die Kerne nur voneinander ab. Darüber verschmelzen sie.</p>
+<div class="stats"><div class="stat"><b id="he2">0</b><span>Helium-Kerne entstanden</span></div><div class="stat"><b id="li2">0</b><span>Lichtblitze erzeugt</span></div></div>
+<div class="small">Wasserstoff im Kern</div><div class="bar"><i id="fuel2" style="width:100%"></i></div>
+<p class="status" id="msg2" aria-live="polite" style="margin-top:10px"></p>
+<p class="note" style="margin:0">Vereinfacht: In Wirklichkeit werden vier Wasserstoff-Kerne in mehreren Schritten zu einem Helium-Kern.</p></div>
+</div></div>
+
+<div class="grid even" style="margin-top:34px">
+<div class="fig" style="min-height:340px"><svg id="bal" viewBox="0 0 300 300" role="img" aria-label="Gleichgewicht im Stern: Schwerkraft nach innen, Druck nach außen">
+<defs><radialGradient id="gEnv"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#ffb43d"/><stop offset="1" stop-color="#ff7a2a"/></radialGradient>
+<radialGradient id="gEnvR"><stop offset="0" stop-color="#ffb08a"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#b8302a"/></radialGradient>
+<radialGradient id="gCore"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe36b"/></radialGradient>
+<marker id="ahB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7cc4ff"/></marker><marker id="ahY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffcf3d"/></marker></defs>
+<g class="env"><circle class="envc" cx="150" cy="150" r="62" fill="url(#gEnv)" opacity=".95"/></g>
+<g class="core"><circle cx="150" cy="150" r="22" fill="url(#gCore)"/></g>
+<g class="gin" id="gin"></g><g class="pout" id="pout"></g>
+</svg></div>
+<div><h3>Das große Tauziehen</h3>
+<p>Die <b style="color:var(--blue)">Schwerkraft</b> will den Stern zusammendrücken. Die Energie aus dem Kern heizt das Gas auf – und heißes Gas <b style="color:var(--sun)">drückt nach außen</b>. Solange beide gleich stark sind, bleibt der Stern stabil. Bei der Sonne ist das schon seit 4,6 Milliarden Jahren so.</p>
+<div class="ctrl"><button class="btn" id="balEq" aria-pressed="true">Im Gleichgewicht</button><button class="btn" id="balEmpty" aria-pressed="false">Wasserstoff im Kern ist alle</button></div>
+<p class="status" id="balTxt" aria-live="polite">Schwerkraft und Druck halten sich die Waage. Der Stern leuchtet ruhig.</p>
+</div></div>
+<div class="fact"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 11 11.9.9-9.1 7.7 2.9 11.6L20 27.9 9.7 34.2l2.9-11.6L3.5 14.9l11.9-.9z" fill="#ffcf3d"/></svg><p><b>Wusstest du?</b> Die Sonne verwandelt jede Sekunde rund 600 Millionen Tonnen Wasserstoff in Helium. Die Energie braucht Zehntausende Jahre, um sich durch das dichte Innere nach außen zu kämpfen – von der Oberfläche bis zu deinen Augen dann nur noch gut 8 Minuten.</p></div>
+<div class="check" data-st="2"></div>
+</div></section>
+
+<!-- STATION 3 -->
+<section class="band" id="s3"><div class="wrap">
+<div class="kick"><span class="dot">3</span>Station 3 von 7</div>
+<h2>Unsere Sonne – eine Zeitreise</h2>
+<p class="lead">Die Sonne ist ein ganz normaler, mittelgroßer Stern – ein „Gelber Zwerg“. Zieh am Regler und reise vom Anfang bis zum Ende ihres Lebens. Was passiert mit Merkur, Venus und der Erde?</p>
+<div class="grid">
+<div><div class="fig tall"><canvas id="cv3" aria-label="Simulation: Die Sonne verändert sich im Lauf von Milliarden Jahren"></canvas></div>
+<label class="rl" for="age3">Alter der Sonne <output id="age3o">4,6 Mrd. Jahre</output></label>
+<input type="range" id="age3" min="0" max="1000" step="1" value="230">
+<div class="marks" aria-hidden="true"><span style="left:0;transform:none">Geburt</span><span style="left:23%">heute</span><span class="zl" style="left:55%;width:35%">Zeitlupe: Riesenphase</span><span style="left:auto;right:0;transform:none">Ende</span></div>
+<div class="ctrl"><button class="btn pri" id="play3">Zeitreise abspielen</button><button class="btn" data-j="4.6">Heute</button><button class="btn" data-j="12.19">Roter Riese</button><button class="btn" data-j="12.37">Nebel</button><button class="btn" data-j="12.8">Weißer Zwerg</button></div></div>
+<div>
+<div class="card"><div class="small">Lebensphase</div><h3 id="ph3" style="color:var(--sun)">Hauptreihenstern – HEUTE</h3>
+<div class="stats"><div class="stat"><b id="r3">1 ×</b><span>Durchmesser (verglichen mit heute)</span></div><div class="stat"><b id="T3">5 500 °C</b><span>Temperatur an der Oberfläche</span></div><div class="stat"><b id="L3">1 ×</b><span>Leuchtkraft (verglichen mit heute)</span></div><div class="stat"><b id="E3">bewohnbar</b><span>Erde</span></div></div>
+<p class="status" id="ev3" aria-live="polite" style="margin:0"></p></div>
+<div class="card"><h3>Steckbrief Sonne</h3>
+<table class="stack"><thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>Alter</td><td><b>4,6 Milliarden Jahre</b></td></tr>
+<tr><td>Durchmesser</td><td>1,4 Millionen km – 109 Erden passen nebeneinander</td></tr>
+<tr><td>Masse</td><td>333 000-mal so schwer wie die Erde</td></tr>
+<tr><td>Temperatur</td><td>außen ca. 5 500 °C, im Kern ca. 15 Millionen °C</td></tr>
+<tr><td>Licht zur Erde</td><td>8 Minuten 20 Sekunden</td></tr>
+</tbody></table></div>
+</div></div>
+<h3 class="filmh">Im Film: Das Leben unserer Sonne</h3><p class="small" style="margin:0">Vom ruhigen Leben über den Roten Riesen bis zum Weißen Zwerg.</p><div id="film3"></div>
+<p class="note">Die Zeitreise ist vereinfacht und nicht maßstabsgetreu. Die Zahlen sind gerundete Werte aus Modellrechnungen der Astronomie.</p>
+<div class="fact"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 11 11.9.9-9.1 7.7 2.9 11.6L20 27.9 9.7 34.2l2.9-11.6L3.5 14.9l11.9-.9z" fill="#ffcf3d"/></svg><p><b>Keine Angst!</b> Die Sonne wird nicht explodieren und auch kein Schwarzes Loch – dafür ist sie viel zu leicht. Bis sie zum Roten Riesen wird, dauert es noch rund 5 Milliarden Jahre.</p></div>
+<div class="photos" data-ph="sun ring"></div>
+<div class="check" data-st="3"></div>
+</div></section>
+
+<!-- STATION 4 -->
+<section class="band alt" id="s4"><div class="wrap">
+<div class="kick"><span class="dot">4</span>Station 4 von 7</div>
+<h2>Die Masse entscheidet alles</h2>
+<p class="lead">Wie lange ein Stern lebt und wie er stirbt, hängt fast nur von einer Sache ab: seiner <b>Masse</b> bei der Geburt. Man misst sie in Sonnenmassen. Überraschend: Schwere Sterne haben zwar mehr Brennstoff, verbrauchen ihn aber so verschwenderisch, dass sie viel früher sterben – wie ein Sportwagen mit großem Tank, der noch viel mehr Benzin schluckt.</p>
+<div class="grid even">
+<div class="card"><h3>Wähle einen Stern</h3>
+<label class="rl" for="m4">Masse bei der Geburt <output id="m4o">1 Sonnenmasse</output></label>
+<input type="range" id="m4" min="0" max="100" step="1" value="38">
+<div class="ctrl" id="pre4"><button class="btn" data-m="0.2">Roter Zwerg</button><button class="btn" data-m="1">Sonne</button><button class="btn" data-m="2">Sirius A</button><button class="btn" data-m="15">Schwerer Stern</button><button class="btn" data-m="30">Riesenstern</button></div>
+<button class="btn pri" id="play4" style="width:100%;justify-content:center">Sein ganzes Leben im Film ansehen</button></div>
+<div class="card"><h3>Steckbrief</h3>
+<div class="stats"><div class="stat"><b id="col4">gelb</b><span>Farbe als junger Stern</span></div><div class="stat"><b id="life4">10 Mrd. J.</b><span>Lebensdauer (ungefähr)</span></div></div>
+<div class="stat"><span>Endstation</span><b id="end4">Weißer Zwerg</b></div>
+<p class="status" id="cap4" aria-live="polite" style="margin:12px 0 0"></p></div>
+</div>
+<h3 class="filmh">Der ganze Film: Das Leben eines Sterns</h3><p class="small" style="margin:0">Der Film passt sich deiner Wahl an. Rechts oben zeichnet ein kleines HR-Diagramm den Weg des Sterns mit.</p>
+<div id="film4"></div>
+<div class="fact"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 11 11.9.9-9.1 7.7 2.9 11.6L20 27.9 9.7 34.2l2.9-11.6L3.5 14.9l11.9-.9z" fill="#ffcf3d"/></svg><p><b>Du bist Sternenstaub!</b> Viele Elemente in deinem Körper – der Sauerstoff, den du atmest, der Kohlenstoff in deinen Zellen, das Eisen in deinem Blut – wurden einst im Inneren von Sternen erzeugt und bei ihrem Tod ins All geschleudert.</p></div>
+<div class="check" data-st="4"></div>
+</div></section>
+
+<!-- STATION 5 -->
+<section class="band" id="s5"><div class="wrap">
+<div class="kick"><span class="dot">5</span>Station 5 von 7</div>
+<h2>Neutronensterne und Schwarze Löcher</h2>
+<p class="lead">Nur die ganz schweren Sterne sterben mit einem Knall – als <b>Supernova</b>. Was danach übrig bleibt, gehört zu den seltsamsten Dingen im Universum.</p>
+<h3 style="margin-top:22px">Wann entsteht was?</h3>
+<table class="stack"><thead><tr><th>Masse bei der Geburt</th><th>Wie der Stern stirbt</th><th>Was übrig bleibt</th></tr></thead><tbody>
+<tr><td>unter ca. 8 Sonnenmassen <span class="small">(z. B. die Sonne)</span></td><td>bläht sich zum Roten Riesen auf und stößt seine Hülle sanft ab</td><td><b>Weißer Zwerg</b> – so groß wie die Erde</td></tr>
+<tr><td>ca. 8 bis 20 Sonnenmassen</td><td>Supernova-Explosion</td><td><b>Neutronenstern</b> – nur ca. 20 km groß</td></tr>
+<tr><td>über ca. 20 bis 25 Sonnenmassen</td><td>Supernova oder direkter Zusammensturz</td><td><b>Schwarzes Loch</b></td></tr>
+</tbody></table>
+<p class="note">Die genauen Grenzen sind ungefähre Werte – Forscherinnen und Forscher untersuchen sie noch.</p>
+
+<h3 style="margin-top:30px">Wie funktioniert der Prozess?</h3>
+<div class="grid even" style="margin-top:10px">
+<div class="card onion"><svg viewBox="0 0 240 240" role="img" aria-label="Schalenaufbau eines schweren Sterns kurz vor der Explosion">
+<circle cx="120" cy="120" r="116" fill="#ff6b57"/><circle cx="120" cy="120" r="94" fill="#ff9a4a"/><circle cx="120" cy="120" r="74" fill="#ffd34a"/><circle cx="120" cy="120" r="56" fill="#9be36b"/><circle cx="120" cy="120" r="38" fill="#5fe0c8"/><circle cx="120" cy="120" r="20" fill="#9aa3b8"/>
+<g font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="#1d1238" text-anchor="middle"><text x="120" y="19">H</text><text x="120" y="41">He</text><text x="120" y="60">C</text><text x="120" y="78">O</text><text x="120" y="96">Si</text><text x="120" y="126">Fe</text></g></svg>
+<div><b>Ein schwerer Stern ist innen wie eine Zwiebel:</b><ul>
+<li><i style="background:#ff6b57"></i>Wasserstoff (H) außen</li><li><i style="background:#ff9a4a"></i>Helium (He)</li><li><i style="background:#ffd34a"></i>Kohlenstoff (C)</li><li><i style="background:#9be36b"></i>Sauerstoff (O) und Neon</li><li><i style="background:#5fe0c8"></i>Silizium (Si)</li><li><i style="background:#9aa3b8"></i>Eisen (Fe) im Kern</li></ul></div></div>
+<div class="steps" style="margin-top:0">
+<div class="step"><div class="n">1</div><h3>Immer schwerere Elemente</h3><p>Der Stern verschmilzt nacheinander Wasserstoff, Helium, Kohlenstoff, Sauerstoff, Silizium – bis im Kern Eisen entsteht.</p></div>
+<div class="step"><div class="n">2</div><h3>Sackgasse Eisen</h3><p>Aus Eisen lässt sich keine Energie mehr gewinnen. Der Druck bricht weg – die Schwerkraft gewinnt das Tauziehen.</p></div>
+<div class="step"><div class="n">3</div><h3>Kollaps</h3><p>Der Kern stürzt in weniger als einer Sekunde zusammen. Die Atome werden so zerquetscht, dass fast nur noch Neutronen übrig bleiben.</p></div>
+<div class="step"><div class="n">4</div><h3>Rückprall: Supernova</h3><p>Die nachstürzende Hülle prallt am superharten Kern ab und wird ins All geschleudert. Kurz leuchtet die Supernova so hell wie Milliarden Sonnen.</p></div>
+<div class="step"><div class="n">5</div><h3>Was bleibt?</h3><p>Ist der Rest leichter als etwa 2–3 Sonnenmassen, bleibt ein Neutronenstern. Ist er schwerer, stoppt nichts den Kollaps: ein Schwarzes Loch.</p></div>
+</div></div>
+
+<h3 class="filmh">Im Film: Vom Überriesen zum Sternrest</h3><p class="small" style="margin:0">Wähle, was übrig bleiben soll: ein Neutronenstern (Stern mit 15 Sonnenmassen) oder ein Schwarzes Loch (30 Sonnenmassen).</p><div id="film5"></div>
+<h3 style="margin-top:34px">Die Schrumpf-Maschine</h3>
+<p>Wie dicht ist so ein Sternrest? Stell dir vor, wir quetschen die ganze Erde so stark zusammen …</p>
+<div class="grid even">
+<div class="shrinkbox"><div class="ball" id="ball"></div><small>nicht maßstabsgetreu</small></div>
+<div><div class="ctrl" id="shr"><button class="btn" data-k="erde" aria-pressed="true">Normale Erde</button><button class="btn" data-k="wz" aria-pressed="false">… so dicht wie ein Weißer Zwerg</button><button class="btn" data-k="ns" aria-pressed="false">… wie ein Neutronenstern</button><button class="btn" data-k="sl" aria-pressed="false">… zum Schwarzen Loch</button></div>
+<div class="card"><div class="small">Durchmesser der Erde</div><div class="big" id="shrN">12 742 km</div><p class="status" id="shrT" aria-live="polite" style="margin:8px 0 0">So groß ist unsere Erde heute.</p></div></div></div>
+<div class="fact"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 11 11.9.9-9.1 7.7 2.9 11.6L20 27.9 9.7 34.2l2.9-11.6L3.5 14.9l11.9-.9z" fill="#ffcf3d"/></svg><p><b>Staubsauger? Nein!</b> Schwarze Löcher saugen nicht alles auf. Würde man die Sonne durch ein gleich schweres Schwarzes Loch ersetzen (es wäre nur ca. 6 km groß), liefe die Erde einfach weiter auf ihrer Bahn – nur dunkel und kalt wäre es.</p></div>
+<div class="photos" data-ph="crab crabcore m87"></div>
+<div class="check" data-st="5"></div>
+</div></section>
+
+<!-- STATION 6 -->
+<section class="band alt" id="s6"><div class="wrap">
+<div class="kick"><span class="dot">6</span>Station 6 von 7</div>
+<h2>Das Hertzsprung-Russell-Diagramm</h2>
+<p class="lead">1911 und 1913 hatten der Däne Ejnar Hertzsprung und der Amerikaner Henry Norris Russell dieselbe geniale Idee: Sie trugen Sterne in ein Diagramm ein – nach oben die <b>Leuchtkraft</b>, zur Seite die <b>Temperatur</b> (Achtung: heiß ist links!). Heraus kam keine wilde Punktwolke, sondern klare Gruppen. Wo ein Stern steht, verrät, in welchem Lebensabschnitt er ist.</p>
+<div class="hrdwrap">
+<div><div class="fig hrd"><svg id="hrd" role="img" aria-label="Interaktives Hertzsprung-Russell-Diagramm mit Beispielsternen"></svg></div>
+<div class="ctrl"><button class="btn" id="pTrk" aria-pressed="true">Lebensweg einzeichnen</button></div><div class="trklegend"><span><i></i>bisheriges Leben</span><span><i class="d"></i>Zukunft</span><span>○ Geburt</span></div>
+<p class="small">Tipp: Tippe auf einen der großen, beschrifteten Sterne. Dann siehst du ein Bild von ihm und seinen ganzen Lebensweg im Diagramm.</p></div>
+<div><div class="card" id="info6" aria-live="polite"></div>
+<div class="card"><h3>So liest du das Diagramm</h3><p style="margin:0"><b style="color:var(--sun)">Hauptreihe:</b> das schräge Band – hier „verbrennen“ Sterne Wasserstoff, auch die Sonne. Rund 90 % aller Sterne stehen hier.<br><b style="color:var(--red)">Riesen und Überriesen:</b> oben rechts – kühl, aber riesig und hell.<br><b style="color:#dfe9ff">Weiße Zwerge:</b> unten links – heiß, aber winzig und schwach.</p></div></div>
+</div>
+<div class="card" style="margin-top:22px"><h3>Stern-Detektiv: Wo gehört er hin?</h3><p id="det6q"></p><div class="opts" id="det6o"></div><p class="fb" id="det6f" aria-live="polite"></p><button class="btn" id="det6n" hidden>Nächster Fall</button></div>
+<div class="photos" data-ph="hrd hrdwiki"></div>
+<div class="check" data-st="6"></div>
+</div></section>
+
+<!-- STATION 7 -->
+<section class="band" id="s7"><div class="wrap">
+<div class="kick"><span class="dot">7</span>Station 7 von 7</div>
+<h2>Abschluss-Quiz: Bist du Sternen-Profi?</h2>
+<p class="lead">Acht Fragen zu allen Stationen. Für jede richtige Antwort leuchtet ein Stern auf.</p>
+<div class="big" id="score7" aria-live="polite">0 von 8</div>
+<div class="qz" id="quiz"></div>
+<div class="ctrl"><button class="btn" id="quizRe">Quiz neu starten</button></div>
+<div class="card" style="margin-top:20px"><h3>Dein Sternenpass</h3><p class="small" style="margin:0">Stempel für jede gelöste Stations-Frage (bleibt in diesem Browser gespeichert).</p><div class="pass" id="pass"></div></div>
+</div></section>
+
+<footer><div class="wrap">
+<h3>Für Lehrkräfte</h3>
+<p>Lernpfad für Klasse 5–7 (Gymnasium), ca. 2 Unterrichtsstunden. Die Stationen bauen aufeinander auf; Station 6 (HR-Diagramm) eignet sich auch als eigene Stunde. Zum Lernpfad gehört ein <a href="https://claude.ai/artifact/WjAYeETE65Yge3PrKGkeQZ" target="_blank" rel="noopener">Arbeitsblatt mit Lösungen</a> (als Word oder PDF exportierbar).</p>
+<h3 style="margin-top:20px">Originalbilder und Quellen</h3>
+<ul id="src"></ul>
+<p>Alle Zahlen sind für die Unterstufe gerundet. Simulationen und Zeichnungen sind vereinfachte Modelle.</p>
+</div></footer>
+
+<script>
+/* ===== Film-Engine (wird in index.html eingebettet) ===== */
+const F=(()=>{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU=Math.PI*2,clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=clamp(t);return t<.5?4*t*t*t:1-((-2*t+2)**3)/2},eOut=t=>1-(1-clamp(t))**3,eIn=t=>clamp(t)**3;
+const seg=(p,a,b)=>clamp((p-a)/(b-a)),bell=(p,a,b,f=.08)=>seg(p,a,a+f)*(1-seg(p,b-f,b)),frac=x=>x-Math.floor(x);
+const logI=(a,b,t)=>Math.exp(lerp(Math.log(a),Math.log(b),clamp(t))),mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const rgba=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{maximumFractionDigits:d});
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NP=new Uint8Array(512),NV=new Float32Array(256);
+{const r=rng(1234),a=[...Array(256).keys()];for(let i=255;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}for(let i=0;i<512;i++)NP[i]=a[i&255];for(let i=0;i<256;i++)NV[i]=r()}
+function vn(x,y,per){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;let x0=xi%per;if(x0<0)x0+=per;const x1=(x0+1)%per,y0=yi&255,y1=(yi+1)&255,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ const a=NV[NP[NP[x0&255]+y0]],b=NV[NP[NP[x1&255]+y0]],c=NV[NP[NP[x0&255]+y1]],d=NV[NP[NP[x1&255]+y1]];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,o,per=256){let s=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f,per*f);n+=a;a*=.5;f*=2}return s/n}
+const frame=()=>new Promise(r=>requestAnimationFrame(r));
+let rowsDone=0,rowsAll=1,onProg=()=>{};
+async function genTex(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d'),img=c.createImageData(w,h),d=img.data,o=[0,0,0,255];
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++){o[3]=255;fn(x/w,y/h,o);const i=(y*w+x)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=o[3]}rowsDone++;if(y%24===0){onProg(rowsDone/rowsAll);await frame()}}
+ c.putImageData(img,0,0);return cv}
+function sprinkle(cv,n,seed,bandF){const c=cv.getContext('2d'),r=rng(seed);for(let i=0;i<n;i++){let x=r(),y=r();if(bandF&&r()<.6){y=bandF(x)+(r()+r()+r()-1.5)*.12}const b=r()**3,s=b>.6?2:1;c.fillStyle=`rgba(255,${235+r()*20|0},${215+r()*40|0},${.25+.75*b})`;c.fillRect(x*cv.width,y*cv.height,s,s);if(b>.85){const g=c.createRadialGradient(x*cv.width,y*cv.height,0,x*cv.width,y*cv.height,5);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(200,220,255,0)');c.fillStyle=g;c.fillRect(x*cv.width-5,y*cv.height-5,10,10)}}}
+const TX={};let ready=false;const readyCbs=[];
+async function buildTextures(){
+ rowsAll=540+540+512+512+640+600;const band=u=>.6-(u-.5)*.38;
+ TX.mw=await genTex(960,540,(u,v,o)=>{const bY=band(u),d=(v-bY)/.17,bd=Math.exp(-d*d),n=fbm(u*7,v*7,5),dust=fbm(u*12+30,v*12+11,5);
+  const core=.55+.9*Math.exp(-(((u-.62)/.22)**2));let gl=bd*smooth(.3,.8,n)*core;const lane=Math.exp(-(((v-bY-.01)/.045)**2))*smooth(.45,.65,dust);gl*=1-.85*lane;
+  const nb=Math.exp(-((u-.63)**2+(v-.42)**2*3)/.0025)*smooth(.35,.7,fbm(u*20+5,v*20,4)),w=bd*n;
+  o[0]=255*clamp(gl*lerp(.45,1,w)*1.1+nb*.95+.02);o[1]=255*clamp(gl*lerp(.5,.85,w)+nb*.35+.015);o[2]=255*clamp(gl*lerp(.8,.65,w)+nb*.55+.045)});
+ sprinkle(TX.mw,4200,5,band);
+ TX.neb=await genTex(960,540,(u,v,o)=>{const qx=fbm(u*3,v*3,4),qy=fbm(u*3+5.2,v*3+1.3,4),e=fbm(u*4+2.5*qx,v*4+2.5*qy,5),d=fbm(u*6+9+2*qy,v*6+4+2*qx,5);
+  const em=smooth(.36,.72,e),ab=smooth(.5,.68,d),teal=smooth(.55,.75,qx)*em,k=1-.92*ab,rim=ab*(1-ab)*4*em;
+  o[0]=clamp((lerp(150,255,em)*em-40*teal)*k+90*rim+5,0,255);o[1]=clamp((lerp(40,140,em*em)*em+120*teal)*k+45*rim+3,0,255);o[2]=clamp((lerp(90,125,em)*em+110*teal)*k+25*rim+10,0,255)});
+ sprinkle(TX.neb,1400,9);
+ TX.gran=await genTex(1024,512,(u,v,o)=>{const x=u*120,y=v*60,n=vn(x,y,120)*.75+vn(x*2,y*2,240)*.25,r=1-Math.abs(2*n-1),l=smooth(.86,1,r),sg=fbm(u*8,v*4,3,8);const g=255*clamp((.84+.16*(1-l))*(.9+.2*sg));o[0]=o[1]=o[2]=g});
+ TX.cells=await genTex(1024,512,(u,v,o)=>{const x=u*40,y=v*20,n=vn(x,y,40)*.7+vn(x*2,y*2,80)*.3,r=1-Math.abs(2*n-1),l=smooth(.82,1,r),n2=fbm(x*3,y*3,3,120);const g=255*clamp((.82+.18*(1-l))*(.72+.4*n2));o[0]=o[1]=o[2]=g});
+ TX.rem=await genTex(640,640,(u,v,o)=>{const x=u-.5,y=v-.5,rr=Math.hypot(x,y)*2,an=Math.atan2(y,x),w1=fbm(u*4,v*4,4),w2=fbm(u*4+7,v*4+3,4);
+  const sR=.62+.4*(fbm(Math.cos(an)*1.5+3,Math.sin(an)*1.5+3,3)-.5);const m=rr<sR?Math.pow(smooth(.05,sR,rr),1.3):1-smooth(sR,sR+.12,rr);
+  const f=Math.pow(1-Math.abs(2*fbm(u*9+3*w1,v*9+3*w2,5)-1),7),h=smooth(.4,.62,fbm(u*5+20,v*5,3)),I=clamp(f*m*2.4);
+  const col=mix([255,110,70],[190,255,150],h);o[0]=col[0];o[1]=col[1];o[2]=col[2];o[3]=255*I});
+ TX.pn=await genTex(600,600,(u,v,o)=>{const x=(u-.5)*2,y=(v-.5)*2,re=Math.hypot(x,y/.8),n=fbm(u*6,v*6,5),rid=Math.pow(1-Math.abs(2*fbm(u*11+3,v*11+7,5)-1),5);
+  const rr=re+.1*(n-.5),shell=Math.exp(-(((rr-.58)/.13)**2)),inner=(1-smooth(.1,.62,rr))*.6,halo=Math.exp(-(((rr-.86)/.1)**2))*.35*n;
+  const knot=smooth(.62,.75,fbm(u*26+5,v*26,3))*Math.exp(-(((rr-.47)/.06)**2)),sc=smooth(.42,.72,rr),sCol=mix([150,255,170],[255,70,95],sc);
+  const Ii=inner*(.6+.6*n),Is=shell*(.45+.9*rid+.3*n)*(1-.85*knot),Ih=halo,I=Ii+Is+Ih+1e-4;
+  o[0]=(Ii*70+Is*sCol[0]+Ih*255)/I;o[1]=(Ii*200+Is*sCol[1]+Ih*70)/I;o[2]=(Ii*255+Is*sCol[2]+Ih*90)/I;o[3]=255*clamp(I*1.1)});
+ ready=true;readyCbs.forEach(f=>f())}
+
+/* Partikel */
+const P={};
+{const r=rng(77),A=(n,f)=>Float32Array.from({length:n},f);
+ P.bg={n:900};P.bg.x=A(900,r);P.bg.y=A(900,r);P.bg.b=A(900,()=>.2+.8*r()**2);P.bg.s=A(900,()=>r()<.08?2:1);
+ P.pc={n:1700};P.pc.r=A(1700,()=>Math.sqrt(r()));P.pc.a=A(1700,()=>r()*TAU);P.pc.z=A(1700,()=>(r()-.5));P.pc.s=A(1700,()=>1.2+r()*1.4);
+ P.pd={n:1500};P.pd.r=A(1500,()=>.12+.88*Math.sqrt(r()));P.pd.a=A(1500,()=>r()*TAU);P.pd.z=A(1500,()=>r()-.5);P.pd.s=A(1500,()=>1+r()*1.5);
+ P.pj={n:340};P.pj.s=A(340,r);P.pj.side=A(340,()=>r()<.5?-1:1);P.pj.k=A(340,()=>r()<.12?1:0);
+ P.am={n:60};['f1','f2','p1','p2','ax','ay'].forEach(k=>P.am[k]=A(60,()=>k[0]==='f'?.3+r()*.5:k[0]==='p'?r()*TAU:.3+.7*r()));
+ P.ev={n:44};P.ev.x=A(44,()=>r()*2-1);P.ev.y=A(44,()=>r()*2-1);P.ev.a=A(44,()=>r()*TAU);P.ev.b=A(44,()=>r()*TAU);P.ev.c=A(44,()=>r()*TAU);
+ P.ws={n:140};P.ws.s=A(140,r);P.ws.a=A(140,()=>r()*TAU);
+ P.sn={n:1800};P.sn.a=A(1800,()=>r()*TAU);P.sn.v=A(1800,()=>.25+.75*Math.sqrt(r()));P.sn.f=A(1800,()=>0);
+ for(let i=0;i<1800;i++)P.sn.f[i]=(vn(P.sn.a[i]/TAU*14,3.3,14)-.5)*2;
+ P.nu={n:240};P.nu.a=A(240,()=>r()*TAU);P.nu.v=A(240,r);
+ P.ri={n:90};P.ri.a=A(90,()=>r()*TAU);P.ri.s=A(90,r);
+ P.bd={n:2400};P.bd.r=A(2400,()=>r()**1.3);P.bd.a=A(2400,()=>r()*TAU);
+ P.ns={n:9};P.ns.x=A(9,()=>.15+.7*r());P.ns.y=A(9,()=>.2+.55*r());P.ns.t=A(9,(_,i)=>.42+i*.05);
+}
+const PLR=[.18,.27,.36,.5,.8],PLS=[.45,.75,.8,.55,1.9],PLC=[[190,180,170],[235,205,150],[80,150,255],[220,110,70],[230,190,140]];
+P.pd.ring=Uint8Array.from(P.pd.r,r=>{let b=0;for(let k=1;k<5;k++)if(Math.abs(PLR[k]-r)<Math.abs(PLR[b]-r))b=k;return b});
+
+/* Zeichen-Helfer */
+let W=960,H=540,U=5.4,DPR=1,path='sonne',QUIET=false;
+const SPR={};
+function spr(c){const k=c.map(v=>Math.round(v/8)*8).join();if(SPR[k])return SPR[k];const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,rgba(c,1));g.addColorStop(.35,rgba(c,.35));g.addColorStop(1,rgba(c,0));x.fillStyle=g;x.fillRect(0,0,128,128);return SPR[k]=cv}
+const SOFT={};
+function soft(c){const k=c.map(v=>Math.round(v/8)*8).join();if(SOFT[k])return SOFT[k];const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,rgba(c,1));g.addColorStop(.5,rgba(c,.35));g.addColorStop(1,rgba(c,0));x.fillStyle=g;x.fillRect(0,0,64,64);return SOFT[k]=cv}
+function glow(c,x,y,r,col,a=1){if(a<=.003||r<=.2)return;const o=c.globalAlpha;c.globalAlpha=Math.min(1,a)*o;c.drawImage(spr(col),x-r,y-r,2*r,2*r);c.globalAlpha=o}
+function puff(c,x,y,r,col,a){if(a<=.003)return;const o=c.globalAlpha;c.globalAlpha=Math.min(1,a)*o;c.drawImage(soft(col),x-r,y-r,2*r,2*r);c.globalAlpha=o}
+function texZoom(c,tex,z,fx,fy){const tw=tex.width,th=tex.height,sw=tw/z,sh=th/z,sx=clamp(fx*tw-sw/2,0,tw-sw),sy=clamp(fy*th-sh/2,0,th-sh);c.drawImage(tex,sx,sy,sw,sh,0,0,W,H)}
+function stars(c,a=1,drift=0){const b=P.bg;c.fillStyle='#fff';for(let i=0;i<b.n;i++){c.globalAlpha=b.b[i]*a;c.fillRect(frac(b.x[i]+drift)*W,b.y[i]*H,b.s[i],b.s[i])}c.globalAlpha=1}
+function text(c,s,x,y,size,col='#fff',a=1,align='center',weight=800,font='"Baloo 2",Nunito,sans-serif'){if(a<=0)return;c.save();c.globalAlpha=a;c.font=`${weight} ${size}px ${font}`;c.textAlign=align;c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=size*.3;c.fillStyle=col;c.fillText(s,x,y);c.restore()}
+function drawStar(c,x,y,R,col,tex,off=0,o={}){c.save();c.globalCompositeOperation='lighter';glow(c,x,y,R*(o.halo||2.4),col,o.corona??.5);c.restore();
+ if(R<5){glow(c,x,y,Math.max(R,1.5)*2.5,col,1);return}
+ c.save();c.beginPath();c.arc(x,y,R,0,TAU);c.clip();c.fillStyle=rgba(mix(col,[255,255,255],o.white??.25));c.fillRect(x-R,y-R,2*R,2*R);
+ if(tex){c.globalCompositeOperation='multiply';const dh=2*R*(o.tz||1),dw=dh*tex.width/tex.height,ty=y-dh/2;for(let X=x-R-frac(off)*dw;X<x+R;X+=dw)c.drawImage(tex,X,ty,dw,dh);c.globalCompositeOperation='source-over'}
+ const g=c.createRadialGradient(x-R*.15,y-R*.15,R*.1,x,y,R);const d=mix(col,[40,0,0],.72);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(.6,rgba(d,.12));g.addColorStop(.88,rgba(d,(o.dark??.78)*.6));g.addColorStop(1,rgba(d,o.dark??.78));c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R);c.restore();
+ c.save();c.globalCompositeOperation='lighter';glow(c,x,y,R*1.12,col,.22);c.restore()}
+function nebTex(c,x,y,size,a,rot=-.5){if(!TX.pn||a<=0)return;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,a);c.translate(x,y);c.rotate(rot);c.drawImage(TX.pn,-size/2,-size/2,size,size);c.restore()}
+function drawEarth(c,x,y,R){c.save();c.beginPath();c.arc(x,y,R,0,TAU);c.clip();const g=c.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,'#6fb6ff');g.addColorStop(1,'#123a8a');c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R);
+ c.fillStyle='#4f9a4a';[[-.35,-.2,.32,.22,.4],[.2,.15,.28,.4,-.3],[-.1,.45,.3,.15,.2],[.45,-.35,.18,.12,.6]].forEach(([a,b,w,h,r])=>{c.beginPath();c.ellipse(x+a*R,y+b*R,w*R,h*R,r,0,TAU);c.fill()});
+ c.fillStyle='rgba(255,255,255,.55)';[[-.2,-.5,.4,.06],[.1,0,.5,.05],[-.4,.3,.35,.05]].forEach(([a,b,w,h])=>{c.beginPath();c.ellipse(x+a*R,y+b*R,w*R,h*R,-.2,0,TAU);c.fill()});
+ const s=c.createRadialGradient(x+R*.6,y+R*.4,R*.2,x+R*.3,y+R*.2,R*1.3);s.addColorStop(0,'rgba(0,0,10,.75)');s.addColorStop(1,'rgba(0,0,10,0)');c.fillStyle=s;c.fillRect(x-R,y-R,2*R,2*R);c.restore()}
+const tmp=document.createElement('canvas'),tctx=tmp.getContext('2d'),buf=document.createElement('canvas'),bctx=buf.getContext('2d'),gas=document.createElement('canvas'),gctx=gas.getContext('2d');
+function ensure(cv,w,h){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+function layer(c,a,fn){if(a<=0)return;ensure(tmp,Math.round(W*DPR),Math.round(H*DPR));tctx.setTransform(1,0,0,1,0,0);tctx.clearRect(0,0,tmp.width,tmp.height);tctx.setTransform(DPR,0,0,DPR,0,0);fn(tctx);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=a;c.drawImage(tmp,0,0);c.restore()}
+/* Gas: weich gezeichnete Teilchen in niedriger Auflösung, dann hochskaliert */
+function gasDraw(c,fn,a=1,sc=.3){const w=Math.max(2,Math.round(W*sc)),h=Math.max(2,Math.round(H*sc));ensure(gas,w,h);gctx.setTransform(1,0,0,1,0,0);gctx.clearRect(0,0,w,h);gctx.setTransform(w/W,0,0,h/H,0,0);gctx.globalCompositeOperation='lighter';gctx.globalAlpha=1;fn(gctx);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(gas,0,0,W,H);c.restore()}
+const pal=(a,b,n,al)=>Array.from({length:n},(_,i)=>rgba(mix(a,b,i/(n-1)),al));
+const PAL_C=pal([150,95,90],[255,190,120],8,.5),PAL_D=pal([170,80,60],[255,215,150],8,.5),PAL_DUST=pal([150,110,90],[230,190,140],6,.5),PAL_BH=pal([200,60,20],[255,245,215],10,1);
+const COL_C=Array.from({length:8},(_,i)=>mix([120,70,90],[255,170,100],i/7)),COL_D=Array.from({length:8},(_,i)=>mix([150,70,50],[255,215,150],i/7)),COL_BH=Array.from({length:10},(_,i)=>mix([200,60,20],[255,245,215],i/9));
+const SNC=[[130,170,255],[255,230,110],[130,255,150],[255,95,90]];
+
+const AX=-.5;
+function nebula(c,p,t,al){const cx=W/2,cy=H/2;const a=al*seg(p,.04,.3)*(1-seg(p,1.6,2.8));
+ c.save();c.globalCompositeOperation='lighter';glow(c,cx,cy,H*.3*ease(seg(p,.3,.9)),[60,200,230],.4*al*seg(p,.3,.6));c.restore();
+ const s=H*(.5+1.35*(1-Math.exp(-Math.max(0,p-.04)*2.1)));nebTex(c,cx,cy,s,a*1.05,AX);
+ if(p<.5)gasDraw(c,g=>{for(let k=0;k<4;k++){const age=p-(.04+.08*k);if(age<=0)continue;const rad=H*(.28+.3*(1-Math.exp(-age*3)));for(let j=0;j<60;j++){const th=j/60*TAU;puff(g,cx+Math.cos(th)*rad*(1+.4*Math.abs(Math.cos(th-AX))**3),cy+Math.sin(th)*rad*.9,U*5,[255,110,120],.18*(1-seg(p,.3,.5)))}}},1,.25)}
+function snDebris(c,ex,al,cx=W/2,cy=H/2){const s=P.sn;
+ gasDraw(c,g=>{for(let i=0;i<s.n;i+=2){const v=s.v[i],gi=v<.45?0:v<.6?1:v<.78?2:3,R=H*.62*v*ex*(1+.13*s.f[i]);puff(g,cx+Math.cos(s.a[i])*R,cy+Math.sin(s.a[i])*R*.95,U*2.6,SNC[gi],.22*al)}},1,.3);
+ c.save();c.globalCompositeOperation='lighter';for(let i=0;i<s.n;i+=6){const v=s.v[i],gi=v<.45?0:v<.6?1:v<.78?2:3,R=H*.62*v*ex*(1+.13*s.f[i]);c.globalAlpha=.6*al;c.fillStyle=rgba(SNC[gi]);c.fillRect(cx+Math.cos(s.a[i])*R,cy+Math.sin(s.a[i])*R*.95,1.6,1.6)}c.restore()}
+function ball(c,x,y,r,col){glow(c,x,y,r*2.3,col,1)}
+
+/* Szenen */
+const CFG={sonne:{name:'Ein Stern wie die Sonne',m:1,col:[255,226,150]},schwer:{name:'Ein schwerer Stern',m:15,col:[175,205,255]},riese:{name:'Ein Riesenstern',m:30,col:[155,185,255]}};
+const cf=()=>CFG[path],big=()=>path!=='sonne';
+const yrs=n=>n>=1e15?fmt(n/1e15,0)+' Billiarden Jahre':n>=1e12?fmt(n/1e12,0)+' Billionen Jahre':n>=1e9?fmt(n/1e9,n<1e10?1:0)+' Mrd. Jahre':n>=1e6?fmt(n/1e6,n<1e7?1:0)+' Mio. Jahre':fmt(Math.round(n/1000)*1000)+' Jahre';
+const degC=x=>x>=1e6?fmt(x/1e6,x<1e7?1:0)+' Mio. °C':fmt(Math.round(x/100)*100)+' °C';
+const S={};
+S.prolog={t:'Die Milchstraße',d:11,cap:()=>[[0,'Unsere Milchstraße: über 100 Milliarden Sterne. Zwischen ihnen schweben riesige Wolken aus Gas und Staub.'],[.55,'Wir fliegen näher an eine dieser Wolken heran. Hier beginnt die Geschichte eines Sterns.']],
+ hud:()=>['noch nicht geboren','−260 °C (Wolke)','Wolke: viele Lichtjahre'],hr:()=>null,
+ draw(c,p){const e=ease(seg(p,.12,1)),z=1+2.6*e,fx=lerp(.5,.63,e),fy=lerp(.5,.42,e);c.globalAlpha=seg(p,0,.12);texZoom(c,TX.mw,z,fx,fy);c.globalAlpha=1;
+  const a=QUIET?0:bell(p,.05,.5,.1);text(c,'Das Leben eines Sterns',W/2,H*.4,H*.11,'#fff',a);text(c,'Vom Nebel bis zum Sternenrest',W/2,H*.53,H*.048,'#ffcf3d',a*.9)}};
+const CL=[[.6,.5,.09],[.45,.32,.05],[.72,.7,.06],[.38,.66,.045],[.82,.38,.05],[.55,.8,.035]];
+S.wolke={t:'Die Gaswolke',d:11,cap:()=>[[0,'Die Wolke besteht vor allem aus Wasserstoff und ist eiskalt: etwa −260 °C.'],[.3,'Da trifft sie die Druckwelle einer fernen Sternexplosion. Das Gas wird zusammengedrückt.'],[.68,'Es bilden sich dichte, dunkle Klumpen. In einem davon wird gleich ein Stern geboren.']],
+ hud:()=>['noch nicht geboren','−260 °C','Wolke: viele Lichtjahre'],hr:()=>null,
+ draw(c,p,t){texZoom(c,TX.neb,1+.12*p,.5+.03*p,.5);
+  const sx=-.55*W,sy=.55*H,rr=lerp(.55*W,1.6*W,ease(seg(p,.18,.9))),fa=seg(p,.15,.25)*(1-seg(p,.86,.98));
+  for(const [x,y,r] of CL){const d=Math.hypot(x*W-sx,y*H-sy);if(d>rr)continue;const a=clamp((rr-d)/(.25*W)),R=r*H*(1-.25*a),X=x*W,Y=y*H;const g=c.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(6,3,6,${.92*a})`);g.addColorStop(.7,`rgba(10,5,8,${.6*a})`);g.addColorStop(1,'rgba(10,5,8,0)');c.fillStyle=g;c.beginPath();c.arc(X,Y,R,0,TAU);c.fill();
+   c.save();c.globalCompositeOperation='lighter';const rg=c.createRadialGradient(X,Y,R*.55,X,Y,R*1.05);rg.addColorStop(0,'rgba(255,150,120,0)');rg.addColorStop(.7,`rgba(255,150,120,${.18*a})`);rg.addColorStop(1,'rgba(255,150,120,0)');c.fillStyle=rg;c.beginPath();c.arc(X,Y,R*1.05,0,TAU);c.fill();c.restore()}
+  if(fa>0){c.save();c.globalCompositeOperation='lighter';[[H*.14,[255,120,140],.07],[H*.035,[170,210,255],.2],[H*.007,[225,240,255],.6]].forEach(([w,col,a])=>{c.lineWidth=w;c.strokeStyle=rgba(col,a*fa);c.beginPath();c.arc(sx,sy,rr,-.9,.9);c.stroke()});c.restore()}
+  const hl=seg(p,.8,.95);if(hl>0){c.save();c.globalCompositeOperation='lighter';glow(c,.6*W,.5*H,H*.12,[255,150,100],.35*hl*(.7+.3*Math.sin(t*4)));c.restore()}}};
+S.kollaps={t:'Der Kollaps',d:13,cap:()=>[[0,'Jetzt gewinnt die Schwerkraft: Der Klumpen fällt in sich zusammen.'],[.38,'Dabei dreht er sich immer schneller – wie eine Eiskunstläuferin, die bei der Pirouette die Arme anzieht.'],[.72,'Das Gas wird zu einer flachen, rotierenden Scheibe. In der Mitte wird es heiß.']],
+ hud:p=>['ca. '+yrs(logI(1e3,1e5,p)),degC(logI(13,1300,p)-273),'Klumpen schrumpft'],hr:()=>null,
+ draw(c,p,t){const e=ease(p);c.globalAlpha=1-.8*e;texZoom(c,TX.neb,1.12+1.6*e,.6,.5);c.globalAlpha=1;
+  const cx=W/2,cy=H/2,S_=H*.47,q=P.pc;const pos=i=>{const r0=q.r[i],rf=.06+.5*r0**1.6,r=lerp(r0,rf,e),a=q.a[i]+.08*t+5.5*e*e*(1.1-r0),fl=lerp(.85,.28,e);return[cx+Math.cos(a)*r*S_,cy+(Math.sin(a)*r*fl+q.z[i]*(1-e)*.35)*S_,r]};
+  gasDraw(c,g=>{for(let i=0;i<q.n;i+=2){const[x,y,r]=pos(i);puff(g,x,y,U*(3.2-1.6*e),COL_C[(clamp(e*(1.25-r*1.6))*7)|0],.14+.1*e)}},1,.28);
+  c.save();c.globalCompositeOperation='lighter';for(let i=0;i<q.n;i+=3){const[x,y,r]=pos(i);c.fillStyle=PAL_C[(clamp(e*(1.25-r*1.6))*7)|0];c.fillRect(x,y,1.4,1.4)}
+  glow(c,cx,cy,H*(.02+.2*e*e),[255,170,100],.15+.85*e*e);c.restore()}};
+S.proto={t:'Der Protostern',d:11,cap:()=>[[0,'In der Mitte glüht ein Protostern – ein Stern im Babyalter. Er wächst, weil Gas aus der Scheibe auf ihn fällt.'],[.5,'Aus seinen Polen schießen Gasstrahlen ins All, die Jets. Sie können Lichtjahre lang werden.']],
+ hud:p=>['ca. '+yrs(big()?logI(1e4,1e5,p):logI(1e5,1e6,p)),'ca. 3 500 °C',big()?'wächst schnell':'ca. 5 × Sonne'],hr:p=>big()?[logI(8000,20000,p),logI(1000,1e4,p)]:[logI(4000,4400,p),logI(10,3,p)],
+ draw(c,p,t){stars(c,.6);c.globalAlpha=.22;texZoom(c,TX.neb,2.6,.6,.5);c.globalAlpha=1;const cx=W/2,cy=H*.52,S_=H*.44,ti=.26,q=P.pd;
+  const disk=fr=>gasDraw(c,g=>{for(let i=0;i<q.n;i+=2){const r=q.r[i],a=q.a[i]+.55*t/r**1.5,s=Math.sin(a);if((s>0)!==fr)continue;puff(g,cx+Math.cos(a)*r*S_,cy+s*r*S_*ti+q.z[i]*r*S_*.05,U*(1.6+r*1.6),COL_D[(clamp(1.2-r*1.25)*7)|0],.2)}},1,.3);
+  disk(false);
+  const ja=seg(p,.08,.35),L=H*.48,pr=.1*Math.sin(t*.4),j=P.pj;
+  gasDraw(c,g=>{for(let i=0;i<j.n;i++){const s=frac(t*.32+j.s[i]),sd=j.side[i],al=s*L,wb=Math.sin(s*9+t*1.4+j.s[i]*6)*s*H*.014;puff(g,cx+Math.sin(pr)*al*sd+wb,cy-Math.cos(pr)*al*sd,U*(.8+s*2.2)*(j.k[i]?2:1),[150,190,255],(1-s)*ja*(j.k[i]?.5:.25))}},1,.35);
+  const sc=big()?[200,215,255]:[255,170,100];c.save();c.globalCompositeOperation='lighter';glow(c,cx,cy,H*(.08+.02*Math.sin(t*3)),sc,.85);glow(c,cx,cy,H*.03,[255,235,200],1);c.restore();
+  const g=c.createLinearGradient(cx-S_*.6,0,cx+S_*.6,0);g.addColorStop(0,'rgba(20,10,8,0)');g.addColorStop(.5,'rgba(20,10,8,.7)');g.addColorStop(1,'rgba(20,10,8,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,cy+H*.004,S_*.6,S_*ti*.22,0,0,TAU);c.fill();
+  disk(true)}};
+S.zuend={t:'Die Zündung',d:12,cap:()=>[[0,'Wir schauen ins Innere: Rot sind Wasserstoff-Kerne. Noch ist es zu kalt – sie prallen voneinander ab.'],[.36,'Ab etwa 10 Millionen °C verschmelzen sie zu Helium (blau). Dabei wird Energie frei – als Licht (gelb).'],[.8,'Die Kernfusion zündet: Ein Stern ist geboren!']],
+ hud:p=>[big()?'ca. 100 000 Jahre':'ca. '+yrs(logI(1e6,5e7,p)),'Kern: '+degC(1e6*lerp(1,big()?35:15,ease(seg(p,0,.6)))),'Blick in den Kern'],hr:p=>big()?[logI(20000,30000,p),logI(1e4,2e4,p)]:[logI(4400,5600,p),logI(3,.7,p)],
+ draw(c,p,t){const cx=W/2,cy=H/2,g=c.createRadialGradient(cx,cy,0,cx,cy,W*.7);g.addColorStop(0,`rgba(255,150,60,${lerp(.25,.65,p)})`);g.addColorStop(1,'rgba(50,8,10,1)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='lighter';const sp=.6+1.3*p,am=P.am;
+  for(let i=0;i<am.n;i++)ball(c,cx+Math.sin(am.f1[i]*t*sp+am.p1[i])*W*.45*am.ax[i],cy+Math.cos(am.f2[i]*t*sp+am.p2[i])*H*.42*am.ay[i],U*.85,[255,90,70]);
+  const ev=P.ev;for(let k=0;k<ev.n;k++){const tk=12*(.4+.45*(k/ev.n)**.85),dt=t-tk,X=cx+ev.x[k]*W*.36,Y=cy+ev.y[k]*H*.33;
+   if(dt<0&&dt>-1.4){const o=-dt*H*.32,dx=Math.cos(ev.a[k])*o,dy=Math.sin(ev.a[k])*o;ball(c,X+dx,Y+dy,U*.85,[255,90,70]);ball(c,X-dx,Y-dy,U*.85,[255,90,70])}
+   else if(dt>=0&&dt<4.5){if(dt<.5)glow(c,X,Y,U*(2+dt*34),[255,250,210],1-dt*2);const a=1-seg(dt,3.5,4.5);glow(c,X+Math.cos(ev.b[k])*dt*H*.05,Y+Math.sin(ev.b[k])*dt*H*.05,U*2.4,[110,170,255],a);
+    if(dt<1.8){const d=dt*H*.5,ux=Math.cos(ev.c[k]),uy=Math.sin(ev.c[k]);c.strokeStyle=`rgba(255,230,120,${.9*(1-dt/1.8)})`;c.lineWidth=U*.3;c.beginPath();for(let s=0;s<18;s++){const dd=d-s*U*.6;if(dd<0)break;const w=Math.sin(s*1.1+dt*25)*U*.7;c.lineTo(X+ux*dd-uy*w,Y+uy*dd+ux*w)}c.stroke()}}}
+  c.restore();
+  const T=lerp(1,big()?35:15,ease(seg(p,0,.6)));text(c,fmt(T,0)+' Mio. °C',W*.5,H*.12,H*.07,T>=10?'#ffe36b':'#ffb8a8',1-seg(p,.8,.86));
+  const f=ease(seg(p,.82,.97));if(f>0){c.fillStyle=`rgba(255,250,235,${f})`;c.fillRect(0,0,W,H)}text(c,'Ein Stern ist geboren!',W/2,H*.45,H*.1,'#4a2200',seg(p,.88,.94),'center')}};
+S.planeten={t:'Planeten entstehen',d:11,cap:()=>[[0,'Der junge Stern pustet mit seinem Wind das restliche Gas davon.'],[.35,'Im Staub der Scheibe kleben Körnchen zusammen und wachsen zu Planeten heran – auch zu unserer Erde.']],
+ hud:p=>['ca. '+yrs(logI(5e7,1e8,p)),'5 500 °C','1 × Sonne'],hr:()=>[5600,.7],
+ draw(c,p,t){stars(c,1);const cx=W/2,cy=H*.52,S_=H*.46,ti=.42,e=ease(seg(p,.2,.95)),hz=1-ease(seg(p,0,.55)),q=P.pd;
+  if(hz>0){const g=c.createRadialGradient(cx,cy,S_*.1,cx,cy,S_*(1.2+p));g.addColorStop(0,`rgba(160,95,60,${.5*hz})`);g.addColorStop(1,'rgba(160,95,60,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  const dpos=i=>{const r=q.r[i],k=q.ring[i],rp=PLR[k],ap=k*1.7+t*.35/rp**1.5,a=q.a[i]+t*.35/r**1.5;let d=((a-ap)%TAU+TAU*1.5)%TAU-Math.PI;const a2=ap+d*(1-.96*e),r2=lerp(r,rp,e*.92);return[cx+Math.cos(a2)*r2*S_,cy+Math.sin(a2)*r2*S_*ti,r]};
+  gasDraw(c,g=>{for(let i=0;i<q.n;i+=2){const[x,y,r]=dpos(i);puff(g,x,y,U*2.2,mix([150,110,90],[230,190,140],clamp(1.1-r)),.22*(1-.55*e))}},1,.3);
+  c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<P.ws.n;i++){const s=frac(t*.25+P.ws.s[i]),r=S_*(.12+s*1.3),a=P.ws.a[i];c.strokeStyle=`rgba(255,230,190,${(1-s)*.3*(.3+hz)})`;c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*ti);c.lineTo(cx+Math.cos(a)*(r+U*2.5),cy+Math.sin(a)*(r+U*2.5)*ti);c.stroke()}
+  c.globalAlpha=.6*(1-.6*e);for(let i=0;i<q.n;i+=2){const[x,y,r]=dpos(i);c.fillStyle=PAL_DUST[(clamp(1.1-r)*5)|0];c.fillRect(x,y,1.3,1.3)}c.globalAlpha=1;c.restore();
+  if(e>0){c.strokeStyle=`rgba(255,255,255,${.07*e})`;c.lineWidth=1;PLR.forEach(r=>{c.beginPath();c.ellipse(cx,cy,r*S_,r*S_*ti,0,0,TAU);c.stroke()})}
+  PLR.forEach((rp,k)=>{const a=k*1.7+t*.35/rp**1.5,x=cx+Math.cos(a)*rp*S_,y=cy+Math.sin(a)*rp*S_*ti,R=PLS[k]*U*e;if(R<.3)return;const g=c.createRadialGradient(x-R*.4,y-R*.4,R*.1,x,y,R);g.addColorStop(0,rgba(mix(PLC[k],[255,255,255],.3)));g.addColorStop(1,rgba(mix(PLC[k],[0,0,0],.6)));c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();if(k===2)text(c,'Erde',x,y-U*3,Math.max(13,U*2.2),'#cfe4ff',seg(p,.8,.9),'center',700,'Nunito,sans-serif')});
+  drawStar(c,cx,cy,U*4.5,[255,225,150],null,0,{halo:5,corona:.8})}};
+S.haupt={t:'Ein langes, ruhiges Leben',d:15,cap:()=>[[0,'Jetzt beginnt das lange, ruhige Leben auf der Hauptreihe. Unsere Sonne leuchtet rund 10 Milliarden Jahre.'],[.22,'Jede Sekunde verwandelt sie 600 Millionen Tonnen Wasserstoff in Helium. Dunkle Sonnenflecken und leuchtende Gasbögen kommen und gehen.'],[.42,'Heute ist die Sonne 4,6 Milliarden Jahre alt – etwa in der Mitte ihres Lebens.'],[.6,'Langsam geht ihr der Wasserstoff im Kern aus. Dabei wird sie ein wenig größer und heller.']],
+ hud:p=>[yrs(lerp(1e8,1e10,p)),'5 500 °C',fmt(lerp(.9,1.5,p),1)+' × heute',['Wasserstoff im Kern',Math.round(lerp(70,2,p))+' %']],hr:p=>[logI(5600,5800,p),logI(.7,2,p)],
+ draw(c,p,t){stars(c,.5);const R=H*.42*(1+.08*p),x=W*.56,y=H*.53,col=[255,196,95];
+  c.save();c.globalCompositeOperation='lighter';glow(c,x,y,R*2.2,[255,160,70],.4);c.restore();
+  drawStar(c,x,y,R,col,TX.gran,t*.006,{tz:1,dark:.85,corona:0,white:.05});
+  c.save();c.beginPath();c.arc(x,y,R,0,TAU);c.clip();[[-.9,-.25,.05],[-.78,-.3,.03],[.2,.2,.045],[.33,.24,.025],[1.7,-.15,.04]].forEach(([lo,la,r])=>{const l=lo+t*.05,cl=Math.cos(l);if(cl<.05)return;const sx=x+Math.sin(l)*R*Math.cos(la),sy=y+Math.sin(la)*R;const g=c.createRadialGradient(sx,sy,0,sx,sy,r*R*1.9);g.addColorStop(0,'rgba(30,10,3,.92)');g.addColorStop(.45,'rgba(40,14,4,.85)');g.addColorStop(.55,'rgba(120,50,12,.55)');g.addColorStop(1,'rgba(150,70,20,0)');c.fillStyle=g;c.beginPath();c.ellipse(sx,sy,r*R*1.9*cl,r*R*1.9,0,0,TAU);c.fill()});c.restore();
+  c.save();c.globalCompositeOperation='lighter';
+  [[-2.4,0],[2.6,2],[-.45,4]].forEach(([th,ph])=>{const h=R*(.16+.05*Math.sin(t*.7+ph)),a1=th-.11,a2=th+.11;const p1=[x+Math.cos(a1)*R,y+Math.sin(a1)*R],p2=[x+Math.cos(a2)*R,y+Math.sin(a2)*R],q1=[x+Math.cos(a1-.05)*(R+h*2.2),y+Math.sin(a1-.05)*(R+h*2.2)],q2=[x+Math.cos(a2+.05)*(R+h*2.2),y+Math.sin(a2+.05)*(R+h*2.2)];
+   [[U*4,.08],[U*2,.2],[U*.9,.45]].forEach(([w,a])=>{c.lineWidth=w;c.strokeStyle=`rgba(255,105,55,${a*(.8+.2*Math.sin(t*5+ph))})`;c.beginPath();c.moveTo(...p1);c.bezierCurveTo(...q1,...q2,...p2);c.stroke()})});
+  const fa=bell(p,.55,.66,.025);if(fa>0){const l=.2+t*.05;glow(c,x+Math.sin(l)*R*.97,y+Math.sin(.2)*R,R*.25,[255,255,230],fa)}
+  c.restore();
+  const ta=bell(p,.4,.55,.03);if(ta>0){c.save();c.globalAlpha=ta;c.fillStyle='rgba(255,207,61,.95)';const bw=Math.max(200,W*.24),bh=Math.max(44,H*.11);c.beginPath();c.roundRect(W*.06,H*.62,bw,bh,bh/2);c.fill();c.restore();text(c,'Heute – du bist hier!',W*.06+bw/2,H*.62+bh/2,Math.max(15,H*.04),'#1d1238',ta)}}};
+const AU=[.39,.72,1,1.52];
+const rgR=p=>logI(H*.012,H*.29,ease(seg(p,.05,.8)));
+function findP(f,target){let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;if(f(m)<target)a=m;else b=m}return(a+b)/2}
+S.riese={t:'Der Rote Riese',d:15,cap:()=>[[0,'Nach etwa 10 Milliarden Jahren ist der Wasserstoff im Kern verbraucht. Die Schwerkraft drückt den Kern zusammen – er wird noch heißer.'],[.3,'Die äußere Hülle bläht sich gewaltig auf und kühlt ab: Die Sonne wird zum Roten Riesen.'],[.6,'Merkur und Venus werden verschluckt. Die Erde wird glühend heiß – vielleicht wird auch sie verschluckt.']],
+ hud:p=>[yrs(lerp(1e10,1.22e10,p)),degC(lerp(5500,2800,ease(seg(p,.05,.8)))),fmt(logI(1.5,200,ease(seg(p,.05,.8))),0)+' × heute'],hr:p=>{const e=ease(seg(p,.05,.8));return[logI(5800,3200,e),logI(2,2500,e)]},
+ draw(c,p,t){stars(c,.8);const cx=W*.5,cy=H*.5,k=H*.305,ti=.42,g=ease(seg(p,.05,.8)),R=rgR(p)*(1+.02*Math.sin(t*3)),col=mix([255,220,140],[255,92,55],g);
+  const pl=AU.map((au,i)=>{const r=au*k,a=i*2.1+t*.5/au**1.5,pc=findP(rgR,r);return{i,r,x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*ti,gone:rgR(p)>=r,pc}});
+  c.lineWidth=1;pl.forEach(o=>{if(o.gone)return;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.ellipse(cx,cy,o.r,o.r*ti,0,0,TAU);c.stroke()});
+  const dp=o=>{if(o.gone)return;const ec=o.i===2?mix(mix([80,150,255],[170,120,80],seg(p,.2,.5)),[255,110,60],seg(p,.55,.8)):o.i===3?[220,110,70]:PLC[o.i];const r=U*[.6,.95,1,.75][o.i];const gg=c.createRadialGradient(o.x-r*.4,o.y-r*.4,r*.1,o.x,o.y,r);gg.addColorStop(0,rgba(mix(ec,[255,255,255],.3)));gg.addColorStop(1,rgba(mix(ec,[0,0,0],.5)));c.fillStyle=gg;c.beginPath();c.arc(o.x,o.y,r,0,TAU);c.fill();if(o.i===2&&p>.55){c.save();c.globalCompositeOperation='lighter';glow(c,o.x,o.y,r*3,[255,110,60],seg(p,.55,.8));c.restore()}
+   text(c,['Merkur','Venus','Erde','Mars'][o.i],o.x,o.y-U*3,Math.max(13,U*2.1),'#e6defc',.9,'center',700,'Nunito,sans-serif')};
+  pl.filter(o=>o.y<cy).forEach(o=>{if(Math.abs(o.x-cx)>R)dp(o)});
+  c.save();c.globalCompositeOperation='lighter';glow(c,cx,cy,R*2.2,col,.35+.2*g);c.restore();
+  if(g>.2)gasDraw(c,gg=>{for(let j=0;j<40;j++){const a=j/40*TAU+t*.05,rr=R*(1.05+.18*Math.sin(j*3.1+t*.7));puff(gg,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,R*.35,[255,90,50],.06*g)}},1,.25);
+  drawStar(c,cx,cy,R,col,R>8?TX.cells:null,t*.008,{tz:1,dark:.75,corona:0});
+  pl.filter(o=>o.y>=cy).forEach(dp);
+  c.save();c.globalCompositeOperation='lighter';pl.forEach(o=>{const d=(p-o.pc)*15;if(d>=0&&d<1)glow(c,o.x,o.y,U*(3+d*12),[255,240,200],1-d)});c.restore()}};
+S.nebel={t:'Planetarischer Nebel',d:14,cap:()=>[[0,'Der Rote Riese wird unruhig. Er pulsiert und stößt seine äußeren Schichten ins All.'],[.38,'Die Gashüllen leuchten in bunten Farben: ein Planetarischer Nebel. Mit Planeten hat er nichts zu tun – der Name ist sehr alt.'],[.72,'In der Mitte liegt jetzt der nackte, glühend heiße Kern frei.']],
+ hud:p=>[yrs(1.22e10),'Kern: '+degC(logI(3000,100000,ease(seg(p,.28,.62)))),ease(seg(p,.28,.62))>.9?'≈ Erde':fmt(logI(200,1,ease(seg(p,.28,.62))),0)+' × Sonne'],hr:p=>{const e=ease(seg(p,.28,.62));return[logI(3200,100000,e),logI(2500,3000,e)]},
+ draw(c,p,t){stars(c,.7);const cx=W/2,cy=H/2,sh=ease(seg(p,.28,.62)),R=lerp(H*.29,H*.012,sh)*(1+.05*Math.sin(t*4)*(1-sh)),col=mix([255,92,55],[225,238,255],sh);
+  if(R>6)drawStar(c,cx,cy,R,col,TX.cells,t*.008,{tz:1,dark:.75});nebula(c,p,t,1);c.save();c.globalCompositeOperation='lighter';glow(c,cx,cy,H*.035,[200,225,255],sh);c.restore()}};
+const WDC=[[235,240,255],[255,240,200],[255,170,90],[200,60,40],[45,12,10]];
+S.zwerg={t:'Der Weiße Zwerg',d:14,cap:()=>[[0,'Der Nebel verweht nach einigen zehntausend Jahren. Übrig bleibt der Kern: ein Weißer Zwerg.'],[.18,'Er ist nur so groß wie die Erde, aber etwa halb so schwer wie die Sonne. Ein Teelöffel davon wöge etwa 5 Tonnen.'],[.6,'Der Weiße Zwerg kühlt ganz langsam ab. Irgendwann wird er dunkel – ein Schwarzer Zwerg. Das dauert so lange, dass es noch nie passiert ist.']],
+ hud:p=>[yrs(logI(1.23e10,1e15,seg(p,.55,1))),degC(Math.max(0,logI(100000,300,seg(p,.55,1)))).replace(/^0 °C$/,'eiskalt'),'≈ Erde (12 700 km)'],hr:p=>{const q=seg(p,.55,1);return[logI(60000,3000,q),logI(10,1e-4,q)]},
+ draw(c,p,t){stars(c,1);const cx=W/2,cy=H/2,fd=1-ease(seg(p,0,.45));if(fd>0)nebula(c,1+p*.8,t,fd);
+  const q=seg(p,.6,1),i=Math.min(3,Math.floor(q*4)),col=mix(WDC[i],WDC[i+1],q*4-i);c.save();c.globalCompositeOperation='lighter';glow(c,cx,cy,H*.03*(1-.3*q),col,1-.8*seg(q,.75,1));c.restore();
+  text(c,'Schwarzer Zwerg?',cx,cy+H*.08,Math.max(14,H*.035),'#c0b5e2',seg(p,.9,.96),'center',700,'Nunito,sans-serif');
+  const a=bell(p,.16,.58,.05);if(a>0){c.fillStyle=`rgba(6,4,18,${.85*a})`;c.fillRect(0,0,W,H);c.save();c.globalAlpha=a;const R=H*.17;
+   c.globalCompositeOperation='lighter';glow(c,W*.36,H*.47,R*1.6,[200,220,255],.6);c.globalCompositeOperation='source-over';const g=c.createRadialGradient(W*.36-R*.3,H*.47-R*.3,R*.1,W*.36,H*.47,R);g.addColorStop(0,'#fff');g.addColorStop(1,'#bcd0ff');c.fillStyle=g;c.beginPath();c.arc(W*.36,H*.47,R,0,TAU);c.fill();
+   drawEarth(c,W*.64,H*.47,R);c.restore();text(c,'Weißer Zwerg',W*.36,H*.72,Math.max(15,H*.045),'#fff',a);text(c,'Erde',W*.64,H*.72,Math.max(15,H*.045),'#fff',a);text(c,'Ungefähr gleich groß!',W/2,H*.18,Math.max(17,H*.06),'#ffcf3d',a)}}};
+S.blau={t:'Ein Blauer Riese',d:13,cap:()=>[[0,`Ein Stern mit ${cf().m} Sonnenmassen ist ein Blauer Riese: über 25 000 °C heiß und zigtausendmal heller als die Sonne.`],[.36,'Sein starker Wind und sein grelles Licht blasen eine riesige Höhle in die Gaswolke.'],[.62,path==='riese'?'Er verbraucht seinen Brennstoff so schnell, dass er nur etwa 5 Millionen Jahre lebt. Die Sonne lebt 2 000-mal länger!':'Er verbraucht seinen Brennstoff so schnell, dass er nur etwa 12 Millionen Jahre lebt. Die Sonne lebt fast 1 000-mal länger!']],
+ hud:p=>[yrs(lerp(2e5,path==='riese'?5e6:1.2e7,p)),path==='riese'?'ca. 35 000 °C':'ca. 25 000 °C',path==='riese'?'ca. 12 × Sonne':'ca. 7 × Sonne',['Leuchtkraft',path==='riese'?'200 000 × Sonne':'20 000 × Sonne']],hr:p=>path==='riese'?[logI(38000,33000,p),logI(1.5e5,2e5,p)]:[logI(30000,25000,p),logI(2e4,3e4,p)],
+ draw(c,p,t){texZoom(c,TX.neb,1.3,.6,.5);stars(c,.4);const cx=W/2,cy=H/2,rb=lerp(.04,.42,ease(seg(p,0,.6)))*W,col=cf().col;
+  const g=c.createRadialGradient(cx,cy,0,cx,cy,rb);g.addColorStop(0,'rgba(4,2,14,.96)');g.addColorStop(.82,'rgba(4,2,14,.9)');g.addColorStop(1,'rgba(4,2,14,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,rb,0,TAU);c.fill();
+  gasDraw(c,gg=>{for(let j=0;j<90;j++){const a=j/90*TAU,rr=rb*(.86+.06*Math.sin(j*2.7));puff(gg,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,U*6,j%3?[255,110,150]:[120,240,220],.22)}},1,.25);
+  c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<P.ws.n;i++){const s=frac(t*.5+P.ws.s[i]),r=rb*.9*s,a=P.ws.a[i];c.strokeStyle=`rgba(200,220,255,${(1-s)*.35})`;c.lineWidth=1.2;c.beginPath();c.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);c.lineTo(cx+Math.cos(a)*(r+U*4),cy+Math.sin(a)*(r+U*4));c.stroke()}
+  glow(c,cx,cy,H*.14,col,.8);c.restore();drawStar(c,cx,cy,H*.035,col,null,0,{corona:.9});
+  layer(c,seg(p,.6,.74),x=>{x.fillStyle='#03020a';x.fillRect(0,0,W,H);stars(x,.5);drawStar(x,W*.5,H*.56,H*.4,col,TX.gran,t*.015,{tz:1,dark:.75,corona:.7});x.save();x.globalCompositeOperation='lighter';for(let i=0;i<P.ws.n;i++){const s=frac(t*.6+P.ws.s[i]),a=P.ws.a[i],r=H*.4*(1.02+s*.9);x.strokeStyle=`rgba(200,225,255,${(1-s)*.35})`;x.lineWidth=1.5;x.beginPath();x.moveTo(W*.5+Math.cos(a)*r,H*.56+Math.sin(a)*r);x.lineTo(W*.5+Math.cos(a)*(r+U*5),H*.56+Math.sin(a)*(r+U*5));x.stroke()}x.restore()})}};
+const SHF=[1,.62,.42,.29,.19,.1],SHC=[[255,110,90],[255,170,80],[255,220,95],[150,225,110],[95,215,200],[175,180,195]],SHL=[['Wasserstoff','ca. 10 Mio. Jahre'],['Helium','ca. 1 Mio. Jahre'],['Kohlenstoff','ca. 1 000 Jahre'],['Sauerstoff, Neon','ca. 1 Jahr'],['Silizium','ca. 1 Tag'],['Eisen','Sackgasse!']];
+S.ueber={t:'Der Rote Überriese',d:15,cap:()=>[[0,'Ist der Wasserstoff im Kern verbraucht, bläht sich der Stern zum Roten Überriesen auf. An der Stelle der Sonne würde er über die Bahn des Mars hinausreichen.'],[.4,'Ein Blick hinein: Der Stern verschmilzt immer schwerere Elemente. Er ist aufgebaut wie eine Zwiebel.'],[.7,'Jede Stufe geht schneller als die davor: Silizium brennt nur noch etwa einen Tag. Am Ende entsteht Eisen – und damit ist Schluss.']],
+ hud:p=>{const e=ease(seg(p,0,.4)),r=path==='riese';return[yrs(r?lerp(5e6,5.5e6,p):lerp(1.2e7,1.3e7,p)),degC(lerp(r?35000:25000,3300,e)),fmt(logI(r?12:7,r?1000:800,e),0)+' × Sonne',['Im Kern entsteht',['Helium','Helium','Kohlenstoff','Sauerstoff','Silizium','Eisen'][Math.min(5,Math.floor(seg(p,.4,.95)*6))]]]},hr:p=>{const e=ease(seg(p,0,.4));return path==='riese'?[logI(33000,3800,e),logI(2e5,3e5,e)]:[logI(25000,3600,e),logI(3e4,6e4,e)]},
+ draw(c,p,t){stars(c,.8);const cx=W*.36,cy=H*.53,g=ease(seg(p,0,.4)),R=lerp(H*.05,H*.43,g)*(1+.012*Math.sin(t*2)),col=mix(cf().col,[255,100,60],g);
+  if(g>.3)gasDraw(c,gg=>{for(let j=0;j<46;j++){const a=j/46*TAU+t*.04,rr=R*(1.08+.22*Math.sin(j*2.3+t*.5));puff(gg,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,R*.3,[255,90,50],.07*g)}},1,.25);
+  drawStar(c,cx,cy,R,col,R>8?TX.cells:null,t*.006,{tz:1,dark:.75});const cu=seg(p,.4,.48);if(cu<=0)return;
+  const a0=-1.15,a1=.4;c.save();c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R+1,a0,a1);c.closePath();c.clip();c.fillStyle=`rgba(12,6,12,${cu})`;c.fillRect(cx-R,cy-R,2*R,2*R);
+  SHF.forEach((f,k)=>{const v=seg(p,.44+k*.075,.5+k*.075);if(v<=0)return;const rk=R*f,g2=c.createRadialGradient(cx,cy,rk*.2,cx,cy,rk);g2.addColorStop(0,rgba(mix(SHC[k],[255,255,255],.25),v));g2.addColorStop(1,rgba(SHC[k],v));c.fillStyle=g2;c.beginPath();c.arc(cx,cy,rk,0,TAU);c.fill()});c.restore();
+  c.strokeStyle=`rgba(255,255,255,${.5*cu})`;c.lineWidth=1.5;c.beginPath();c.moveTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R);c.lineTo(cx,cy);c.lineTo(cx+Math.cos(a1)*R,cy+Math.sin(a1)*R);c.stroke();
+  const fs=Math.max(13,H*.036);SHF.forEach((f,k)=>{const v=seg(p,.44+k*.075,.5+k*.075);if(v<=0)return;const rm=R*(f+(SHF[k+1]??0))/2,am=-.38,px=cx+Math.cos(am)*rm,py=cy+Math.sin(am)*rm,lx=W*.66,ly=H*(.17+k*.105);
+   c.strokeStyle=`rgba(255,255,255,${.45*v})`;c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(lx-U,ly);c.stroke();c.fillStyle=rgba(SHC[k],v);c.beginPath();c.arc(px,py,U*.5,0,TAU);c.fill();
+   text(c,SHL[k][0],lx,ly-fs*.45,fs,rgba(mix(SHC[k],[255,255,255],.3)),v,'left');text(c,SHL[k][1],lx,ly+fs*.6,fs*.8,'#e6defc',v,'left',700,'Nunito,sans-serif')})}};
+S.kern={t:'Der Kern-Kollaps',d:12,cap:()=>[[0,'Im Kern sitzt jetzt eine Kugel aus Eisen, so groß wie die Erde. Eisen liefert keine Energie mehr – der Druck bricht weg.'],[.2,'In Zeitlupe: In einer Viertelsekunde stürzt der Kern zusammen – von Erdgröße auf etwa 20 Kilometer!'],[.5,'Der Kern wird so hart, dass nachstürzendes Material zurückprallt. Eine Stoßwelle rast nach außen, Neutrinos fliegen davon.']],
+ hud:p=>['die letzte Sekunde','Kern: Milliarden °C',p<.2?'Kern ≈ Erde':p<.5?fmt(logI(12700,20,eIn(seg(p,.2,.5))),0)+' km':'ca. 20 km',['Zeit',p<.2?'0,00 s':fmt(clamp((p-.2)/.3)*.25,2)+' s']],hr:()=>null,
+ draw(c,p,t){const cx=W/2,cy=H/2,bg=c.createRadialGradient(cx,cy,0,cx,cy,W*.7);bg.addColorStop(0,'#3a1010');bg.addColorStop(1,'#050208');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const col=seg(p,.2,.5),Rc=H*.2*(1-.96*eIn(col)),b=p>=.5,shock=H*(.04+.18*eOut(seg(p,.5,.7))+.62*eIn(seg(p,.78,1)));
+  let rO=lerp(H*.46,H*.17,eIn(seg(p,.24,.62))),rS=lerp(H*.31,H*.08,eIn(seg(p,.22,.56)));if(b){rO=Math.max(rO,shock*1.02);rS=Math.max(rS,shock*.98)}
+  [[rO,[150,225,110]],[rS,[95,215,200]]].forEach(([r,cl])=>{const g=c.createRadialGradient(cx,cy,r*.5,cx,cy,r);g.addColorStop(0,rgba(mix(cl,[0,0,0],.35),.9));g.addColorStop(.92,rgba(mix(cl,[0,0,0],.5),.85));g.addColorStop(1,rgba(mix(cl,[0,0,0],.5),0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,r,0,TAU);c.fill()});
+  if(Rc>1){const g=c.createRadialGradient(cx-Rc*.3,cy-Rc*.3,Rc*.1,cx,cy,Rc);g.addColorStop(0,'#e8ecf5');g.addColorStop(.6,'#8a93a8');g.addColorStop(1,'#3d4357');c.fillStyle=g;c.beginPath();c.arc(cx,cy,Rc,0,TAU);c.fill()}
+  text(c,'Eisenkern',cx,cy,Math.max(15,H*.045),'#1a1d2a',1-seg(p,.18,.24));
+  c.save();c.globalCompositeOperation='lighter';
+  if(col>0&&!b)for(let i=0;i<P.ri.n;i++){const a=P.ri.a[i],r=Rc+frac(-t*1.3+P.ri.s[i])*H*.42;c.strokeStyle=`rgba(255,200,160,${.5*col})`;c.lineWidth=1.5;c.beginPath();c.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);c.lineTo(cx+Math.cos(a)*(r+U*5),cy+Math.sin(a)*(r+U*5));c.stroke()}
+  if(b){const dt=t-6;glow(c,cx,cy,H*(.05+dt*1.6),[255,255,240],1-seg(dt,0,.7));for(let i=0;i<P.nu.n;i++){const r=dt*H*1.8*(.8+.4*P.nu.v[i]),a=P.nu.a[i];if(r>W)continue;c.strokeStyle='rgba(200,255,220,.55)';c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(a)*Math.max(0,r-U*4),cy+Math.sin(a)*Math.max(0,r-U*4));c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);c.stroke()}
+   c.lineWidth=U*.5;c.strokeStyle='rgba(255,215,160,.85)';c.beginPath();c.arc(cx,cy,shock,0,TAU);c.stroke();glow(c,cx,cy,shock*1.1,[255,180,120],.18);glow(c,cx,cy,U*2,[170,210,255],1)}
+  c.restore();const zl=bell(p,.2,.62,.03);if(zl>0){c.save();c.globalAlpha=zl;c.fillStyle='rgba(255,207,61,.95)';const w=Math.max(150,W*.17),h=Math.max(38,H*.08);c.beginPath();c.roundRect(W/2-w/2,H*.06,w,h,h/2);c.fill();c.restore();text(c,'ZEITLUPE',W/2,H*.06+Math.max(38,H*.08)/2,Math.max(15,H*.04),'#1d1238',zl)}}};
+S.super={t:'Supernova!',d:12,cap:()=>[[0,'Supernova! Der Stern explodiert und leuchtet einige Wochen lang heller als eine Milliarde Sonnen.'],[.35,'Die Trümmer fliegen mit über 10 000 km pro Sekunde ins All. Darin: Sauerstoff, Kohlenstoff, Silizium, Eisen …'],[.7,'Aus diesen Elementen entstehen später neue Sterne, Planeten – und Lebewesen.']],
+ hud:p=>['+ '+fmt(Math.round(lerp(0,300,p)))+' Tage','Milliarden °C','Hülle fliegt davon',['Leuchtkraft','1 Milliarde × Sonne']],hr:()=>null,
+ draw(c,p,t){stars(c,1);const cx=W/2,cy=H/2,sk=(1-seg(p,0,.15))*U*1.2;c.save();c.translate(Math.sin(t*90)*sk,Math.cos(t*77)*sk);const ex=eOut(p)**.9;
+  c.save();c.globalCompositeOperation='lighter';glow(c,cx,cy,H*(.2+.9*ex),[255,200,160],.5*(1-p*.6));const rs=H*1.35*ex;c.globalAlpha=.75*seg(p,.15,.6);c.drawImage(TX.rem,cx-rs/2,cy-rs/2,rs,rs);c.restore();
+  snDebris(c,ex,1-.3*p);
+  c.save();c.globalCompositeOperation='lighter';c.lineWidth=U*.6;c.strokeStyle=`rgba(190,220,255,${.4*(1-p*.5)})`;c.beginPath();c.arc(cx,cy,H*.66*ex*1.08,0,TAU);c.stroke();glow(c,cx,cy,U*1.5,[200,220,255],seg(p,.3,.6));c.restore();c.restore();
+  const fl=1-seg(p,.02,.2);if(fl>0){c.fillStyle=`rgba(255,255,255,${fl})`;c.fillRect(0,0,W,H)}
+  const la=seg(p,.4,.5);if(la>0){const fs=Math.max(13,H*.033);['Wasserstoff','Sauerstoff','Silizium','Eisen'].forEach((n,i)=>{const ci=[3,2,1,0][i],y=H*(.5+i*.065);c.globalAlpha=la;c.fillStyle=rgba(SNC[ci]);c.beginPath();c.arc(W*.8,y,U*.8,0,TAU);c.fill();c.globalAlpha=1;text(c,n,W*.8+U*2,y,fs,'#fff',la,'left',700,'Nunito,sans-serif')})}}};
+S.neutron={t:'Der Neutronenstern',d:15,cap:()=>[[0,'Übrig bleibt ein Neutronenstern: schwerer als die Sonne, aber nur etwa 20 km groß.'],[.3,'Er dreht sich rasend schnell und hat ein riesiges Magnetfeld. Aus seinen Magnetpolen schießen Strahlen – wie bei einem Leuchtturm. Man nennt ihn Pulsar.'],[.66,'Ein Teelöffel davon wiegt etwa 2 Milliarden Tonnen. So sieht es heute im Krebsnebel aus – dem Rest einer Supernova aus dem Jahr 1054.']],
+ hud:()=>['ca. 1 000 Jahre später','ca. 1 Mio. °C','ca. 20 km',['Drehung','30-mal pro Sekunde']],hr:()=>null,
+ draw(c,p,t){stars(c,1);const cx=W/2,cy=H/2,s=H*1.05*lerp(.92,1.06,p);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.9;c.drawImage(TX.rem,cx-s/2,cy-s/2,s,s);c.globalAlpha=1;glow(c,cx,cy,H*.3,[110,150,255],.45);
+  const ph=t*(RM?1:2.4),be=.6,m=[Math.sin(be)*Math.cos(ph),Math.cos(be),Math.sin(be)*Math.sin(ph)];let e1=[m[1],-m[0],0];const n1=Math.hypot(...e1);e1=e1.map(v=>v/n1);const e2=[m[1]*e1[2]-m[2]*e1[1],m[2]*e1[0]-m[0]*e1[2],m[0]*e1[1]-m[1]*e1[0]];
+  c.lineWidth=1.3;for(let k=0;k<4;k++){const ps=k*Math.PI/2,nv=[0,1,2].map(i=>Math.cos(ps)*e1[i]+Math.sin(ps)*e2[i]);for(const L of[.09,.16,.25]){c.beginPath();let first=true,zs=0;for(let th=.25;th<=Math.PI-.25;th+=.08){const r=H*L*Math.sin(th)**2,d=[0,1,2].map(i=>Math.cos(th)*m[i]+Math.sin(th)*nv[i]);const X=cx+d[0]*r,Y=cy-d[1]*r;zs+=d[2];if(first){c.moveTo(X,Y);first=false}else c.lineTo(X,Y)}c.strokeStyle=`rgba(150,200,255,${.2+.1*clamp(zs/20,-1,1)})`;c.stroke()}}
+  for(const sg of[1,-1]){const dx=m[0]*sg,dy=-m[1]*sg,fc=Math.max(0,sg*m[2]),L=H*.62,a=Math.atan2(dy,dx),lp=Math.hypot(dx,dy);const tx=cx+Math.cos(a)*L*lp,ty=cy+Math.sin(a)*L*lp,g=c.createLinearGradient(cx,cy,tx,ty);g.addColorStop(0,`rgba(210,230,255,${.5+.45*fc})`);g.addColorStop(1,'rgba(210,230,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a-.13)*L*lp,cy+Math.sin(a-.13)*L*lp);c.lineTo(cx+Math.cos(a+.13)*L*lp,cy+Math.sin(a+.13)*L*lp);c.closePath();c.fill();
+   const fl=fc**10*.3;if(fl>.002){c.fillStyle=`rgba(200,225,255,${fl})`;c.fillRect(0,0,W,H)}}
+  glow(c,cx,cy,U*4,[200,225,255],1);c.restore();
+  const ia=bell(p,.48,.9,.05);if(ia>0){const bx=W*.7,by=H*.2,bw=W*.26,bh=H*.42;c.save();c.globalAlpha=ia;c.fillStyle='rgba(10,8,25,.88)';c.beginPath();c.roundRect(bx,by,bw,bh,14);c.fill();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;
+   for(let i=1;i<9;i++){c.beginPath();c.moveTo(bx+bw*i/9,by+bh*.12);c.lineTo(bx+bw*i/9+bh*.06,by+bh*.78);c.stroke();c.beginPath();c.moveTo(bx+bw*.04,by+bh*(.12+i*.075));c.lineTo(bx+bw*.96,by+bh*(.12+i*.07));c.stroke()}
+   const r=bh*.3;c.strokeStyle='#7cc4ff';c.lineWidth=3;c.beginPath();c.arc(bx+bw/2,by+bh*.45,r,0,TAU);c.stroke();c.restore();
+   text(c,'20 km',bx+bw/2,by+bh*.45,Math.max(14,H*.04),'#fff',ia);text(c,'So groß wie eine Großstadt',bx+bw/2,by+bh*.88,Math.max(13,H*.03),'#ffcf3d',ia,'center',800)}}};
+S.loch={t:'Das Schwarze Loch',d:15,cap:()=>[[0,'Bei einem so schweren Stern kann nichts den Zusammensturz stoppen: Es entsteht ein Schwarzes Loch.'],[.3,'Nicht einmal Licht kann ihm entkommen. Seine Schwerkraft verbiegt das Licht der Sterne dahinter – sie scheinen zu verrutschen.'],[.62,'Gas, das hineinstürzt, wird in einer Scheibe Millionen Grad heiß und leuchtet hell. Das Loch selbst ist nur etwa 60 km groß.']],
+ hud:()=>['danach: für immer','Gasscheibe: Mio. °C','Ereignishorizont ca. 60 km',['Masse','ca. 10 Sonnen']],hr:()=>null,
+ draw(c,p,t){const cx=W/2,cy=H*.5,Rs=H*.12,RE=H*.24,b=P.bg;c.fillStyle='#fff';
+  for(let i=0;i<b.n;i++){let x0=(b.x[i]-.5)*W*1.4+t*H*.015;x0=((x0+.7*W)%(1.4*W)+1.4*W)%(1.4*W)-.7*W;const y0=(b.y[i]-.5)*H*1.4,r=Math.hypot(x0,y0);if(r<1)continue;const q=Math.sqrt(r*r+4*RE*RE);
+   for(const R of[(r+q)/2,(r-q)/2]){if(Math.abs(R)<Rs*1.05)continue;const f=R/r,mu=Math.min(8,Math.abs(1/(1-(RE/R)**4)));c.globalAlpha=Math.min(1,b.b[i]*Math.sqrt(mu)*.8);const z=Math.min(3.5,b.s[i]*Math.sqrt(mu));c.fillRect(cx+x0*f,cy+y0*f,z,z)}}
+  c.globalAlpha=1;const rin=Rs*1.5,rout=Rs*4,ti=.2,d=P.bd,ap=seg(p,0,.15);
+  const pos=i=>{const r=lerp(rin,rout,d.r[i]),a=d.a[i]+t*1.6*(rin/r)**1.5;return[r,a]};
+  const pass=fr=>gasDraw(c,g=>{for(let i=0;i<d.n;i+=2){const[r,a]=pos(i),s=Math.sin(a);if((s>0)!==fr)continue;const bm=1-.7*Math.cos(a);puff(g,cx+Math.cos(a)*r,cy+s*r*ti,U*1.6,COL_BH[(clamp(1-d.r[i])*9)|0],clamp((.1+.28*bm)*ap))}},1,.35);
+  pass(false);
+  gasDraw(c,g=>{for(let i=0;i<d.n;i+=3){const[r,a]=pos(i),u=(r-rin)/(rout-rin),bm=1-.7*Math.cos(a),col=COL_BH[(clamp(1-d.r[i])*9)|0];
+   let th=-Math.PI/2+Math.cos(a)*1.45,rh=Rs*(1.14+.55*u);puff(g,cx+Math.cos(th)*rh,cy+Math.sin(th)*rh*.96,U*1.3,col,clamp((.1+.24*bm)*ap));
+   th=Math.PI/2-Math.cos(a)*1.45;rh=Rs*(1.06+.16*u);puff(g,cx+Math.cos(th)*rh,cy+Math.sin(th)*rh,U*.9,col,clamp((.05+.1*bm)*ap))}},1,.35);
+  c.fillStyle='#000';c.beginPath();c.arc(cx,cy,Rs,0,TAU);c.fill();
+  c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,215,160,${.85*ap})`;c.lineWidth=U*.3;c.beginPath();c.arc(cx,cy,Rs*1.03,0,TAU);c.stroke();c.lineWidth=U*1.4;c.strokeStyle=`rgba(255,170,90,${.15*ap})`;c.stroke();c.restore();
+  pass(true);c.save();c.globalCompositeOperation='lighter';for(let j=0;j<7;j++){const s=frac(t*.12+j/7),r=lerp(rout*1.5,rin,s),a=j*2.3+t*.9/(s*.8+.2);glow(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r*ti,U*1.4,[255,180,110],.6*Math.sin(s*Math.PI))}c.restore();
+  const f=1-seg(p,0,.1);if(f>0){c.fillStyle=`rgba(255,255,255,${f})`;c.fillRect(0,0,W,H)}}};
+S.epilog={t:'Sternenstaub',d:13,cap:()=>[[0,path==='sonne'?'Das Gas des Nebels vermischt sich mit anderen Wolken in der Milchstraße.':'Die Trümmer der Supernova vermischen sich mit anderen Wolken in der Milchstraße.'],[.33,'Irgendwann fällt eine neue Wolke zusammen – und neue Sterne entstehen. Der Kreislauf beginnt von vorn.'],[.66,'Auch die Atome in deinem Körper wurden einst in Sternen erzeugt. Du bist Sternenstaub!']],
+ hud:()=>['Millionen Jahre später','—','—'],hr:()=>null,
+ draw(c,p,t){stars(c,1);const fo=1-seg(p,0,.45);if(path==='sonne')nebula(c,2+p,t,.7*fo);else snDebris(c,1+.35*p,.5*fo);
+  c.globalAlpha=ease(seg(p,.15,.55))*.95;texZoom(c,TX.neb,1.18-.12*p,.45,.5);c.globalAlpha=1;
+  c.save();c.globalCompositeOperation='lighter';const n=P.ns;for(let i=0;i<n.n;i++){const a=seg(p,n.t[i],n.t[i]+.06);if(a<=0)continue;const x=n.x[i]*W,y=n.y[i]*H,col=[[255,226,150],[175,205,255],[255,170,110]][i%3];glow(c,x,y,U*(1.4+5*(1-a))+(i%3)*U*.5,col,a);if(a<1){c.strokeStyle=rgba(col,.6*(1-a));c.lineWidth=2;c.beginPath();c.arc(x,y,U*(2+a*10),0,TAU);c.stroke()}}c.restore();
+  const ta=seg(p,.72,.82);c.fillStyle=`rgba(0,0,0,${.65*ta})`;c.fillRect(0,0,W,H);text(c,'Du bist Sternenstaub!',W/2,H*.42,H*.1,'#ffcf3d',ta)}};
+const PATHS={sonne:['prolog','wolke','kollaps','proto','zuend','planeten','haupt','riese','nebel','zwerg','epilog'],schwer:['prolog','wolke','kollaps','proto','zuend','blau','ueber','kern','super','neutron','epilog'],riese:['prolog','wolke','kollaps','proto','zuend','blau','ueber','kern','super','loch','epilog']};
+
+function drawScene(c,s,t){c.save();c.setTransform(DPR,0,0,DPR,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);try{s.draw(c,t/s.d,t)}catch(e){console.error(e)}c.restore()}
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+/* Mini-HRD */
+const msL=T=>{const l=Math.log10(T)-3.7613;return l>0?7*l:9*l};
+function drawHR(hc,pl){const HW=480,HH=360,hx=T=>40+(Math.log10(50000)-Math.log10(clamp(T,2500,50000)))/(Math.log10(50000)-Math.log10(2500))*(HW-60),hy=L=>20+(6-Math.log10(clamp(L,1e-4,1e6)))/10*(HH-70);
+ hc.clearRect(0,0,HW,HH);hc.fillStyle='rgba(10,6,25,.72)';hc.beginPath();hc.roundRect(0,0,HW,HH,20);hc.fill();
+ for(let i=0;i<60;i++){const T=10**(3.42+i/59*1.25);hc.fillStyle='rgba(255,255,255,.22)';hc.beginPath();hc.arc(hx(T),hy(10**msL(T)),4,0,TAU);hc.fill()}
+ hc.font='800 30px Nunito,sans-serif';hc.fillStyle='#c0b5e2';hc.textAlign='left';hc.fillText('heiß',40,HH-18);hc.textAlign='right';hc.fillText('kühl',HW-20,HH-18);hc.textAlign='center';hc.fillStyle='#f5f1ff';hc.fillText('HR-Diagramm',HW/2,HH-18);
+ hc.strokeStyle='rgba(255,207,61,.85)';hc.lineWidth=4;hc.lineJoin='round';hc.beginPath();let pen=false;
+ for(let T=0;T<=pl.time;T+=.4){const[i,,p]=pl.at(T),v=pl.SC[i].hr(p);if(!v){pen=false;continue}const x=hx(v[0]),y=hy(v[1]);if(pen)hc.lineTo(x,y);else{hc.moveTo(x,y);pen=true}}hc.stroke();
+ const[i,,p]=pl.at(pl.time),cur=pl.SC[i].hr(p);if(cur){const x=hx(cur[0]),y=hy(cur[1]);hc.drawImage(spr([255,230,150]),x-26,y-26,52,52)}else{hc.fillStyle='#c0b5e2';hc.font='700 28px Nunito,sans-serif';hc.textAlign='center';hc.fillText('gerade nicht',HW/2,HH/2-40);hc.fillText('im Diagramm',HW/2,HH/2-8)}}
+
+/* ---------- Player ---------- */
+const players=[];
+function Player(root,o){const pl=this;this.o=o;this.path=o.path||'sonne';this.time=0;this.playing=false;this.speed=1;this.vis=false;this.dirty=true;
+ root.classList.add('film');
+ root.innerHTML=`<div class="fstage"><canvas class="fcv" role="img" aria-label="${o.label||'Animation'}"></canvas>
+  <div class="fhud"><span class="fch"></span><b class="ftt"></b><dl class="fst"></dl></div>${o.hr?'<canvas class="fhr" width="480" height="360" aria-hidden="true"></canvas>':''}
+  <div class="fcap" aria-live="polite"></div><div class="fload">Weltall wird geladen … <span>0 %</span></div>
+  <button class="fbig" hidden><span>▶</span>${o.cta||'Film abspielen'}</button></div>
+  <div class="fbar"><button class="btn pri fplay" aria-label="Abspielen">▶</button><div class="seek"><div class="ticks"></div><input type="range" min="0" max="1000" value="0" aria-label="Zeit im Film"></div><span class="time">0:00</span>
+  ${o.choose?`<span class="fchoose">${o.choose.map(([k,l])=>`<button class="btn" data-p="${k}" aria-pressed="${k===this.path}">${l}</button>`).join('')}</span>`:''}
+  <button class="btn fcc" aria-pressed="true" title="Untertitel">Untertitel</button><button class="btn ffs" title="Vollbild">Vollbild</button></div>
+  <div class="fchips"></div>`;
+ const q=s=>root.querySelector(s);this.root=root;this.st=q('.fstage');this.cv=q('.fcv');this.ctx=this.cv.getContext('2d');this.hc=o.hr?q('.fhr').getContext('2d'):null;
+ this.build=()=>{const keys=o.keys?o.keys(this.path):PATHS[this.path];this.SC=keys.map(k=>S[k]);this.ST=[];let s=0;for(const x of this.SC){this.ST.push(s);s+=x.d}this.TOTAL=s;
+  q('.fchips').innerHTML=this.SC.map((x,i)=>`<button class="chip" data-i="${i}">${x.t}</button>`).join('');q('.ticks').innerHTML=this.ST.slice(1).map(s=>`<i style="left:${s/this.TOTAL*100}%"></i>`).join('');this.lastI=-1;this.lastCap=''};
+ this.at=T=>{let i=this.SC.length-1;for(let k=0;k<this.SC.length;k++)if(T<this.ST[k]+this.SC[k].d){i=k;break}const t=clamp(T-this.ST[i],0,this.SC[i].d);return[i,t,t/this.SC[i].d]};
+ this.fit=()=>{const r=this.st.getBoundingClientRect();let w=r.width,h=w*9/16;if(h>r.height+1){h=r.height;w=h*16/9}this.W=Math.max(1,w);this.H=Math.max(1,h);this.dpr=Math.min(window.devicePixelRatio||1,this.W>1100?1.25:1.6);
+  this.cv.width=Math.round(this.W*this.dpr);this.cv.height=Math.round(this.H*this.dpr);Object.assign(this.cv.style,{width:this.W+'px',height:this.H+'px',left:(r.width-this.W)/2+'px',top:(r.height-this.H)/2+'px'});this.dirty=true};
+ this.render=()=>{if(!ready)return;W=this.W;H=this.H;U=H/100;DPR=this.dpr;path=this.path;ensure(buf,this.cv.width,this.cv.height);
+  const[i,t,p]=this.at(this.time),s=this.SC[i];drawScene(this.ctx,s,t);const X=1.3;
+  if(i<this.SC.length-1&&t>s.d-X){const a=ease((t-(s.d-X))/X);drawScene(bctx,this.SC[i+1],0);this.ctx.save();this.ctx.globalAlpha=a;this.ctx.drawImage(buf,0,0);this.ctx.restore()}
+  if(i!==this.lastI){this.lastI=i;q('.fch').textContent='Kapitel '+(i+1)+' von '+this.SC.length;q('.ftt').textContent=s.t;root.querySelectorAll('.fchips .chip').forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('past',k<i)})}
+  const caps=s.cap();let cp=caps[0][1];for(const c of caps)if(p>=c[0])cp=c[1];if(cp!==this.lastCap){this.lastCap=cp;q('.fcap').textContent=cp}
+  const h=s.hud(p),rows=[['Alter',h[0]],['Temperatur',h[1]],['Größe',h[2]]];if(h[3])rows.push(h[3]);const html=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');if(html!==this.lastHud){this.lastHud=html;q('.fst').innerHTML=html}
+  if(this.hc)drawHR(this.hc,this);q('.seek input').value=Math.round(this.time/this.TOTAL*1000);q('.time').textContent=mmss(this.time)+' / '+mmss(this.TOTAL)};
+ this.setPlay=v=>{if(v)players.forEach(x=>{if(x!==this&&x.playing)x.setPlay(false)});this.playing=v;const b=q('.fplay');b.textContent=v?'❚❚':'▶';b.setAttribute('aria-label',v?'Pause':'Abspielen');q('.fbig').hidden=v||!ready||this.time>.05;if(v&&this.time>=this.TOTAL-.02)this.time=0};
+ this.jump=T=>{this.time=clamp(T,0,this.TOTAL-.001);this.dirty=true;q('.fbig').hidden=!ready||this.playing||this.time>.05};
+ this.setPath=p=>{if(p===this.path&&this.SC)return;this.path=p;root.querySelectorAll('.fchoose [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));this.build();this.time=0;this.setPlay(false);this.dirty=true;o.onPath&&o.onPath(p)};
+ q('.fplay').addEventListener('click',()=>{if(ready)this.setPlay(!this.playing)});
+ q('.fbig').addEventListener('click',()=>this.setPlay(true));
+ q('.seek input').addEventListener('input',e=>this.jump(e.target.value/1000*this.TOTAL));
+ q('.fchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)this.jump(this.ST[+b.dataset.i]+.01)});
+ root.querySelectorAll('.fchoose [data-p]').forEach(b=>b.addEventListener('click',()=>this.setPath(b.dataset.p)));
+ q('.fcc').addEventListener('click',e=>{const off=this.st.classList.toggle('nocap');e.currentTarget.setAttribute('aria-pressed',!off)});
+ q('.ffs').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else this.st.requestFullscreen().catch(()=>{})}catch(e){}});
+ this.st.addEventListener('click',e=>{if(e.target===this.cv&&ready)this.setPlay(!this.playing)});
+ new ResizeObserver(()=>this.fit()).observe(this.st);new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;if(!this.vis&&this.playing)this.setPlay(false)}).observe(this.st);
+ const lp=q('.fload span');readyCbs.push(()=>{q('.fload').hidden=true;q('.fbig').hidden=false;this.dirty=true});this.prog=f=>lp.textContent=Math.round(f*100)+' %';
+ this.build();players.push(this)}
+
+/* Montage für den Kopfbereich */
+function Montage(cv,lbl,items){this.cv=cv;this.ctx=cv.getContext('2d');this.items=items;this.t=0;this.vis=false;const D=5.5,X=1.2;
+ this.fit=()=>{const r=cv.getBoundingClientRect();this.W=Math.max(1,r.width);this.H=Math.max(1,r.height);this.dpr=Math.min(window.devicePixelRatio||1,1.5);cv.width=Math.round(this.W*this.dpr);cv.height=Math.round(this.H*this.dpr)};
+ this.draw1=(c,it,f)=>{path=it[1];QUIET=true;const s=S[it[0]],p=lerp(it[2],it[3],f);drawScene(c,s,p*s.d);QUIET=false};
+ this.render=()=>{if(!ready)return;W=this.W;H=this.H;U=Math.min(H,W*9/16)/100;DPR=this.dpr;ensure(buf,cv.width,cv.height);const n=items.length,k=Math.floor(this.t/D)%n,f=(this.t%D)/D;
+  this.draw1(this.ctx,items[k],f);if(this.t%D>D-X){const it=items[(k+1)%n];this.draw1(bctx,it,0);this.ctx.save();this.ctx.globalAlpha=ease((this.t%D-(D-X))/X);this.ctx.drawImage(buf,0,0);this.ctx.restore()}
+  const nm=S[items[(this.t%D>D-X/2?k+1:k)%n][0]].t;if(nm!==this.ln){this.ln=nm;lbl.textContent=nm}};
+ new ResizeObserver(()=>this.fit()).observe(cv);new IntersectionObserver(e=>{this.vis=e[0].isIntersecting}).observe(cv);this.fit();players.push(this)}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(ready)for(const pl of players){if(pl instanceof Montage){if(pl.vis){pl.t+=dt*(RM?.4:1);pl.render()}continue}if(!pl.vis)continue;if(pl.playing){pl.time+=dt*pl.speed;if(pl.time>=pl.TOTAL){pl.time=pl.TOTAL-.001;pl.setPlay(false)}pl.render()}else if(pl.dirty){pl.dirty=false;pl.render()}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+onProg=f=>players.forEach(p=>p.prog&&p.prog(f));
+buildTextures().catch(e=>console.error(e));
+return{Player,Montage,TX,onReady:f=>ready?f():readyCbs.push(f),get ready(){return ready},drawStar,glow,nebTex,gasDraw,puff,texZoom,view:(w,h)=>{W=w;H=h;U=h/100},S,PATHS}
+})();
+
+</script>
+<script>
+{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const fmt=(x,d=0)=>x.toLocaleString('de-DE',{maximumFractionDigits:d});
+function rng(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+const TC=[[2800,[255,95,60]],[3600,[255,130,80]],[4500,[255,180,100]],[5800,[255,228,140]],[7500,[248,246,255]],[10000,[205,222,255]],[30000,[150,180,255]]];
+function tempColor(T){if(T<=TC[0][0])return TC[0][1];for(let i=1;i<TC.length;i++){if(T<=TC[i][0]){const t=(Math.log(T)-Math.log(TC[i-1][0]))/(Math.log(TC[i][0])-Math.log(TC[i-1][0]));return TC[i-1][1].map((v,k)=>Math.round(lerp(v,TC[i][1][k],t)))}}return TC[TC.length-1][1]}
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+function glow(c,x,y,r,col,k=1){r=Math.max(r,.5);const g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,rgb([255,255,255],k));g.addColorStop(.22,rgb(col,k));g.addColorStop(.34,rgb(col,.5*k));g.addColorStop(1,rgb(col,0));c.fillStyle=g;c.beginPath();c.arc(x,y,r*3,0,7);c.fill()}
+
+/* ---------- Canvas-Verwaltung ---------- */
+const anims=[];
+function makeStars(w,h){const r=rng(7),n=Math.round(w*h/2600);return Array.from({length:n},()=>({x:r()*w,y:r()*h,s:r()*1.4+.3,p:r()*6}))}
+function stage(cv){const s={cv,ctx:cv.getContext('2d'),w:1,h:1,vis:false,t:0,stars:null,draw:null};
+ const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);s.w=Math.max(1,r.width);s.h=Math.max(1,r.height);cv.width=Math.round(s.w*d);cv.height=Math.round(s.h*d);s.ctx.setTransform(d,0,0,d,0,0);s.stars=makeStars(s.w,s.h);if(s.draw)try{s.draw(0)}catch(e){console.error(e)}};
+ const ro=new ResizeObserver(fit);ro.observe(cv);
+ const io=new IntersectionObserver(e=>{s.vis=e[0].isIntersecting});io.observe(cv);
+ anims.push(s);return s}
+function sky(s){const c=s.ctx;c.clearRect(0,0,s.w,s.h);for(const p of s.stars){c.fillStyle=`rgba(255,255,255,${.3+.3*Math.sin(s.t*1.4+p.p)})`;c.fillRect(p.x,p.y,p.s,p.s)}}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const s of anims){if(s.vis&&s.draw&&s.stars){s.t+=dt;try{s.draw(dt)}catch(e){console.error(e)}}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- Sternenpass ---------- */
+const KEY='sternenpfad-v1';let stamps=new Set();
+try{stamps=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const STN=['Geburt','Kraftwerk','Sonne','Masse','Sternreste','HRD','Quiz'];
+function updPass(){$$('#nav a').forEach((a,i)=>a.classList.toggle('done',stamps.has(i+1)));$('#pass').innerHTML=STN.map((n,i)=>`<div class="stmp${stamps.has(i+1)?' got':''}">${stamps.has(i+1)?'★<br>':''}${n}</div>`).join('')}
+function stamp(n){stamps.add(n);try{localStorage.setItem(KEY,JSON.stringify([...stamps]))}catch(e){}updPass()}
+
+function mc(box,q,onDone){box.innerHTML=`<h3>${q.q}</h3><div class="opts">${q.o.map((o,i)=>`<button class="btn" data-i="${i}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
+ const fb=$('.fb',box);$$('.opts .btn',box).forEach(b=>b.addEventListener('click',()=>{if(box.dataset.done)return;const i=+b.dataset.i;
+  if(i===q.a){b.classList.add('right');box.dataset.done=1;fb.textContent='Richtig! '+(q.e||'');onDone&&onDone(true)}else{b.classList.add('wrong');b.disabled=true;fb.textContent='Noch nicht – versuch es nochmal!';onDone&&onDone(false)}}))}
+
+const CHECKS={1:{q:'Kurz-Check: Welche Kraft lässt die Gaswolke zusammenfallen?',o:['Magnetismus','die Schwerkraft','der Sonnenwind'],a:1,e:'Die Schwerkraft zieht das Gas zusammen, bis es im Zentrum heiß genug für die Kernfusion ist.'},
+2:{q:'Kurz-Check: Was entsteht im Kern der Sonne aus Wasserstoff?',o:['Sauerstoff','Helium','Eisen'],a:1,e:'Bei der Kernfusion verschmilzt Wasserstoff zu Helium.'},
+3:{q:'Kurz-Check: Wie endet unsere Sonne?',o:['als Schwarzes Loch','als Supernova','als Weißer Zwerg'],a:2,e:'Nach der Riesenphase bleibt ein Weißer Zwerg übrig.'},
+4:{q:'Kurz-Check: Welche Sterne leben am längsten?',o:['die schwersten','die leichtesten','alle gleich lang'],a:1,e:'Leichte Rote Zwerge gehen am sparsamsten mit ihrem Brennstoff um.'},
+5:{q:'Kurz-Check: Ab welcher Masse bei der Geburt explodiert ein Stern ungefähr als Supernova?',o:['ab 1 Sonnenmasse','ab ca. 8 Sonnenmassen','ab 1000 Sonnenmassen'],a:1,e:'Ab etwa 8 Sonnenmassen endet ein Stern als Supernova.'},
+6:{q:'Kurz-Check: Wo stehen im HR-Diagramm die heißesten Sterne?',o:['links','rechts','ganz unten in der Mitte'],a:0,e:'Die Temperatur nimmt im HR-Diagramm nach links zu.'}};
+$$('.check').forEach(b=>{const n=+b.dataset.st;mc(b,CHECKS[n],ok=>{if(ok){b.classList.add('ok');stamp(n)}})});
+
+/* ---------- Originalbilder ---------- */
+const PH={pillars:{t:'Säulen der Schöpfung',d:'Sternentstehung im Adlernebel, 6 500 Lichtjahre entfernt – James-Webb-Teleskop, 2022',c:'NASA, ESA, CSA, STScI',u:'https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/',s:'NASA',g:'radial-gradient(circle at 40% 70%,#ffd28a 0,#c8642e 25%,#5b2a1a 48%,#16304a 70%,#0a1426)'},
+sun:{t:'Die Sonne aus dem All',d:'Bildergalerie des Solar Dynamics Observatory: Sonneneruptionen, Flecken und mehr',c:'NASA/SDO',u:'https://spaceplace.nasa.gov/gallery-sun/',s:'NASA',g:'radial-gradient(circle at 50% 50%,#fff6c8 0,#ffc23a 30%,#ff7a12 55%,#7a1d05 62%,#0d0820 66%)'},
+ring:{t:'Ringnebel M57',d:'Die abgestoßene Hülle eines sterbenden Sterns wie unserer Sonne, ca. 2 500 Lichtjahre entfernt – Webb, 2023',c:'ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson',u:'https://science.nasa.gov/asset/webb/ring-nebula-nircam-image/',s:'NASA',g:'radial-gradient(circle,#ff9a3c 0,#ffc86b 18%,#6fe0d0 30%,#3b78d8 40%,#a54fd9 48%,#0d0820 60%)'},
+crab:{t:'Krebsnebel M1',d:'Trümmer einer Supernova, die im Jahr 1054 beobachtet wurde – Hubble, 2024',c:'NASA, ESA, STScI, W. Blair; J. DePasquale',u:'https://science.nasa.gov/asset/hubble/crab-nebula-2024/',s:'NASA',g:'radial-gradient(circle at 50% 50%,#e8f2ff 0,#7ab8ff 20%,#ff8a5c 36%,#d94a6a 48%,#3a1a4a 60%,#0d0820 70%)'},
+crabcore:{t:'Das Herz des Krebsnebels',d:'Hier sitzt ein Neutronenstern, der sich 30-mal pro Sekunde dreht (Pulsar)',c:'NASA and ESA',u:'https://science.nasa.gov/asset/hubble/peering-into-the-heart-of-the-crab-nebula',s:'NASA',g:'radial-gradient(circle at 45% 45%,#ffffff 0,#bfe1ff 6%,#3d7bd8 25%,#7a3fa0 50%,#1a0d2e 75%)'},
+m87:{t:'Erstes Foto eines Schwarzen Lochs',d:'Der Schatten des Schwarzen Lochs in der Galaxie M87, 55 Millionen Lichtjahre entfernt – Event Horizon Telescope, 2019',c:'EHT Collaboration',u:'https://www.eso.org/public/images/eso1907a/',s:'ESO',g:'radial-gradient(circle,#000 0,#000 26%,#ff7a1a 34%,#ffd27a 40%,#c2410c 50%,#2a0a00 62%,#000 70%)'},
+hrd:{t:'HR-Diagramm der ESO',d:'Das berühmte Diagramm als Grafik der Europäischen Südsternwarte',c:'ESO',u:'https://www.eso.org/public/images/eso0728c/',s:'ESO',g:'linear-gradient(135deg,#9bb8ff 0,#ffffff 35%,#ffd37a 60%,#ff5a3c 100%)'},
+hrdwiki:{t:'Hertzsprung-Russell-Diagramm',d:'Artikel mit vielen Abbildungen in der deutschen Wikipedia',c:'Wikipedia',u:'https://de.wikipedia.org/wiki/Hertzsprung-Russell-Diagramm',s:'Wikipedia',g:'linear-gradient(160deg,#1d2b6b,#5a3c9a 50%,#c2410c)'}};
+$$('.photos').forEach(b=>{b.innerHTML=b.dataset.ph.split(' ').map(k=>{const p=PH[k];return`<a class="photo" href="${p.u}" target="_blank" rel="noopener"><div class="port" style="background:${p.g}" aria-hidden="true"></div><div><b>${p.t}</b><span>${p.d}</span><em>Originalbild bei ${p.s} ansehen ↗</em></div></a>`}).join('')});
+$('#src').innerHTML=Object.values(PH).map(p=>`<li>${p.t} – Bild: ${p.c} – <a href="${p.u}" target="_blank" rel="noopener">${p.u.replace('https://','')}</a></li>`).join('');
+
+/* ---------- Hero: Szenen-Montage aus dem Film ---------- */
+new F.Montage($('#heroCv'),$('#heroLbl'),[['prolog','sonne',.22,.6],['proto','sonne',.35,.85],['haupt','sonne',.05,.36],['riese','sonne',.6,.95],['nebel','sonne',.5,.95],['super','schwer',.2,.6],['neutron','schwer',.15,.45],['loch','riese',.18,.55]]);
+const film1=new F.Player($('#film1'),{path:'sonne',keys:()=>['prolog','wolke','kollaps','proto','zuend'],label:'Film: So wird ein Stern geboren'});
+const film3=new F.Player($('#film3'),{path:'sonne',keys:()=>['haupt','riese','nebel','zwerg'],label:'Film: Das Leben unserer Sonne'});
+const film5=new F.Player($('#film5'),{path:'schwer',keys:p=>p==='riese'?['ueber','kern','super','loch']:['ueber','kern','super','neutron'],choose:[['schwer','→ Neutronenstern'],['riese','→ Schwarzes Loch']],label:'Film: Vom Überriesen zum Sternrest'});
+
+/* ---------- Station 1: Wolke kollabiert ---------- */
+const C1=stage($('#cv1'));let p1=[],st1='idle',ign=0,fr1=0,tc1=0;
+function reset1(){const r=rng(11);p1=Array.from({length:260},()=>{const a=r()*7,d=Math.sqrt(r())*.95;return{x:Math.cos(a)*d,y:Math.sin(a)*d*.85,vx:0,vy:0,s:r()*1.8+.8}});st1='idle';ign=0;fr1=0;tc1=0;upd1();$('#go1').disabled=false}
+function upd1(){const T=st1==='idle'?-260:st1==='star'?1e7:Math.round(-260+(1e7+260)*Math.pow(clamp(fr1/.45),4));
+ $('#t1').textContent=(T>=1e6?fmt(T/1e6,1)+' Mio.':fmt(T))+' °C';
+ $('#s1txt').textContent=st1==='idle'?'Eine kalte, dunkle Gas- und Staubwolke. Noch passiert nichts.':st1==='collapse'?(fr1<.2?'Die Schwerkraft zieht das Gas zusammen. Es wird dichter …':'In der Mitte wird es eng – und immer heißer!'):'Zündung! Im Kern verschmelzen Atomkerne: Ein Stern ist geboren. Sein Licht und sein Wind pusten das restliche Gas weg.'}
+C1.draw=dt=>{sky(C1);const c=C1.ctx,R=Math.min(C1.w,C1.h)*.46,cx=C1.w/2,cy=C1.h/2;
+ if(st1!=='idle'&&dt>0){let n=0;tc1+=dt;for(const p of p1){const d=Math.hypot(p.x,p.y)+.001;
+  if(st1==='collapse'){const a=.9/(d+.18);p.vx+=(-p.x/d*a-p.y/d*.22*a)*dt;p.vy+=(-p.y/d*a+p.x/d*.22*a)*dt;const dm=1-1.7*dt;p.vx*=dm;p.vy*=dm}
+  else if(d>.09){p.vx+=p.x/d*.3*dt;p.vy+=p.y/d*.3*dt}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;if(d<.12)n++}
+  fr1=n/p1.length;if(st1==='collapse'&&(fr1>.45||tc1>8)){st1='star'}
+  if(st1==='star')ign=Math.min(1,ign+dt*.7);upd1()}
+ F.view(C1.w,C1.h);if(F.ready){c.globalAlpha=.55-.35*ign;F.texZoom(c,F.TX.neb,1.5,.6,.5);c.globalAlpha=1;F.gasDraw(c,g=>{for(const p of p1){const d=Math.hypot(p.x,p.y);if(d>1.6)continue;const heat=st1==='idle'?0:clamp(1-d*2.2);F.puff(g,cx+p.x*R,cy+p.y*R,R*.075,mix([120,95,210],[255,170,90],heat),.14+.16*heat)}},1,.3)}
+ for(let i=0;i<p1.length;i+=2){const p=p1[i],d=Math.hypot(p.x,p.y);if(d>1.6)continue;const heat=st1==='idle'?0:clamp(1-d*2.2);c.fillStyle=rgb(mix([190,170,255],[255,200,140],heat),.55);c.fillRect(cx+p.x*R,cy+p.y*R,1.4,1.4)}
+ if(ign>0){c.save();c.globalCompositeOperation='lighter';F.glow(c,cx,cy,R*(.06+.25*ign),[255,190,110],.5*ign);F.glow(c,cx,cy,R*.05*ign+2,[255,230,170],Math.min(1,ign*1.3));c.restore()}};
+$('#go1').addEventListener('click',()=>{if(st1==='idle'){st1='collapse';$('#go1').disabled=true;upd1()}});
+$('#re1').addEventListener('click',reset1);reset1();
+
+/* ---------- Station 2: Kernfusion ---------- */
+const C2=stage($('#cv2'));let p2=[],he2=0,li2=0,pend=0,ph2=[],fl2=[],T2=15;const NH=50;
+function reset2(){const r=rng(Math.floor(Math.random()*1e6));p2=Array.from({length:NH},()=>{const a=r()*7,d=Math.sqrt(r())*.85,b=r()*7;return{x:Math.cos(a)*d,y:Math.sin(a)*d,vx:Math.cos(b),vy:Math.sin(b),k:'H'}});he2=0;li2=0;pend=0;ph2=[];fl2=[];upd2()}
+function upd2(){const nH=p2.filter(p=>p.k==='H').length;$('#he2').textContent=he2;$('#li2').textContent=li2;$('#fuel2').style.width=(nH/NH*100)+'%';
+ $('#msg2').textContent=nH<2?'Der Wasserstoff im Kern ist verbraucht! Die Fusion stoppt – jetzt gewinnt die Schwerkraft das Tauziehen (siehe unten).':T2<10?'Zu kalt! Die Wasserstoff-Kerne stoßen sich ab und prallen auseinander.':T2>=15?'Heiß genug: Die Kerne verschmelzen zu Helium. So ist es im Kern der Sonne.':'Gerade heiß genug – ab und zu verschmelzen Kerne.'}
+C2.draw=dt=>{sky(C2);const c=C2.ctx,R=Math.min(C2.w,C2.h)*.46,cx=C2.w/2,cy=C2.h/2,Rc=R*.52;
+ let g=c.createRadialGradient(cx,cy,Rc*.6,cx,cy,R);g.addColorStop(0,'rgba(255,170,60,.55)');g.addColorStop(.7,'rgba(220,90,30,.35)');g.addColorStop(1,'rgba(120,30,20,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+ g=c.createRadialGradient(cx,cy,0,cx,cy,Rc);g.addColorStop(0,'rgba(255,235,170,.55)');g.addColorStop(1,'rgba(255,170,60,.3)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,Rc,0,7);c.fill();
+ c.strokeStyle='rgba(255,255,255,.25)';c.setLineDash([4,6]);c.lineWidth=1;c.beginPath();c.arc(cx,cy,Rc,0,7);c.stroke();c.setLineDash([]);
+ if(dt>0){const v=.32*Math.sqrt(T2/10);let ch=false;
+  for(const p of p2){const sp=p.k==='H'?v:v*.55;p.x+=p.vx*sp*dt;p.y+=p.vy*sp*dt;const d=Math.hypot(p.x,p.y);if(d>.93){const nx=p.x/d,ny=p.y/d,dot=p.vx*nx+p.vy*ny;if(dot>0){p.vx-=2*dot*nx;p.vy-=2*dot*ny}p.x=nx*.93;p.y=ny*.93}}
+  for(let i=0;i<p2.length;i++){const A=p2[i];if(A.k!=='H')continue;for(let j=i+1;j<p2.length;j++){const B=p2[j];if(B.k!=='H')continue;const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d<.075){
+   const pr=T2<10?0:clamp(.12+(T2-10)*.05,0,.6);
+   if(Math.random()<pr){A.k='x';B.k='x';const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;fl2.push({x:mx,y:my,t:0});const an=Math.random()*7;ph2.push({x:mx,y:my,a:an,t:0});li2++;pend++;if(pend>=2){pend=0;he2++;const b=Math.random()*7;p2.push({x:mx,y:my,vx:Math.cos(b),vy:Math.sin(b),k:'He'})}ch=true;break}
+   else{const nx=dx/(d||1),ny=dy/(d||1);[A.vx,B.vx]=[B.vx,A.vx];[A.vy,B.vy]=[B.vy,A.vy];A.x-=nx*.02;A.y-=ny*.02;B.x+=nx*.02;B.y+=ny*.02}}}}
+  if(ch){p2=p2.filter(p=>p.k!=='x');upd2()}
+  for(const f of fl2)f.t+=dt;fl2=fl2.filter(f=>f.t<.5);for(const p of ph2){p.t+=dt}ph2=ph2.filter(p=>p.t*.7<1.1)}
+ for(const f of fl2){c.fillStyle=`rgba(255,255,220,${1-f.t*2})`;c.beginPath();c.arc(cx+f.x*Rc,cy+f.y*Rc,6+f.t*40,0,7);c.fill()}
+ c.strokeStyle='#ffe36b';c.lineWidth=2;for(const p of ph2){const d0=Math.hypot(p.x,p.y)*Rc,dist=d0+p.t*.7*R,ux=Math.cos(p.a),uy=Math.sin(p.a);c.beginPath();for(let s=0;s<=14;s++){const dd=dist+s*1.6,w=Math.sin(s*1.2+p.t*20)*3.5;c.lineTo(cx+p.x*Rc+ux*(dd-d0)-uy*w,cy+p.y*Rc+uy*(dd-d0)+ux*w)}c.stroke()}
+ for(const p of p2){const H_=p.k==='H';c.fillStyle=H_?'#ff6b57':'#7cc4ff';c.beginPath();c.arc(cx+p.x*Rc,cy+p.y*Rc,H_?5:7.5,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(cx+p.x*Rc-1.5,cy+p.y*Rc-1.5,H_?1.6:2.4,0,7);c.fill()}};
+$('#temp2').addEventListener('input',e=>{T2=+e.target.value;$('#temp2o').textContent=T2+' Mio. °C'+(T2===15?' (wie in der Sonne)':'');upd2()});
+$('#re2').addEventListener('click',reset2);reset2();
+
+/* Gleichgewicht */
+{const arr=(r1,r2,col,n)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+.39,x1=150+Math.cos(a)*r1,y1=150+Math.sin(a)*r1,x2=150+Math.cos(a)*r2,y2=150+Math.sin(a)*r2;return`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="7" stroke-linecap="round" marker-end="url(#${col==='#7cc4ff'?'ahB':'ahY'})"/>`}).join('');
+ $('#gin').innerHTML=arr(140,100,'#7cc4ff',8);$('#pout').innerHTML=arr(30,70,'#ffcf3d',8);
+ const set=e=>{$('#bal').classList.toggle('empty',e);$('#bal .envc').setAttribute('fill',e?'url(#gEnvR)':'url(#gEnv)');$('#balEq').setAttribute('aria-pressed',!e);$('#balEmpty').setAttribute('aria-pressed',e);
+  $('#balTxt').textContent=e?'Ohne Wasserstoff im Kern fehlt der Druck: Die Schwerkraft quetscht den Kern zusammen, er wird noch heißer. Dadurch bläht sich die Hülle riesig auf, kühlt ab und wird rot – ein Roter Riese entsteht!':'Schwerkraft und Druck halten sich die Waage. Der Stern leuchtet ruhig.'};
+ $('#balEq').addEventListener('click',()=>set(false));$('#balEmpty').addEventListener('click',()=>set(true))}
+
+/* ---------- Station 3: Zeitreise der Sonne ---------- */
+const C3=stage($('#cv3'));
+const SK=[[0,6,4200,3],[.05,.9,5600,.7],[4.6,1,5772,1],[7,1.2,5810,1.4],[10,1.5,5760,2],[11,2,5100,2.7],[11.8,10,4500,40],[12.2,200,3100,2500],[12.21,10,4800,45],[12.3,13,4700,55],[12.34,150,3050,3000],[12.36,.03,90000,3000],[12.4,.013,50000,10],[13.8,.012,12000,.005]];
+const s2a=v=>v<=550?v/550*11:v<=900?11+(v-550)/350*1.4:12.4+(v-900)/100*1.4;
+const a2s=a=>a<=11?a/11*550:a<=12.4?550+(a-11)/1.4*350:900+(a-12.4)/1.4*100;
+function sunAt(a){for(let i=1;i<SK.length;i++)if(a<=SK[i][0]){const A=SK[i-1],B=SK[i],t=(a-A[0])/((B[0]-A[0])||1),L=(x,y)=>Math.exp(lerp(Math.log(x),Math.log(y),t));return{R:L(A[1],B[1]),T:L(A[2],B[2]),Lu:L(A[3],B[3])}}const Z=SK[SK.length-1];return{R:Z[1],T:Z[2],Lu:Z[3]}}
+const maxR=a=>{let m=0;for(let x=0;x<=a;x+=.005)m=Math.max(m,sunAt(x).R);return m};
+const PL=[['Merkur',84,[190,180,170]],['Venus',155,[240,210,150]],['Erde',215,[90,160,255]]];
+let age=4.6,play3=false,mR=maxR(4.6);
+function phase(a){return a<.05?'Protostern':a<4.45?'Hauptreihenstern':a<4.75?'Hauptreihenstern – HEUTE':a<11?'Hauptreihenstern':a<12.2?'Roter Riese (wächst)':a<12.21?'Heliumblitz':a<12.3?'Helium-Brennen':a<12.355?'Roter Riese (zweites Aufblähen)':a<12.4?'Planetarischer Nebel':'Weißer Zwerg'}
+function event(a){return a<.05?'Die Sonne ist gerade aus einer Gaswolke entstanden. Um sie herum bilden sich die Planeten.':a<4.45?'Die Sonne leuchtet ruhig. Auf der Erde entstehen Ozeane und das erste Leben.':a<4.75?'Das ist heute: Die Sonne ist etwa 4,6 Milliarden Jahre alt – sie hat ungefähr die Hälfte ihres ruhigen Lebens hinter sich.':a<5.6?'Die Sonne wird ganz langsam immer heller und heißer.':a<11?'In etwa 1 Milliarde Jahren wird es auf der Erde so heiß, dass die Ozeane verdampfen.':a<12.15?'Im Kern ist der Wasserstoff verbraucht. Die Sonne bläht sich zum Roten Riesen auf.':a<12.355?'Die Sonne ist riesig! Merkur und Venus werden verschluckt – vielleicht auch die Erde. Auf jeden Fall wird die Erde glühend heiß.':a<12.4?'Die Sonne stößt ihre äußere Hülle ab. Ein leuchtender Gasring entsteht: ein Planetarischer Nebel.':'Übrig bleibt der Kern: ein Weißer Zwerg – so groß wie die Erde, aber so schwer wie eine halbe Sonne. Er kühlt unvorstellbar lange ab.'}
+function upd3(){const s=sunAt(age);mR=maxR(age);$('#age3o').textContent=fmt(age,age<1?2:1)+' Mrd. Jahre';$('#ph3').textContent=phase(age);
+ $('#r3').textContent=s.R<.05?'≈ Erde':fmt(s.R,s.R<10?1:0)+' ×';$('#T3').textContent=fmt(Math.round((s.T-273)/100)*100)+' °C';$('#L3').textContent=s.Lu<.1?'winzig':fmt(s.Lu,s.Lu<10?1:0)+' ×';
+ $('#E3').textContent=age<.1?'entsteht':age<5.6?'bewohnbar':age<12.1?'zu heiß':mR>205?'verschluckt?':'ausgedörrt';$('#ev3').textContent=event(age)}
+C3.draw=dt=>{if(play3&&dt>0){let v=a2s(age)+dt*(RM?35:65);if(v>=1000){v=1000;play3=false;$('#play3').textContent='Zeitreise abspielen'}age=s2a(v);$('#age3').value=Math.round(v);upd3()}
+ sky(C3);const c=C3.ctx,cx=C3.w/2,cy=C3.h/2,orb=Math.min(C3.w,C3.h)/2*.86,k=orb/Math.sqrt(215),s=sunAt(age),col=tempColor(s.T);F.view(C3.w,C3.h);
+ for(const [n,au,pc] of PL){const rp=k*Math.sqrt(au);c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=1;c.beginPath();c.arc(cx,cy,rp,0,7);c.stroke();
+  const gone=mR>au*.97&&n!=='Erde';if(gone)continue;let pcol=pc;if(n==='Erde'){pcol=age<5.6?pc:age<12?[200,140,90]:[255,120,70]}
+  const an=C3.t*(.5/Math.sqrt(au/84))+au,px=cx+Math.cos(an)*rp,py=cy+Math.sin(an)*rp,pr=n==='Erde'?5.5:4;const g=c.createRadialGradient(px-pr*.4,py-pr*.4,pr*.1,px,py,pr);g.addColorStop(0,rgb(mix(pcol,[255,255,255],.35)));g.addColorStop(1,rgb(mix(pcol,[0,0,0],.55)));c.fillStyle=g;c.beginPath();c.arc(px,py,pr,0,7);c.fill();
+  if(n==='Erde'&&age>12){c.save();c.globalCompositeOperation='lighter';F.glow(c,px,py,14,[255,110,60],.7);c.restore()}
+  c.fillStyle='rgba(230,225,255,.85)';c.font='700 13px Nunito,sans-serif';c.textAlign='center';c.fillText(n,px,py-11)}
+ if(age>=12.355&&F.ready){const t=clamp((age-12.355)/1.2);F.nebTex(c,cx,cy,orb*(1.1+1.7*Math.sqrt(t)),1-t*.8)}
+ const r=Math.max(2.5,k*Math.sqrt(s.R));
+ if(F.ready&&r>5)F.drawStar(c,cx,cy,r,col,s.R>3?F.TX.cells:F.TX.gran,C3.t*.01,{tz:1,dark:.8,white:s.R>3?.2:.08,corona:.55});
+ else{c.save();c.globalCompositeOperation='lighter';F.glow(c,cx,cy,Math.max(r*2.6,7),col,1);c.restore()}};
+$('#age3').addEventListener('input',e=>{age=s2a(+e.target.value);play3=false;$('#play3').textContent='Zeitreise abspielen';upd3();C3.draw(0)});
+$('#play3').addEventListener('click',()=>{play3=!play3;if(play3&&a2s(age)>=999){age=0}$('#play3').textContent=play3?'Pause':'Zeitreise abspielen'});
+$$('[data-j]').forEach(b=>b.addEventListener('click',()=>{age=+b.dataset.j;play3=false;$('#play3').textContent='Zeitreise abspielen';$('#age3').value=Math.round(a2s(age));upd3();C3.draw(0)}));
+upd3();
+
+/* ---------- Station 4: Masse wählen + ganzer Film ---------- */
+const typeOf=M=>M<.5?'klein':M<8?'mittel':M<22?'gross':'riesig';
+const life=M=>M<=10?10*M**-2.5:.0316*(M/10)**-1.3;
+function fmtLife(g){if(g>13.8)return'über '+fmt(Math.floor(g/10)*10)+' Mrd. Jahre';if(g>=1)return'ca. '+fmt(g,g<10?1:0)+' Mrd. Jahre';return'ca. '+fmt(Math.round(g*1000))+' Mio. Jahre'}
+const v2m=v=>.1*400**(v/100),m2v=m=>Math.log(m/.1)/Math.log(400)*100,msT=M=>5772*M**.55,pathOf=M=>M<8?'sonne':M<22?'schwer':'riese';
+let M4=1;
+const film4=new F.Player($('#film4'),{path:'sonne',hr:true,label:'Film: Das Leben eines Sterns',cta:'Ganzen Film abspielen'});
+function upd4(){const ty=typeOf(M4);$('#m4o').textContent=fmt(M4,M4<1?2:M4<10?1:0)+' Sonnenmasse'+(Math.abs(M4-1)<.005?'':'n');
+ const T=msT(M4);$('#col4').textContent=T<4000?'rot':T<5200?'orange':T<6500?'gelb':T<9000?'weiß':'blau-weiß';$('#life4').textContent=fmtLife(life(M4));
+ $('#end4').textContent=ty==='klein'?'Weißer Zwerg (erst in ferner Zukunft)':ty==='mittel'?'Roter Riese → Weißer Zwerg':ty==='gross'?'Supernova → Neutronenstern':'Supernova → Schwarzes Loch';
+ $('#cap4').textContent=ty==='klein'?'Rote Zwerge leben so lange, dass noch keiner gestorben ist – das Universum ist dafür zu jung. Der Film zeigt deshalb einen Stern wie die Sonne.':ty==='mittel'?'Im Film: ein Stern wie die Sonne. Sterne bis etwa 8 Sonnenmassen enden ähnlich.':ty==='gross'?'Im Film: ein schwerer Stern mit 15 Sonnenmassen.':'Im Film: ein Riesenstern mit 30 Sonnenmassen.';
+ film4.setPath(pathOf(M4))}
+function setM(m){M4=m;$('#m4').value=Math.round(m2v(m));upd4()}
+$('#m4').addEventListener('input',e=>{M4=v2m(+e.target.value);upd4()});
+$$('#pre4 [data-m]').forEach(b=>b.addEventListener('click',()=>setM(+b.dataset.m)));
+$('#play4').addEventListener('click',()=>{film4.jump(0);film4.setPlay(true);$('#film4').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
+setM(1);
+
+/* ---------- Station 5: Schrumpf-Maschine ---------- */
+const SHR={erde:['12 742 km','So groß ist unsere Erde heute.'],wz:['ca. 225 km','So dicht wie ein Weißer Zwerg wäre die Erde nur noch etwa 225 km groß – mit dem Auto wärst du in gut 2 Stunden auf der anderen Seite. Ein Teelöffel davon wöge etwa 5 Tonnen.'],ns:['ca. 300 m','So dicht wie ein Neutronenstern: nur noch so groß wie der Eiffelturm hoch ist! Ein Teelöffel Neutronenstern-Material wiegt etwa 2 Milliarden Tonnen – ungefähr so viel wie alle Autos der Welt zusammen.'],sl:['ca. 1,8 cm','Als Schwarzes Loch wäre die Erde nur so groß wie eine Murmel. Diese Grenze heißt Ereignishorizont: Was hineinfällt, kommt nie wieder heraus – nicht einmal Licht.']};
+$$('#shr [data-k]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;$('#ball').className='ball'+(k==='erde'?'':' '+k);$$('#shr [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#shrN').textContent=SHR[k][0];$('#shrT').textContent=SHR[k][1]}));
+
+/* ---------- Station 6: HR-Diagramm ---------- */
+const STARS=[{n:'Sonne',T:5772,L:1,ty:'Hauptreihenstern (Gelber Zwerg)',r:'1',m:'1',d:'8 Lichtminuten',i:'Unser eigener Stern. Ein ganz durchschnittlicher Stern mitten auf der Hauptreihe.',f:'In ca. 5 Mrd. Jahren Roter Riese, danach Weißer Zwerg.',dx:12,dy:4,a:'start'},
+{n:'Proxima Centauri',T:3040,L:.0017,ty:'Roter Zwerg',r:'0,15',m:'0,12',d:'4,2 Lichtjahre',i:'Der nächste Stern nach der Sonne – aber viel zu schwach, um ihn mit bloßem Auge zu sehen.',f:'Leuchtet noch Billionen Jahre, dann Weißer Zwerg.',dx:-12,dy:4,a:'end'},
+{n:'Sirius A',T:9900,L:25,ty:'Hauptreihenstern',r:'1,7',m:'2',d:'8,6 Lichtjahre',i:'Der hellste Stern am Nachthimmel, im Sternbild Großer Hund.',f:'Wird zum Roten Riesen und endet als Weißer Zwerg – wie sein Begleiter Sirius B.',dx:-12,dy:14,a:'end'},
+{n:'Sirius B',T:25000,L:.056,ty:'Weißer Zwerg',r:'0,008 (fast wie die Erde)',m:'1',d:'8,6 Lichtjahre',i:'Der kleine Begleiter von Sirius A: der ausgebrannte Kern eines Sterns, der schon gestorben ist.',f:'Kühlt immer weiter ab.',dx:12,dy:4,a:'start'},
+{n:'Wega',T:9600,L:40,ty:'Hauptreihenstern',r:'2,5',m:'2',d:'25 Lichtjahre',i:'Hellster Stern in der Leier und Teil des Sommerdreiecks.',f:'Roter Riese, dann Weißer Zwerg.',dx:12,dy:-6,a:'start'},
+{n:'Spica',T:22000,L:12000,ty:'Hauptreihenstern (blau)',r:'7,5',m:'11',d:'ca. 250 Lichtjahre',i:'Der hellste Stern in der Jungfrau. Heiß, blau und sehr schwer.',f:'Wird vermutlich als Supernova explodieren → Neutronenstern.',dx:12,dy:4,a:'start'},
+{n:'Arktur',T:4290,L:170,ty:'Roter Riese',r:'25',m:'1,1',d:'37 Lichtjahre',i:'Hellster Stern im Bärenhüter. So ähnlich wird die Sonne in einigen Milliarden Jahren aussehen.',f:'Stößt seine Hülle ab → Weißer Zwerg.',dx:-12,dy:4,a:'end'},
+{n:'Aldebaran',T:3900,L:440,ty:'Roter Riese',r:'44',m:'1,2',d:'65 Lichtjahre',i:'Das rote „Auge“ des Stiers.',f:'Weißer Zwerg.',dx:12,dy:4,a:'start'},
+{n:'Beteigeuze',T:3600,L:100000,ty:'Roter Überriese',r:'ca. 700',m:'ca. 15–20',d:'ca. 550 Lichtjahre',i:'Die rote Schulter des Orion. Stünde er an der Stelle der Sonne, würde er bis über die Bahn des Mars reichen.',f:'Wird als Supernova explodieren – vielleicht in 100 000 Jahren. Danach Neutronenstern oder Schwarzes Loch.',dx:-12,dy:16,a:'end'},
+{n:'Rigel',T:12100,L:120000,ty:'Blauer Überriese',r:'ca. 80',m:'ca. 21',d:'ca. 860 Lichtjahre',i:'Der blaue Fuß des Orion. Leuchtet über 100 000-mal so hell wie die Sonne.',f:'Supernova → Neutronenstern oder Schwarzes Loch.',dx:-12,dy:4,a:'end'},
+{n:'Deneb',T:8500,L:200000,ty:'Weißer Überriese',r:'ca. 200',m:'ca. 19',d:'ca. 2 600 Lichtjahre',i:'Schwanz des Schwans im Sommerdreieck – einer der leuchtkräftigsten Sterne, die man mit bloßem Auge sieht.',f:'Supernova → Neutronenstern oder Schwarzes Loch.',dx:12,dy:-6,a:'start'},
+{n:'Polarstern',T:6000,L:1260,ty:'Gelber Überriese',r:'ca. 38',m:'ca. 5',d:'ca. 430 Lichtjahre',i:'Steht fast genau über dem Nordpol und zeigt die Nordrichtung.',f:'Weißer Zwerg.',dx:12,dy:4,a:'start'},
+{n:'Procyon A',T:6530,L:7,ty:'Hauptreihenstern',r:'2',m:'1,5',d:'11,5 Lichtjahre',i:'Hellster Stern im Kleinen Hund. Auch er hat einen Weißen Zwerg als Begleiter.',f:'Roter Riese, dann Weißer Zwerg.',dx:-12,dy:-4,a:'end'}];
+const EX={
+'Sonne':{now:1,trk:[[5600,.7,'Geburt'],[5772,1],[5800,2],[5000,2.6],[4500,10],[3200,2500,'Roter Riese'],[4800,45],[3100,4000],[40000,4000,'Nebel'],[25000,.05],[6000,.00017,'Weißer Zwerg']],ph:['https://spaceplace.nasa.gov/gallery-sun/','NASA','Echte Fotos der Sonne (Solar Dynamics Observatory)','Die Sonne ist der einzige Stern, dessen Oberfläche wir ganz genau fotografieren können.'],pic:'sun'},
+'Proxima Centauri':{now:1,trk:[[2950,.0012,'Geburt'],[3040,.0017],[4500,.003],[7500,.004,'in Billionen Jahren'],[7000,.0005],[4500,.0001,'Weißer Zwerg']],ph:['https://esahubble.org/images/potw1343a/','ESA/Hubble','Hubble-Foto von Proxima Centauri','Obwohl er der nächste Stern ist, sieht ihn selbst Hubble nur als Lichtpunkt.'],pic:'point'},
+'Sirius A':{now:1,trk:[[9600,13,'Geburt'],[9900,25],[8200,35],[5200,40],[4300,200,'Roter Riese'],[5000,60],[3300,3000],[40000,3000,'Nebel'],[25000,.05],[7000,.0003,'Weißer Zwerg']],ph:['https://esahubble.org/images/heic0516a/','ESA/Hubble','Hubble-Foto von Sirius A und Sirius B','Der winzige Punkt neben dem grellen Sirius A ist sein Begleiter Sirius B.'],pic:'sirius'},
+'Sirius B':{now:6,trk:[[17000,500,'Geburt (als blauer Stern)'],[14000,800],[4500,1500,'Roter Riese'],[3300,8000],[40000,8000,'Nebel'],[32000,.2],[25000,.056],[8000,.0006,'kühlt aus']],ph:['https://esahubble.org/images/heic0516a/','ESA/Hubble','Hubble-Foto von Sirius A und Sirius B','Sirius B ist etwa 10 000-mal lichtschwächer als Sirius A – Hubble konnte ihn trotzdem ablichten.'],pic:'siriusB'},
+'Wega':{now:1,trk:[[9300,18,'Geburt'],[9600,40],[8000,55],[5200,60],[4300,250,'Roter Riese'],[5000,70],[3300,3500],[40000,3500,'Nebel'],[25000,.05],[7000,.0003,'Weißer Zwerg']],ph:['https://de.wikipedia.org/wiki/Wega','Wikipedia','Wega in der Wikipedia (mit Bildern)',''],pic:'point'},
+'Spica':{now:1,trk:[[25000,8000,'Geburt'],[22000,12000],[17000,18000],[3700,25000],[3600,26000,'Supernova!']],ph:['https://de.wikipedia.org/wiki/Spica','Wikipedia','Spica in der Wikipedia (mit Bildern)',''],pic:'point'},
+'Arktur':{now:3,trk:[[5900,1,'Geburt'],[6000,2.2],[4900,3],[4290,170],[3200,2700],[4800,45],[3100,4000],[40000,4000,'Nebel'],[25000,.05],[6000,.0002,'Weißer Zwerg']],ph:['https://de.wikipedia.org/wiki/Arktur','Wikipedia','Arktur in der Wikipedia (mit Bildern)',''],pic:'point'},
+'Aldebaran':{now:3,trk:[[6200,1.6,'Geburt'],[6100,3.5],[5000,4],[3900,440],[3200,2500],[4800,50],[3100,4000],[40000,4000,'Nebel'],[25000,.05],[6000,.0002,'Weißer Zwerg']],ph:['https://de.wikipedia.org/wiki/Aldebaran','Wikipedia','Aldebaran in der Wikipedia (mit Bildern)',''],pic:'point'},
+'Beteigeuze':{now:3,trk:[[30000,3e4,'Geburt'],[25000,4.5e4],[12000,7e4],[3600,1e5],[3500,1.2e5,'Supernova!']],ph:['https://www.eso.org/public/images/potw1726a/','ESO','Beteigeuze, aufgenommen mit dem Teleskop ALMA','Eines der schärfsten Bilder einer Sternoberfläche überhaupt – Beteigeuze ist so riesig, dass man ihn als Scheibe sehen kann.'],pic:'betelgeuse'},
+'Rigel':{now:2,trk:[[32000,6e4,'Geburt'],[26000,9e4],[12100,1.2e5],[3600,1.4e5],[3500,1.5e5,'Supernova!']],ph:['https://de.wikipedia.org/wiki/Rigel','Wikipedia','Rigel in der Wikipedia (mit Bildern)',''],pic:'point'},
+'Deneb':{now:2,trk:[[30000,8e4,'Geburt'],[24000,1.2e5],[8500,2e5],[3700,2.2e5],[3600,2.3e5,'Supernova!']],ph:['https://de.wikipedia.org/wiki/Deneb','Wikipedia','Deneb in der Wikipedia (mit Bildern)',''],pic:'point'},
+'Polarstern':{now:2,trk:[[17000,600,'Geburt'],[14000,900],[6000,1260],[4200,1600],[3200,1e4],[40000,1e4,'Nebel'],[30000,.15],[8000,.0006,'Weißer Zwerg']],ph:['https://esahubble.org/images/opo0602d/','ESA/Hubble','Hubble-Foto: Polarstern und sein enger Begleiter','2006 hat Hubble den engen Begleiter des Polarsterns zum ersten Mal sichtbar gemacht.'],pic:'point'},
+'Procyon A':{now:1,trk:[[7000,4,'Geburt'],[6530,7],[5000,8],[4500,30],[3200,2500,'Roter Riese'],[4900,50],[3100,4000],[40000,4000,'Nebel'],[25000,.05],[6500,.0003,'Weißer Zwerg']],ph:['https://de.wikipedia.org/wiki/Prokyon','Wikipedia','Prokyon in der Wikipedia (mit Bildern)',''],pic:'point'}};
+const TMAX=40000,TMIN=2500,LMIN=-4,LMAX=6,svg=$('#hrd');let sel=0,showTrk=true,trkAnim=true,myst=null;
+const msL=T=>{const l=Math.log10(T)-3.7613;return l>0?7*l:9*l};
+const BG=(()=>{const r=rng(42),o=[],gs=()=>(r()+r()+r()-1.5);for(let i=0;i<240;i++){const lt=Math.log10(2900)+r()**1.4*(Math.log10(36000)-Math.log10(2900));o.push([10**lt,10**(msL(10**lt)+gs()*.45)])}
+ for(let i=0;i<55;i++){const lt=3.56+r()*.16;o.push([10**lt,10**(1.4+r()*1.8+(3.72-lt)*3)])}
+ for(let i=0;i<26;i++)o.push([10**(3.52+r()*.85),10**(4.3+r()*1.3)]);
+ for(let i=0;i<32;i++){const lt=3.78+r()*.62;o.push([10**lt,10**(-3.84+4*(lt-3.761)+gs()*.25)])}return o})();
+const SUNP=[[5772,1],[5300,1.8],[4800,3],[4400,30],[3300,2500],[4800,45],[4700,55],[3200,3000],[8000,3500],[30000,3000],[39000,300],[30000,.1],[15000,.006],[8000,.0005]];
+const BIGP=[[28000,20000],[24000,30000],[12000,50000],[5000,70000],[3600,90000]];
+function drawHRD(){const bb=svg.getBoundingClientRect(),W=bb.width,Ht=bb.height;if(!W||!Ht)return;const nar=W<520,ml=nar?62:84,mr=14,mt=22,mb=48;
+ const X=T=>ml+(Math.log10(TMAX)-Math.log10(T))/(Math.log10(TMAX)-Math.log10(TMIN))*(W-ml-mr),Y=L=>mt+(LMAX-Math.log10(L))/(LMAX-LMIN)*(Ht-mt-mb);
+ let s=`<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#3d5bd8" stop-opacity=".22"/><stop offset=".5" stop-color="#ffe9a0" stop-opacity=".1"/><stop offset="1" stop-color="#ff5a3c" stop-opacity=".22"/></linearGradient></defs><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${Ht-mt-mb}" fill="url(#tg)"/>`;
+ const Ls=nar?[1e-4,.01,1,100,1e4,1e6]:[1e-4,1e-3,.01,.1,1,10,100,1e3,1e4,1e5,1e6],lab=L=>L>=1?fmt(L):fmt(L,4);
+ for(const L of Ls){const y=Y(L);s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".07"/><text x="${ml-6}" y="${y+4}" fill="#c0b5e2" font-size="13" text-anchor="end">${nar&&L>=1e4?(L===1e4?'10 Tsd.':'1 Mio.'):lab(L)}</text>`}
+ for(const T of nar?[30000,10000,5000,3000]:[30000,20000,10000,7000,5000,4000,3000]){const x=X(T);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${Ht-mb}" stroke="#fff" stroke-opacity=".07"/><text x="${x}" y="${Ht-mb+18}" fill="#c0b5e2" font-size="13" text-anchor="middle">${fmt(T)}</text>`}
+ s+=`<text x="${(ml+W-mr)/2}" y="${Ht-8}" fill="#f5f1ff" font-size="14" font-weight="800" text-anchor="middle">← heiß   Temperatur in Kelvin   kühl →</text>`;
+ s+=`<text transform="translate(14 ${(mt+Ht-mb)/2}) rotate(-90)" fill="#f5f1ff" font-size="14" font-weight="800" text-anchor="middle">Leuchtkraft (Sonne = 1)</text>`;
+ for(const [T,L] of BG){if(L<10**LMIN||L>10**LMAX)continue;s+=`<circle cx="${X(T).toFixed(1)}" cy="${Y(L).toFixed(1)}" r="${nar?1.6:2}" fill="${rgb(tempColor(T),.55)}"/>`}
+ const p1=[X(20000),Y(10**msL(20000))],p2=[X(4500),Y(10**msL(4500))],ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0])*180/Math.PI,mp=[X(17000),Y(10**msL(17000))];
+ const rl=(x,y,t,ex='')=>`<text x="${x}" y="${y}" fill="#ffffff" fill-opacity=".75" font-size="${nar?13:15}" font-weight="800" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0e0920" stroke-width="4" ${ex}>${t}</text>`;
+ s+=rl(mp[0]+14,mp[1]+30,'Hauptreihe',`transform="rotate(${ang.toFixed(1)} ${mp[0]+14} ${mp[1]+30})"`)+rl(X(3700),Y(8),'Riesen')+rl(X(6500),Y(6e5),'Überriesen')+rl(X(17000),Y(2.2e-4),'Weiße Zwerge');
+ const path=(P,col,id)=>{const d=P.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');return`<path id="${id}" d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`};
+ if(showTrk){const e=EX[STARS[sel].n],P=e.trk,pt=P.map(q=>[X(Math.min(q[0],TMAX)),Y(Math.max(q[1],10**LMIN))]),dd=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  s+=`<path id="tpast" d="${dd(pt.slice(0,e.now+1))}" fill="none" stroke="#ffcf3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path id="tfut" d="${dd(pt.slice(e.now))}" fill="none" stroke="#ffcf3d" stroke-width="3" stroke-dasharray="8 7" stroke-linejoin="round" stroke-opacity=".9"/>`;
+  s+=`<circle cx="${pt[0][0]}" cy="${pt[0][1]}" r="7" fill="#0e0920" stroke="#ffcf3d" stroke-width="3"/>`;
+  P.forEach((q,i)=>{if(!q[2])return;const [x,y]=pt[i];if(q[2]==='Supernova!'){s+=`<g transform="translate(${x} ${y})">${Array.from({length:8},(_,k)=>{const a=k/8*Math.PI*2;return`<line x1="0" y1="0" x2="${(Math.cos(a)*13).toFixed(1)}" y2="${(Math.sin(a)*13).toFixed(1)}" stroke="#fff" stroke-width="3"/>`}).join('')}</g>`}
+   const lx=Math.min(W-mr-4,Math.max(ml+4,x)),up=y>mt+30;s+=`<text x="${lx}" y="${up?y-14:y+24}" fill="#ffcf3d" font-size="13" font-weight="800" text-anchor="${x>W*.75?'end':x<ml+80?'start':'middle'}" paint-order="stroke" stroke="#0e0920" stroke-width="4">${q[2]}</text>`})}
+ STARS.forEach((st,i)=>{const x=X(st.T),y=Y(st.L),on=i===sel,showL=!nar||on||i===0;s+=`<g class="st" data-i="${i}" tabindex="0" role="button" aria-label="${st.n}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="${on?11:8}" fill="${rgb(tempColor(st.T))}" stroke="${on?'#ffcf3d':'#fff'}" stroke-width="${on?3.5:1.5}"/>${showL?`<text x="${x+st.dx}" y="${y+st.dy}" fill="#fff" font-size="13" font-weight="800" text-anchor="${st.a}" paint-order="stroke" stroke="#0e0920" stroke-width="4">${st.n}</text>`:''}</g>`});
+ if(myst){const x=X(myst.T),y=Y(myst.L);s+=`<g><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#5fe0c8" stroke-width="3" stroke-dasharray="4 3"/><text x="${x}" y="${y+5}" fill="#5fe0c8" font-size="15" font-weight="800" text-anchor="middle">?</text></g>`}
+ svg.innerHTML=s;
+ if(trkAnim&&!RM){trkAnim=false;const p=svg.querySelector('#tpast'),f=svg.querySelector('#tfut');if(p){const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.6s ease';p.style.strokeDashoffset=0}if(f){f.style.opacity=0;f.getBoundingClientRect();f.style.transition='opacity .8s ease 1.4s';f.style.opacity=.9}}}
+const hrdRO=new ResizeObserver(()=>drawHRD());hrdRO.observe(svg);
+function info6(){const st=STARS[sel],e=EX[st.n],ph=e.ph;$('#info6').innerHTML=`<div class="small">Steckbrief</div><h3 style="color:${rgb(tempColor(st.T))}">${st.n}</h3><b>${st.ty}</b><div class="starpic"><canvas id="pic6" width="640" height="320" aria-label="Zeichnung von ${st.n}: links im Teleskop, rechts aus der Nähe"></canvas><small>Zeichnung, kein Foto – links: so erscheint er im Teleskop, rechts: so könnte er aus der Nähe aussehen.</small></div><a class="photo-real" href="${ph[0]}" target="_blank" rel="noopener"><div><b>${ph[2]}</b>${ph[3]?`<span>${ph[3]}</span><br>`:''}<em>Echtes Bild bei ${ph[1]} ansehen ↗</em></div></a><div class="stats"><div class="stat"><b>${fmt(st.T)} K</b><span>Temperatur (≈ ${fmt(Math.round((st.T-273)/100)*100)} °C)</span></div><div class="stat"><b>${st.L>=1?fmt(st.L):fmt(st.L,4)} ×</b><span>Leuchtkraft (Sonne = 1)</span></div><div class="stat"><b>${st.r} ×</b><span>Radius (Sonne = 1)</span></div><div class="stat"><b>${st.m}</b><span>Masse in Sonnenmassen</span></div></div><p>${st.i}</p><p style="margin:0"><b>Entfernung:</b> ${st.d}<br><b>Zukunft:</b> ${st.f}</p>`;F.onReady(()=>portrait(st,e))}
+function spikes(c,x,y,col,s,a=1){c.save();c.globalCompositeOperation='lighter';F.glow(c,x,y,s*1.2,col,a);for(const ang of[0,Math.PI/2]){for(const d of[1,-1]){const g=c.createLinearGradient(x,y,x+Math.cos(ang)*d*s*3.2,y+Math.sin(ang)*d*s*3.2);g.addColorStop(0,`rgba(255,255,255,${.85*a})`);g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=Math.max(1.5,s*.08);c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(ang)*d*s*3.2,y+Math.sin(ang)*d*s*3.2);c.stroke()}}F.glow(c,x,y,s*.35,[255,255,255],a);c.restore()}
+function portrait(st,e){const cv=$('#pic6');if(!cv)return;const c=cv.getContext('2d'),w=cv.width,h=cv.height,col=tempColor(st.T),r=rng(st.n.length*13+7);F.view(w,h);c.setTransform(1,0,0,1,0,0);c.fillStyle='#04030c';c.fillRect(0,0,w,h);
+ for(let i=0;i<220;i++){c.fillStyle=`rgba(255,255,255,${.15+.6*r()**3})`;c.fillRect(r()*w,r()*h,1.3,1.3)}
+ c.fillStyle='rgba(255,255,255,.14)';c.fillRect(w/2-1,0,2,h);const lx=w*.25,ly=h*.46,rx=w*.75,ry=h*.46;
+ if(e.pic==='sun')F.drawStar(c,lx,ly,h*.3,[255,196,95],F.TX.gran,0,{dark:.85,white:.05,corona:.3});
+ else if(e.pic==='betelgeuse'){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<30;i++){const a=r()*7,d=r()*h*.12;F.puff(c,lx+Math.cos(a)*d,ly+Math.sin(a)*d*.9,h*(.1+.08*r()),[255,120,50],.12)}F.glow(c,lx+h*.05,ly-h*.04,h*.1,[255,200,120],.5);c.restore()}
+ else if(e.pic==='sirius'||e.pic==='siriusB'){spikes(c,lx-h*.04,ly-h*.03,[200,220,255],h*.13);c.save();c.globalCompositeOperation='lighter';F.glow(c,lx+h*.16,ly+h*.12,h*.025,[220,230,255],1);c.restore();c.strokeStyle='#ffcf3d';c.lineWidth=2;c.beginPath();c.arc(lx+h*.16,ly+h*.12,h*.05,0,7);c.stroke();c.fillStyle='#ffcf3d';c.font='800 20px Nunito,sans-serif';c.textAlign='left';c.fillText('Sirius B',lx+h*.22,ly+h*.2)}
+ else spikes(c,lx,ly,col,h*(st.L>1000?.12:st.L>1?.09:.05));
+ const big=/Überriese/.test(st.ty),giant=/Riese/.test(st.ty)&&!big,wd=/Weißer Zwerg/.test(st.ty),dw=/Roter Zwerg/.test(st.ty);
+ const R=big?h*.36:giant?h*.3:wd?h*.035:dw?h*.1:h*.2;
+ if(st.L>5000&&!/Rot/.test(st.ty)){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<70;i++){const a=r()*7,d=R*(1.05+r()*.7);c.strokeStyle=`rgba(200,225,255,${.25*r()})`;c.lineWidth=1.2;c.beginPath();c.moveTo(rx+Math.cos(a)*d,ry+Math.sin(a)*d);c.lineTo(rx+Math.cos(a)*(d+h*.05),ry+Math.sin(a)*(d+h*.05));c.stroke()}c.restore()}
+ F.drawStar(c,rx,ry,R,col,big||giant?F.TX.cells:F.TX.gran,r(),{dark:.8,white:/Rot|Gelb/.test(st.ty)||st.n==='Sonne'?.06:.25,corona:.45});
+ if(wd){c.fillStyle='#e6defc';c.font='700 19px Nunito,sans-serif';c.textAlign='center';c.fillText('so klein wie die Erde',rx,ry+h*.15)}
+ c.font='800 22px Nunito,sans-serif';c.textAlign='center';c.fillStyle='#ffcf3d';c.fillText('Im Teleskop',lx,h-18);c.fillText('Aus der Nähe (Modell)',rx,h-18)}
+svg.addEventListener('click',e=>{const g=e.target.closest('.st');if(!g)return;sel=+g.dataset.i;trkAnim=true;info6();drawHRD()});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=+g.dataset.i;trkAnim=true;info6();drawHRD();const n=svg.querySelector(`.st[data-i="${sel}"]`);n&&n.focus()}});
+$('#pTrk').addEventListener('click',e=>{showTrk=!showTrk;trkAnim=showTrk;e.currentTarget.setAttribute('aria-pressed',showTrk);drawHRD()});
+info6();
+const DET=[{T:3500,L:50000,q:'Fall 1: Ein Stern ist nur 3 500 K warm, leuchtet aber 50 000-mal so hell wie die Sonne.',a:3,e:'Kühl und trotzdem extrem hell geht nur, wenn er riesig groß ist: ein Roter Überriese, oben rechts.'},
+{T:25000,L:.01,q:'Fall 2: Ein Stern ist 25 000 K heiß, leuchtet aber nur ein Hundertstel so hell wie die Sonne.',a:4,e:'Sehr heiß, aber schwach – er muss winzig sein: ein Weißer Zwerg, unten links.'},
+{T:3000,L:.001,q:'Fall 3: Ein Stern ist 3 000 K kühl und leuchtet nur ein Tausendstel so hell wie die Sonne.',a:0,e:'Kühl und schwach: ein Roter Zwerg, ganz unten rechts auf der Hauptreihe.'},
+{T:6000,L:1.2,q:'Fall 4: Ein Stern ist 6 000 K warm und etwa so hell wie die Sonne.',a:1,e:'Fast wie die Sonne: ein Hauptreihenstern.'},
+{T:4000,L:300,q:'Fall 5: Ein Stern ist 4 000 K warm und 300-mal so hell wie die Sonne.',a:2,e:'Kühl, aber deutlich heller als die Sonne: ein Roter Riese.'}];
+const DO=['Roter Zwerg','Hauptreihenstern','Roter Riese','Roter Überriese','Weißer Zwerg'];let di=0,dDone=false;
+function det(){const d=DET[di];dDone=false;$('#det6q').textContent=d.q;$('#det6f').textContent='';$('#det6n').hidden=true;$('#det6o').innerHTML=DO.map((o,i)=>`<button class="btn" data-i="${i}">${o}</button>`).join('');myst=null;drawHRD()}
+$('#det6o').addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||dDone)return;const d=DET[di],i=+b.dataset.i;if(i===d.a){b.classList.add('right');dDone=true;$('#det6f').textContent='Richtig! '+d.e+' (Türkiser Kreis im Diagramm)';myst=d;drawHRD();$('#det6n').hidden=false;$('#det6n').textContent=di<DET.length-1?'Nächster Fall':'Nochmal von vorn'}else{b.classList.add('wrong');b.disabled=true;$('#det6f').textContent='Hmm, schau dir im Diagramm an, wo ein Stern mit dieser Temperatur und Leuchtkraft stehen würde.'}});
+$('#det6n').addEventListener('click',()=>{di=(di+1)%DET.length;det()});det();
+
+/* ---------- Station 7: Quiz ---------- */
+const QZ=[{q:'Wie alt ist die Sonne ungefähr?',o:['4,6 Millionen Jahre','4,6 Milliarden Jahre','46 Milliarden Jahre'],a:1},
+{q:'Wie lange braucht das Sonnenlicht bis zur Erde?',o:['8 Sekunden','gut 8 Minuten','8 Stunden'],a:1},
+{q:'Was hält einen Stern im Gleichgewicht?',o:['Schwerkraft gegen den Druck des heißen Gases','Magnetfeld gegen Sternwind','Licht gegen Dunkelheit'],a:0},
+{q:'Was wird aus der Sonne, wenn der Wasserstoff in ihrem Kern verbraucht ist?',o:['ein Neutronenstern','ein Roter Riese','ein Schwarzes Loch'],a:1},
+{q:'Ein Stern mit 30 Sonnenmassen endet wahrscheinlich als …',o:['Weißer Zwerg','Schwarzes Loch','Roter Zwerg'],a:1},
+{q:'Wie groß ist ein Neutronenstern ungefähr?',o:['etwa 20 km','so groß wie die Erde','so groß wie die Sonne'],a:0},
+{q:'Warum heißt ein Schwarzes Loch „schwarz“?',o:['Es besteht aus Kohle.','Nicht einmal Licht kann ihm entkommen.','Es ist eiskalt.'],a:1},
+{q:'Beteigeuze steht im HR-Diagramm ganz oben rechts. Was ist er?',o:['ein Weißer Zwerg','ein Roter Überriese','ein Roter Zwerg'],a:1}];
+let qs=0,qa=0;
+function quiz(){qs=0;qa=0;$('#score7').textContent='0 von 8';$('#quiz').innerHTML=QZ.map((_,i)=>`<div class="card" id="q${i}"></div>`).join('');
+ QZ.forEach((q,i)=>{let first=true;mc($('#q'+i),{q:(i+1)+'. '+q.q,o:q.o,a:q.a},ok=>{if(ok){if(first)qs++;qa++;$('#score7').textContent=qs+' von 8'+(qa===8?(qs>=7?' – Sternen-Profi!':qs>=5?' – Super gemacht!':' – Gut! Schau dir die Stationen nochmal an.'):'');if(qa===8&&qs>=5)stamp(7)}first=false})})}
+$('#quizRe').addEventListener('click',quiz);quiz();updPass();
+}
+</script>
+</body>
+</html>
